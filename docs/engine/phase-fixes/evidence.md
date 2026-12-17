@@ -14,6 +14,6 @@ The three regression tests fail against HEAD before these changes. See red.log. 
 
 java-hook-raw.xml is the failure element from a direct mutated fixture run. It includes JUnit before-each invocation frames.
 
-Scope limit: repeated observations still share an execution copy. The coordinator assigned a separate isolation change.
+Each suite and witness observation now uses a fresh prepared execution copy. Java witness compilation and execution share that observation copy. Build checks remain on the prepared base. Execution-root paths are normalized before comparing failure reasons. A real Vitest marker-write regression fails before this wiring and passes afterward. See isolation-red.log and isolation-green.log. All four focused regressions pass. Maven rerun counts and Vitest retries are explicitly zero; Surefire flaky and rerun elements make a suite incomplete.
 
 The public CLI reproductions use the real integration CLI linked to this library. The setup-only Java detector now returns exit 3, INCOMPLETE, and killed 0. The duplicate-name TypeScript fixture returns exit 1, FAIL, survived 1, and two distinct baseline IDs. A malformed plan returns exit 2 and writes an INVALID report with null counts. Scratch reports: /private/tmp/phase-cli-java/report.json, /private/tmp/phase-cli-ts/report.json, and /private/tmp/phase-cli-invalid/report.json.

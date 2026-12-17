@@ -1,0 +1,22 @@
+   Compiling rulemut v0.2.0 (/private/tmp/phase-red)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
+     Running tests/engine_phase_regressions.rs (/private/tmp/phase-red-target/debug/build/rulemut/2ecca68fe9d6a97a/out/engine_phase_regressions-2ecca68fe9d6a97a)
+
+running 1 test
+test repeated_suite_observations_do_not_share_written_files ... FAILED
+
+failures:
+
+---- repeated_suite_observations_do_not_share_written_files stdout ----
+
+thread 'repeated_suite_observations_do_not_share_written_files' (140372106) panicked at tests/engine_phase_regressions.rs:96:9:
+assertion failed: !root.join("observation-marker").exists()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    repeated_suite_observations_do_not_share_written_files
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.33s
+
+error: test failed, to rerun pass `--test engine_phase_regressions`

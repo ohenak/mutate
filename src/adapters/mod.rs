@@ -32,6 +32,8 @@ pub fn check(root: &Path, p: &Plan) -> Result<ProcessResult, EngineError> {
     }
 }
 pub fn suite(root: &Path, p: &Plan) -> Result<(Suite, ProcessResult), EngineError> {
+    let execution = crate::workspace::isolated_execution(root)?;
+    let root = execution.path();
     let mut tests = BTreeMap::new();
     let mut reasons = BTreeMap::new();
     let mut complete = true;
@@ -46,6 +48,7 @@ pub fn suite(root: &Path, p: &Plan) -> Result<(Suite, ProcessResult), EngineErro
             &[
                 "-q",
                 "-DtrimStackTrace=false",
+                "-Dsurefire.rerunFailingTestsCount=0",
                 "-Djunit.platform.stacktrace.pruning.enabled=false",
                 "test",
             ],
@@ -64,6 +67,15 @@ pub fn suite(root: &Path, p: &Plan) -> Result<(Suite, ProcessResult), EngineErro
                         match reader.read_event() {
                             Ok(Event::Start(e)) | Ok(Event::Empty(e)) => {
                                 let name = e.name();
+                                if matches!(
+                                    name.as_ref(),
+                                    b"flakyFailure"
+                                        | b"flakyError"
+                                        | b"rerunFailure"
+                                        | b"rerunError"
+                                ) {
+                                    complete = false;
+                                }
                                 if name.as_ref() == b"testcase" {
                                     let mut id = String::new();
                                     for a in e.attributes() {
@@ -185,6 +197,7 @@ pub fn suite(root: &Path, p: &Plan) -> Result<(Suite, ProcessResult), EngineErro
                 "node_modules/vitest/vitest.mjs",
                 "run",
                 "--reporter=json",
+                "--retry=0",
                 "--outputFile=.rulemut-suite.json",
             ],
             p.timeout_seconds,
@@ -278,6 +291,12 @@ pub fn suite(root: &Path, p: &Plan) -> Result<(Suite, ProcessResult), EngineErro
     if (result.status == Some(0)) == failures {
         complete = false
     }
+    for reason in reasons.values_mut() {
+        *reason = reason.replace(&root.display().to_string(), "<execution>");
+        if let Ok(canonical) = root.canonicalize() {
+            *reason = reason.replace(&canonical.display().to_string(), "<execution>");
+        }
+    }
     Ok((
         Suite {
             tests,
@@ -292,6 +311,8 @@ pub fn witness(
     p: &Plan,
     r: &Rule,
 ) -> Result<(Value, Vec<ProcessResult>), EngineError> {
+    let execution = crate::workspace::isolated_execution(root)?;
+    let root = execution.path();
     let args = r
         .args
         .iter()

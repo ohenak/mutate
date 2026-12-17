@@ -85,3 +85,16 @@ fn duplicate_names_in_different_files_are_distinct() {
         .keys()
         .all(|id| !id.contains(root.to_str().unwrap())));
 }
+#[test]
+fn repeated_suite_observations_do_not_share_written_files() {
+    let d = fixture("typescript");
+    let root = d.path().join("project");
+    fs::write(root.join("src/refund.test.ts"), "import { test, expect } from 'vitest'; import { existsSync, writeFileSync } from 'node:fs'; test('fresh observation', () => { expect(existsSync('observation-marker')).toBe(false); writeFileSync('observation-marker', 'seen'); });").unwrap();
+    let p = rulemut::plan::load(&root.join("rules.json")).unwrap();
+    for _ in 0..2 {
+        let (suite, _) = rulemut::adapters::suite(&root, &p.plan).unwrap();
+        assert!(suite.complete);
+        assert!(suite.tests.values().all(|status| status == "PASS"));
+        assert!(!root.join("observation-marker").exists());
+    }
+}
