@@ -1,0 +1,55 @@
+     Locking 50 packages to highest compatible versions
+   Compiling agent-baseline-harness v0.1.0 (/private/tmp/agent-baseline-harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running tests.rs (/private/tmp/mutate-agent-integration/harness/target/debug/build/agent-baseline-harness/8677f1a42d5055b7/out/agent_workflow-8677f1a42d5055b7)
+
+running 7 tests
+test pit_detected_statuses_match_native_contract ... FAILED
+test native_score_does_not_change_business_verdict ... ok
+test pit_native_score_counts_every_status ... FAILED
+test rejects_source_as_independent_evidence ... FAILED
+test workflow_and_bindings ... ok
+test rejects_malformed_native_and_business_reports ... FAILED
+test rejects_malformed_candidates_and_tampered_proposals ... FAILED
+
+failures:
+
+---- pit_detected_statuses_match_native_contract stdout ----
+
+thread 'pit_detected_statuses_match_native_contract' (140165901) panicked at tests.rs:363:6:
+called `Result::unwrap()` on an `Err` value: "unknown PIT status"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- pit_native_score_counts_every_status stdout ----
+
+thread 'pit_native_score_counts_every_status' (140165902) panicked at tests.rs:132:5:
+assertion `left == right` failed
+  left: Number(1)
+ right: 2
+
+---- rejects_source_as_independent_evidence stdout ----
+
+thread 'rejects_source_as_independent_evidence' (140165905) panicked at tests.rs:113:9:
+accepted source evidence: source.ts
+
+---- rejects_malformed_native_and_business_reports stdout ----
+
+thread 'rejects_malformed_native_and_business_reports' (140165904) panicked at tests.rs:313:5:
+accepted invalid reports: ["unclosed", "root", "schema", "incomplete", "arbitrary"]
+
+---- rejects_malformed_candidates_and_tampered_proposals stdout ----
+
+thread 'rejects_malformed_candidates_and_tampered_proposals' (140165903) panicked at tests.rs:244:5:
+accepted malformed candidates: ["candidate-0", "candidate-1", "candidate-2", "candidate-3", "candidate-4", "empty-citations-approval"]
+
+
+failures:
+    pit_detected_statuses_match_native_contract
+    pit_native_score_counts_every_status
+    rejects_malformed_candidates_and_tampered_proposals
+    rejects_malformed_native_and_business_reports
+    rejects_source_as_independent_evidence
+
+test result: FAILED. 2 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test agent_workflow`

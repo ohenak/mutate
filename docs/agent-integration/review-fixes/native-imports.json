@@ -1,0 +1,31 @@
+{
+  "pit": {
+    "tool": "PIT",
+    "counts": {
+      "KILLED": 3,
+      "SURVIVED": 1
+    },
+    "detected": 3,
+    "denominator": 4,
+    "denominator_definition": "all PIT statuses; detected uses DetectionStatus.isDetected",
+    "score": 75.0,
+    "snapshot_binding": "unverified: imported reports may describe different source revisions",
+    "business_verdict": "FAIL",
+    "source_report_sha256": "afa249c5f72630e56b43204729504fa725bac87779b94591edd1b39c58d865f1"
+  },
+  "stryker": {
+    "tool": "Stryker",
+    "counts": {
+      "Killed": 4,
+      "NoCoverage": 1,
+      "Survived": 2
+    },
+    "detected": 4,
+    "denominator": 7,
+    "denominator_definition": "killed + timeout + survived + no coverage",
+    "score": 57.142857142857146,
+    "snapshot_binding": "unverified: imported reports may describe different source revisions",
+    "business_verdict": "FAIL",
+    "source_report_sha256": "09a89864c70bfdf3f2edc6adba38dfa26e55981f56f966b9cb04b6c24bfcebdd"
+  }
+}

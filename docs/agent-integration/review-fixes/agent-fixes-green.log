@@ -1,0 +1,16 @@
+   Compiling rulemut v0.2.0 (/Users/kaneho/workspace/mutate/.worktrees/engine)
+   Compiling agent-harness v0.1.0 (/private/tmp/mutate-agent-integration/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.87s
+     Running /Users/kaneho/workspace/mutate/.worktrees/agent-integration/tests/agent_workflow.rs (/private/tmp/mutate-agent-integration/harness/target/debug/build/agent-harness/d8a0c439dffef5ff/out/agent_workflow-d8a0c439dffef5ff)
+
+running 7 tests
+test rejects_source_as_independent_evidence ... ok
+test pit_native_score_counts_every_status ... ok
+test native_score_does_not_change_business_verdict ... ok
+test pit_detected_statuses_match_native_contract ... ok
+test rejects_malformed_native_and_business_reports ... ok
+test workflow_and_bindings ... ok
+test rejects_malformed_candidates_and_tampered_proposals ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,9 @@
+kind	item	note
+path	src/main.rs	Feature owns writes
+path	src/agent/	Feature owns writes
+path	examples/	Feature owns writes
+path	tests/agent*.rs	Feature owns writes
+path	tests/integration/	Feature owns writes
+path	README.md	Feature owns writes
+path	docs/_plan/business_rule_mutation_testing_proposal.html	Feature owns writes
+path	.github/	Feature owns writes

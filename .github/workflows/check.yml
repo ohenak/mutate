@@ -1,0 +1,23 @@
+name: checks
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: mvn -q -f examples/java/pom.xml test
+      - run: npm ci --prefix examples/typescript
+      - run: npm test --prefix examples/typescript
+      - run: npm run typecheck --prefix examples/typescript
+      - run: cargo test --locked -- --test-threads=1

@@ -1,0 +1,35 @@
+   Compiling rulemut v0.2.0 (/Users/kaneho/workspace/mutate/.worktrees/engine)
+   Compiling agent-harness v0.1.0 (/private/tmp/mutate-agent-integration/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.04s
+     Running /Users/kaneho/workspace/mutate/.worktrees/agent-integration/tests/agent_workflow.rs (/private/tmp/mutate-agent-integration/harness/target/debug/build/agent-harness/d8a0c439dffef5ff/out/agent_workflow-d8a0c439dffef5ff)
+
+running 5 tests
+test rejects_duplicate_keys ... ok
+test native_score_does_not_change_business_verdict ... ok
+test pit_native_score_counts_every_status ... FAILED
+test rejects_source_as_independent_evidence ... FAILED
+test workflow_and_bindings ... ok
+
+failures:
+
+---- pit_native_score_counts_every_status stdout ----
+
+thread 'pit_native_score_counts_every_status' (140083641) panicked at /Users/kaneho/workspace/mutate/.worktrees/agent-integration/tests/agent_workflow.rs:131:5:
+assertion `left == right` failed
+  left: Number(1)
+ right: 2
+
+---- rejects_source_as_independent_evidence stdout ----
+
+thread 'rejects_source_as_independent_evidence' (140083643) panicked at /Users/kaneho/workspace/mutate/.worktrees/agent-integration/tests/agent_workflow.rs:120:9:
+accepted source evidence: source.ts
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pit_native_score_counts_every_status
+    rejects_source_as_independent_evidence
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test agent_workflow`
