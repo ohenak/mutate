@@ -36,3 +36,19 @@ The nine-test run also passed empty-suite and failing-baseline scenarios for bot
 On engine revision `dae20cd` plus acceptance revision `0f16204`, the focused `reference_run_and_improvement_both_languages` test passed: 1 passed, 0 failed, 589.76 seconds. Log: `/private/tmp/engine-reference-final.log`.
 
 This confirms Java and TypeScript reference validation, exact original counts and rule verdicts, two matching one-test passing baselines, RF-01 witness `limit` versus mutant `3001` with a surviving mutant, three kills after improvement, unchanged original source and test files, an applicable patch, no second patch on the patched copy, and stable mutant IDs after test changes. It does not certify the remaining eight scenarios on that revision.
+
+## Frozen-source full run
+
+Revision `1d19967` includes engine freeze `c49c5a8`. The command `cargo test --locked -- --test-threads=4` used the documented dependency override and pinned Java environment. Complete log: `/private/tmp/engine-full-final.log`.
+
+Observed: three library tests passed. Acceptance finished in 226.46 seconds: two passed, seven failed, zero ignored. The malformed-suite and empty/failing-baseline cases passed. The other cases failed before their required behavior could be established. Captured reference and UTF-8 reports show `baseline-build` timed out at approximately 30 seconds, with empty baseline and mutant arrays. The mutant-infrastructure case timed out during baseline build at approximately 10 seconds; its stronger assertion correctly rejected this as mutant-stage evidence. Maven version output was empty in these reports.
+
+Cargo stopped after the acceptance failure. Workspace, validation, phase, log, and isolation regression binaries later in the run were not executed. The cause of Maven startup/build timeouts remains unresolved. This run does not establish a passing full matrix; no assertion was weakened and no unavailable dependency was silently skipped.
+
+## Subsequent platform verification
+
+The coordinator independently verified the full Linux matrix at revision `1d19967`: 39 tests passed. This result is separate from the failed four-thread macOS run above. The coordinator holds the Linux verification log and integration record.
+
+A macOS serial run is still pending. Both bounded startup checks (`mvn -version` and the original Vitest `--version`) exited 0 within 15-second limits. The single command `cargo test --locked -- --test-threads=1` uses the documented Java and dependency settings. Its log is `/private/tmp/engine-full-serial.log`.
+
+At this checkpoint, all three library tests and six acceptance scenarios passed. The acceptance passes cover source edits, empty/failing baselines, indistinguishable witnesses, malformed suites, confirmed-mutant timeout/collection/setup failures, and original rule violations. The reference workflow is running; remaining acceptance and regression results are pending. No macOS full-matrix pass is claimed.
