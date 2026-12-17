@@ -1,11 +1,11 @@
 {
   "base": {
     "branch": "main",
-    "revision": "foundation revision recorded by feature orders"
+    "revision": "6a29d59"
   },
   "mode": {
-    "name": "nested",
-    "reason": "Each feature has its own coordinator; implementation workers share one available execution slot."
+    "name": "flat",
+    "reason": "The second feature coordinator could not start a worker because the runtime reached its agent limit. The portfolio coordinator manages workers directly."
   },
   "features": [
     {
