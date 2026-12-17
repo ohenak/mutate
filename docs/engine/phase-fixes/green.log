@@ -1,0 +1,11 @@
+   Compiling rulemut v0.2.0 (/Users/kaneho/workspace/mutate/.worktrees/engine)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.50s
+     Running tests/engine_phase_regressions.rs (/private/tmp/mutate-engine-phase-target/debug/build/rulemut/2ecca68fe9d6a97a/out/engine_phase_regressions-2ecca68fe9d6a97a)
+
+running 3 tests
+test invalid_plan_reports_both_modes ... ok
+test duplicate_names_in_different_files_are_distinct ... ok
+test java_hook_is_not_call_failure ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.98s
+

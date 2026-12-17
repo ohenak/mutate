@@ -40,7 +40,17 @@ pub fn suite(root: &Path, p: &Plan) -> Result<(Suite, ProcessResult), EngineErro
         if reports.exists() {
             fs::remove_dir_all(&reports).map_err(error)?;
         }
-        let result = execute(root, "mvn", &["-q", "test"], p.timeout_seconds)?;
+        let result = execute(
+            root,
+            "mvn",
+            &[
+                "-q",
+                "-DtrimStackTrace=false",
+                "-Djunit.platform.stacktrace.pruning.enabled=false",
+                "test",
+            ],
+            p.timeout_seconds,
+        )?;
         if reports.exists() {
             for file in fs::read_dir(reports).map_err(error)? {
                 let path = file.map_err(error)?.path();
@@ -83,15 +93,11 @@ pub fn suite(root: &Path, p: &Plan) -> Result<(Suite, ProcessResult), EngineErro
                                                 reason.push(':');
                                             }
                                         }
-                                        let semantic_error = reason
-                                            .starts_with("java.lang.IllegalArgumentException:")
-                                            || reason
-                                                .contains(":java.lang.IllegalArgumentException:");
                                         reasons.insert(id.clone(), reason);
                                         tests.insert(
                                             id.clone(),
                                             if name.as_ref() == b"failure"
-                                                || (name.as_ref() == b"error" && semantic_error)
+                                                || name.as_ref() == b"error"
                                             {
                                                 "FAIL"
                                             } else {
@@ -123,9 +129,34 @@ pub fn suite(root: &Path, p: &Plan) -> Result<(Suite, ProcessResult), EngineErro
                                     reasons.entry(id.clone()).or_default().push_str(&body);
                                 }
                             }
+                            Ok(Event::CData(text)) if failure_body => {
+                                let body = String::from_utf8_lossy(text.as_ref());
+                                if [
+                                    "invokeBeforeEach",
+                                    "invokeBeforeAll",
+                                    "invokeAfterEach",
+                                    "invokeAfterAll",
+                                    "executeBeforeEach",
+                                    "executeAfterEach",
+                                ]
+                                .iter()
+                                .any(|marker| body.contains(marker))
+                                {
+                                    complete = false;
+                                }
+                                if let Some(id) = &current {
+                                    reasons.entry(id.clone()).or_default().push_str(&body);
+                                }
+                            }
                             Ok(Event::End(e))
                                 if matches!(e.name().as_ref(), b"failure" | b"error") =>
                             {
+                                if let Some(id) = &current {
+                                    let body = reasons.get(id).map(String::as_str).unwrap_or("");
+                                    if !body.contains("invokeTestMethod") {
+                                        complete = false;
+                                    }
+                                }
                                 failure_body = false;
                             }
                             Ok(Event::Eof) => break,
@@ -173,7 +204,17 @@ pub fn suite(root: &Path, p: &Plan) -> Result<(Suite, ProcessResult), EngineErro
                                 complete = false
                             }
                             for test in assertions {
-                                let id = test["fullName"].as_str().unwrap_or("").to_string();
+                                let file = suite["name"].as_str().unwrap_or("");
+                                let canonical_root = root.canonicalize().map_err(error)?;
+                                let relative = Path::new(file)
+                                    .strip_prefix(&canonical_root)
+                                    .or_else(|_| Path::new(file).strip_prefix(root))
+                                    .unwrap_or(Path::new(file));
+                                let id = format!(
+                                    "{}::{}",
+                                    relative.display(),
+                                    test["fullName"].as_str().unwrap_or("")
+                                );
                                 if test["status"] == "failed" {
                                     let messages = test["failureMessages"]
                                         .as_array()

@@ -12,6 +12,28 @@ pub fn run(path: &Path, out: &Path) -> Result<Value, EngineError> {
     let out = absolute_output(out)?;
     run_excluding(path, &out, &out)
 }
+fn load_with_error_report(
+    path: &Path,
+    out: &Path,
+    mode: &str,
+) -> Result<plan::Validated, EngineError> {
+    match plan::load(path) {
+        Ok(value) => Ok(value),
+        Err(error) => {
+            // Keep the original validation error, including when evidence cannot be written.
+            if !out.exists() {
+                let mut report = json!({"schema_version":1,"mode":mode,"verdict":"INVALID","exit_code":error.exit_code,"counts":null,"score":null,"rules":[],"mutants":[],"runs":[],"baseline":[],"policy":{},"inputs":{},"errors":[{"code":error.code,"message":error.message,"affected_id":null,"recovery":"Correct the plan and retry with a new output directory"}]});
+                crate::evidence::sanitize_value(&mut report);
+                if let Some(parent) = out.parent() {
+                    if fs::create_dir_all(parent).is_ok() && fs::create_dir(out).is_ok() {
+                        let _ = crate::evidence::write_json(&out.join("report.json"), &report);
+                    }
+                }
+            }
+            Err(error)
+        }
+    }
+}
 fn absolute_output(out: &Path) -> Result<std::path::PathBuf, EngineError> {
     let absolute = if out.is_absolute() {
         out.to_path_buf()
@@ -48,7 +70,7 @@ fn absolute_output(out: &Path) -> Result<std::path::PathBuf, EngineError> {
     Ok(resolved)
 }
 fn run_excluding(path: &Path, out: &Path, excluded: &Path) -> Result<Value, EngineError> {
-    let v = plan::load(path)?;
+    let v = load_with_error_report(path, out, "run")?;
     if out.exists() {
         return Err(EngineError::new(
             "OUTPUT_EXISTS",
@@ -276,7 +298,7 @@ fn run_excluding(path: &Path, out: &Path, excluded: &Path) -> Result<Value, Engi
     if before != after {
         report["exit_code"] = json!(3);
         report["verdict"] = json!("INCOMPLETE");
-        report["errors"] = json!([{"code":"SNAPSHOT_CHANGED","message":"Input changed during execution","recovery":"Repeat on a stable snapshot"}]);
+        report["errors"] = json!([{"code":"SNAPSHOT_CHANGED","affected_id":null,"message":"Input changed during execution","recovery":"Repeat on a stable snapshot"}]);
     }
     if early {
         report["errors"] = json!([{"code":"BASELINE_INCOMPLETE","affected_id":null,"message":"Build, baseline, or original witness evidence is incomplete or unstable","recovery":"Repair the project and repeat the evaluation"}]);
@@ -364,7 +386,7 @@ pub fn improve(path: &Path, out: &Path) -> Result<Value, EngineError> {
             2,
         ));
     }
-    let v = plan::load(path)?;
+    let v = load_with_error_report(path, out, "improve")?;
     let snapshot = workspace::snapshot_excluding(&v.root, Some(out))?;
     fs::create_dir_all(out.parent().ok_or_else(|| io("Missing output parent"))?).map_err(io)?;
     fs::create_dir(out).map_err(io)?;
