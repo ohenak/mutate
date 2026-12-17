@@ -1,0 +1,28 @@
+   Compiling rulemut v0.2.0 (/Users/kaneho/workspace/mutate/.worktrees/engine)
+   Compiling agent-harness v0.1.0 (/private/tmp/mutate-agent-integration/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.20s
+     Running /Users/kaneho/workspace/mutate/.worktrees/agent-integration/tests/agent_workflow.rs (/private/tmp/mutate-agent-integration/harness/target/debug/build/agent-harness/d8a0c439dffef5ff/out/agent_workflow-d8a0c439dffef5ff)
+
+running 6 tests
+test rejects_duplicate_keys ... ok
+test native_score_does_not_change_business_verdict ... ok
+test pit_native_score_counts_every_status ... ok
+test rejects_source_as_independent_evidence ... ok
+test rejects_malformed_candidates_and_tampered_proposals ... FAILED
+test workflow_and_bindings ... ok
+
+failures:
+
+---- rejects_malformed_candidates_and_tampered_proposals stdout ----
+
+thread 'rejects_malformed_candidates_and_tampered_proposals' (140103634) panicked at /Users/kaneho/workspace/mutate/.worktrees/agent-integration/tests/agent_workflow.rs:152:9:
+accepted malformed case 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    rejects_malformed_candidates_and_tampered_proposals
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test agent_workflow`

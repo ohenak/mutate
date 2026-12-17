@@ -77,7 +77,97 @@ fn opt(a: &[String], n: &str) -> Result<String, String> {
     }
     Ok(xs[0][1].clone())
 }
+
+fn fields(v: &Value, names: &[&str]) -> Result<(), String> {
+    let o = v.as_object().ok_or("expected object")?;
+    if o.len() != names.len() || names.iter().any(|k| !o.contains_key(*k)) {
+        return Err("missing or unknown fields".into());
+    }
+    Ok(())
+}
+fn nonempty(v: &Value) -> Result<&str, String> {
+    v.as_str()
+        .filter(|s| !s.trim().is_empty())
+        .ok_or("expected nonempty string".into())
+}
+fn candidates(v: &Value, request: &Value) -> Result<(), String> {
+    let cs = v
+        .as_array()
+        .filter(|a| !a.is_empty())
+        .ok_or("empty candidates")?;
+    let mut ids = std::collections::BTreeSet::new();
+    for c in cs {
+        fields(c, &["rule", "rationale", "uncertainty", "citations"])?;
+        validate_rule(&c["rule"])?;
+        if !ids.insert(nonempty(&c["rule"]["id"])?) {
+            return Err("duplicate rule id".into());
+        }
+        nonempty(&c["rationale"])?;
+        nonempty(&c["uncertainty"])?;
+        let cites = c["citations"]
+            .as_array()
+            .filter(|a| !a.is_empty())
+            .ok_or("empty citations")?;
+        for cite in cites {
+            fields(cite, &["path", "digest"])?;
+            nonempty(&cite["path"])?;
+            nonempty(&cite["digest"])?;
+            if !request["documents"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|d| d["path"] == cite["path"] && d["digest"] == cite["digest"])
+            {
+                return Err("citation not bound to request".into());
+            }
+        }
+    }
+    Ok(())
+}
+
 fn check_request(v: &Value) -> Result<(), String> {
+    fields(
+        v,
+        &[
+            "schema_version",
+            "documents",
+            "source",
+            "plan_template",
+            "instructions",
+        ],
+    )?;
+    let source = nonempty(&v["source"])?;
+    nonempty(&v["instructions"])?;
+    let module = nonempty(&v["plan_template"]["module"])?;
+    let plan: rulemut::plan::Plan =
+        serde_json::from_value(v["plan_template"].clone()).map_err(|e| e.to_string())?;
+    if Path::new(module).is_absolute()
+        || Path::new(module)
+            .components()
+            .any(|c| !matches!(c, std::path::Component::Normal(_)))
+    {
+        return Err("unsafe template module".into());
+    }
+    if !(plan.language == "java" && plan.runner == "maven-junit" && module.ends_with(".java")
+        || plan.language == "typescript" && plan.runner == "vitest" && module.ends_with(".ts"))
+        || plan.timeout_seconds == 0
+        || [plan.policy.critical, plan.policy.high, plan.policy.normal]
+            .iter()
+            .any(|x| *x > 100)
+        || plan.function.trim().is_empty()
+    {
+        return Err("invalid plan template fields".into());
+    }
+    for rule in v["plan_template"]["rules"]
+        .as_array()
+        .ok_or("missing template rules")?
+    {
+        validate_rule(rule)?;
+    }
+    if plan.version != 1 {
+        return Err("unsupported plan template version".into());
+    }
+    let mut paths = std::collections::BTreeSet::new();
     if v["schema_version"] != 1 {
         return Err("unsupported request version".into());
     }
@@ -86,6 +176,21 @@ fn check_request(v: &Value) -> Result<(), String> {
         return Err("missing documents".into());
     }
     for d in docs {
+        fields(d, &["path", "digest", "content"])?;
+        let path = nonempty(&d["path"])?;
+        if Path::new(path).is_absolute()
+            || Path::new(path)
+                .components()
+                .any(|c| !matches!(c, std::path::Component::Normal(_)))
+            || !paths.insert(path)
+            || path == module
+        {
+            return Err("invalid independent document path".into());
+        }
+        let content = nonempty(&d["content"])?;
+        if content == source {
+            return Err("source is not independent evidence".into());
+        }
         let s = d["content"].as_str().ok_or("document content")?;
         if d["digest"] != digest(s.as_bytes()) {
             return Err("document digest mismatch".into());
@@ -122,6 +227,11 @@ pub fn execute(a: &[String]) -> Result<Value, String> {
             for x in a.windows(2).filter(|x| x[0] == "--document") {
                 let p = Path::new(&x[1]);
                 let content = fs::read_to_string(p).map_err(|e| e.to_string())?;
+                if content == source
+                    || fs::canonicalize(p).ok() == fs::canonicalize(root.join(path)).ok()
+                {
+                    return Err("source is not independent business evidence".into());
+                }
                 let name = p
                     .file_name()
                     .and_then(|x| x.to_str())
@@ -141,6 +251,8 @@ pub fn execute(a: &[String]) -> Result<Value, String> {
             let request = read(&opt(a, "--request")?)?;
             check_request(&request)?;
             let response = read(input)?;
+            fields(&response, &["schema_version", "candidates"])?;
+            candidates(&response["candidates"], &request)?;
             if response["schema_version"] != 1 {
                 return Err("unsupported response version".into());
             }
@@ -185,10 +297,21 @@ pub fn execute(a: &[String]) -> Result<Value, String> {
         }
         "approve" => {
             let p = read(input)?;
+            fields(
+                &p,
+                &[
+                    "schema_version",
+                    "request",
+                    "request_digest",
+                    "documents",
+                    "candidates",
+                ],
+            )?;
             if p["schema_version"] != 1 {
                 return Err("unsupported proposal version".into());
             }
             check_request(&p["request"])?;
+            candidates(&p["candidates"], &p["request"])?;
             if p["request_digest"] != hash(&p["request"])
                 || p["documents"] != p["request"]["documents"]
             {
@@ -204,7 +327,6 @@ pub fn execute(a: &[String]) -> Result<Value, String> {
                 .iter()
                 .find(|c| c["rule"]["id"] == id)
                 .ok_or("unknown candidate")?;
-            check_request(&json!({"schema_version":1,"documents":p["documents"]}))?;
             for cite in c["citations"].as_array().ok_or("missing citations")? {
                 if !p["documents"]
                     .as_array()
@@ -229,12 +351,153 @@ pub fn execute(a: &[String]) -> Result<Value, String> {
         _ => Err("unknown agent command".into()),
     }
 }
+fn business_report(v: &Value) -> Result<(), String> {
+    let o = v.as_object().ok_or("expected business report object")?;
+    let required = [
+        "schema_version",
+        "mode",
+        "verdict",
+        "exit_code",
+        "counts",
+        "rules",
+        "inputs",
+        "baseline",
+        "mutants",
+        "runs",
+        "policy",
+        "errors",
+    ];
+    if required.iter().any(|k| !o.contains_key(*k))
+        || o.keys().any(|k| {
+            !required.contains(&k.as_str()) && !["patch", "patch_reason"].contains(&k.as_str())
+        })
+    {
+        return Err("missing or unknown business report fields".into());
+    }
+    for k in ["patch", "patch_reason"] {
+        if o.get(k).is_some_and(|v| !v.is_string()) {
+            return Err("invalid patch record".into());
+        }
+    }
+    if v["schema_version"] != 1 || !["run", "improve"].contains(&v["mode"].as_str().unwrap_or("")) {
+        return Err("invalid business report version or mode".into());
+    }
+    let code = match v["verdict"].as_str() {
+        Some("PASS") => 0,
+        Some("FAIL") => 1,
+        Some("INCOMPLETE") => 3,
+        Some("RULE_MISMATCH") => 4,
+        _ => return Err("invalid business verdict".into()),
+    };
+    if v["exit_code"] != code {
+        return Err("inconsistent business exit code".into());
+    }
+    for k in ["rules", "baseline", "mutants", "runs", "errors"] {
+        if !v[k].is_array() {
+            return Err(format!("missing business array {k}"));
+        }
+    }
+    for k in ["inputs", "policy"] {
+        if !v[k].is_object() {
+            return Err(format!("missing business object {k}"));
+        }
+    }
+    if v["counts"].is_null() {
+        if code != 3 && code != 4 {
+            return Err("complete verdict without counts".into());
+        }
+    } else {
+        fields(&v["counts"], &["killed", "survived", "incomplete_links"])?;
+        for k in ["killed", "survived", "incomplete_links"] {
+            if !v["counts"][k].is_u64() {
+                return Err("invalid count".into());
+            }
+        }
+    }
+    for r in v["rules"].as_array().unwrap() {
+        fields(r, &["id", "severity", "status", "mutant_id"])?;
+        nonempty(&r["id"])?;
+        nonempty(&r["mutant_id"])?;
+        if !["critical", "high", "normal"].contains(&r["severity"].as_str().unwrap_or(""))
+            || !["PASS", "FAIL", "INCOMPLETE", "UNCONFIRMED"]
+                .contains(&r["status"].as_str().unwrap_or(""))
+        {
+            return Err("invalid business rule result".into());
+        }
+    }
+    Ok(())
+}
+fn pit_document(content: &str) -> Result<(), String> {
+    use quick_xml::events::Event;
+    let mut r = quick_xml::Reader::from_str(content);
+    let mut stack: Vec<Vec<u8>> = vec![];
+    let mut root = false;
+    loop {
+        let event = r.read_event().map_err(|e| e.to_string())?;
+        match &event {
+            Event::Start(e) | Event::Empty(e) => {
+                let name = e.name().as_ref().to_vec();
+                if stack.is_empty() {
+                    if root || name != b"mutations" {
+                        return Err("expected one mutations root".into());
+                    }
+                    root = true;
+                } else if stack.len() == 1 && name != b"mutation" {
+                    return Err("unexpected PIT root child".into());
+                }
+                if name == b"mutation" && (stack.len() != 1 || stack[0] != b"mutations") {
+                    return Err("misplaced mutation".into());
+                }
+                for a in e.attributes() {
+                    a.map_err(|e| e.to_string())?;
+                }
+                if matches!(event, Event::Start(_)) {
+                    stack.push(name);
+                }
+            }
+            Event::End(e) => {
+                if stack.pop().as_deref() != Some(e.name().as_ref()) {
+                    return Err("unbalanced XML".into());
+                }
+            }
+            Event::Text(e) => {
+                if stack.is_empty() && !e.as_ref().iter().all(u8::is_ascii_whitespace) {
+                    return Err("text outside root".into());
+                }
+            }
+            Event::DocType(_) => return Err("unsupported XML doctype".into()),
+            Event::GeneralRef(e) => {
+                let name = std::str::from_utf8(e.as_ref()).map_err(|e| e.to_string())?;
+                let numeric = if let Some(n) = name.strip_prefix("#x") {
+                    u32::from_str_radix(n, 16).ok()
+                } else if let Some(n) = name.strip_prefix('#') {
+                    n.parse::<u32>().ok()
+                } else {
+                    None
+                };
+                if stack.is_empty()
+                    || (!["lt", "gt", "amp", "apos", "quot"].contains(&name)
+                        && numeric.and_then(char::from_u32).is_none())
+                {
+                    return Err("invalid XML reference".into());
+                }
+            }
+            Event::Eof => {
+                if !root || !stack.is_empty() {
+                    return Err("incomplete PIT XML".into());
+                }
+                break;
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
 pub fn compare(a: &[String]) -> Result<Value, String> {
     flags(a, &["--rules", "--pit", "--stryker", "--out"])?;
     let rules = read(&opt(a, "--rules")?)?;
-    if rules["schema_version"] != 1 || !rules["verdict"].is_string() {
-        return Err("invalid business report".into());
-    }
+    business_report(&rules)?;
     let pit = a.iter().any(|x| x == "--pit");
     let stryker = a.iter().any(|x| x == "--stryker");
     if pit == stryker {
@@ -243,10 +506,58 @@ pub fn compare(a: &[String]) -> Result<Value, String> {
     let mut counts = std::collections::BTreeMap::<String, u64>::new();
     if stryker {
         let v = read(&opt(a, "--stryker")?)?;
+        if !v["schemaVersion"].as_str().is_some_and(|s| {
+            let p: Vec<_> = s.split('.').collect();
+            (1..=3).contains(&p.len())
+                && ["1", "2"].contains(&p[0])
+                && p[1..].iter().all(|x| {
+                    *x == "0"
+                        || (!x.starts_with('0')
+                            && !x.is_empty()
+                            && x.chars().all(|c| c.is_ascii_digit()))
+                })
+        }) {
+            return Err("unsupported Stryker schemaVersion".into());
+        }
+        for k in ["high", "low"] {
+            if !v["thresholds"][k].as_u64().is_some_and(|x| x <= 100) {
+                return Err("invalid Stryker thresholds".into());
+            }
+        }
+        if v["thresholds"]["low"].as_f64() > v["thresholds"]["high"].as_f64() {
+            return Err("invalid threshold order".into());
+        }
         let files = v["files"].as_object().ok_or("missing files")?;
         for f in files.values() {
+            if !f["source"].is_string() || !f["language"].is_string() {
+                return Err("invalid Stryker source file".into());
+            }
+            let mut ids = std::collections::BTreeSet::new();
             for m in f["mutants"].as_array().ok_or("missing mutants")? {
                 let s = m["status"].as_str().ok_or("missing status")?;
+                if !ids.insert(nonempty(&m["id"])?) {
+                    return Err("duplicate Stryker mutant id".into());
+                }
+                nonempty(&m["mutatorName"])?;
+                if m.get("replacement").is_some_and(|x| !x.is_string()) {
+                    return Err("missing replacement".into());
+                }
+                for end in ["start", "end"] {
+                    for axis in ["line", "column"] {
+                        if !m["location"][end][axis].as_u64().is_some_and(|x| x > 0) {
+                            return Err("invalid mutant location".into());
+                        }
+                    }
+                }
+                let pos = |end: &str| {
+                    (
+                        m["location"][end]["line"].as_u64().unwrap(),
+                        m["location"][end]["column"].as_u64().unwrap(),
+                    )
+                };
+                if pos("end") < pos("start") {
+                    return Err("reversed mutant location".into());
+                }
                 if ![
                     "Killed",
                     "Survived",
@@ -266,6 +577,7 @@ pub fn compare(a: &[String]) -> Result<Value, String> {
         }
     } else {
         let content = fs::read_to_string(opt(a, "--pit")?).map_err(|e| e.to_string())?;
+        pit_document(&content)?;
         let mut reader = quick_xml::Reader::from_str(&content);
         loop {
             match reader.read_event() {
@@ -291,6 +603,7 @@ pub fn compare(a: &[String]) -> Result<Value, String> {
                         "RUN_ERROR",
                         "STARTED",
                         "NOT_STARTED",
+                        "EQUIVALENT",
                     ]
                     .contains(&s.as_str())
                     {
@@ -308,14 +621,23 @@ pub fn compare(a: &[String]) -> Result<Value, String> {
     let detected = if stryker {
         n("Killed") + n("Timeout")
     } else {
-        n("KILLED") + n("TIMED_OUT")
+        n("KILLED")
+            + n("TIMED_OUT")
+            + n("NON_VIABLE")
+            + n("MEMORY_ERROR")
+            + n("RUN_ERROR")
+            + n("EQUIVALENT")
     };
-    let valid = detected
-        + if stryker {
-            n("Survived") + n("NoCoverage")
-        } else {
-            n("SURVIVED") + n("NO_COVERAGE")
-        };
+    let valid = if pit {
+        counts.values().sum()
+    } else {
+        detected
+            + if stryker {
+                n("Survived") + n("NoCoverage")
+            } else {
+                n("SURVIVED") + n("NO_COVERAGE")
+            }
+    };
     let score = if valid == 0 {
         Value::Null
     } else {
@@ -323,7 +645,7 @@ pub fn compare(a: &[String]) -> Result<Value, String> {
     };
     save(
         &opt(a, "--out")?,
-        &json!({"schema_version":1,"tool":if pit{"PIT"}else{"Stryker"},"counts":counts,"detected":detected,"denominator":valid,"denominator_definition":"killed + timeout + survived + no coverage","score":score,"business_rules":rules,"snapshot_binding":"unverified: imported reports may describe different source revisions"}),
+        &json!({"schema_version":1,"tool":if pit{"PIT"}else{"Stryker"},"counts":counts,"detected":detected,"denominator":valid,"denominator_definition":if pit {"all PIT statuses; detected uses DetectionStatus.isDetected"} else {"killed + timeout + survived + no coverage"},"score":score,"business_rules":rules,"snapshot_binding":"unverified: imported reports may describe different source revisions"}),
     )
 }
 
@@ -351,6 +673,36 @@ fn validate_rule(v: &Value) -> Result<(), String> {
                 .is_some_and(|x| i32::try_from(x).is_ok()))
     {
         return Err("invalid rule fields".into());
+    }
+    fn ident(s: &str) -> bool {
+        let mut c = s.chars();
+        c.next()
+            .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+            && c.all(|c| c.is_ascii_alphanumeric() || c == '_')
+    }
+    let before = r.before.trim();
+    let after = r.after.trim();
+    let valid = match r.operator.as_str() {
+        "replace_return" => [before, after].iter().all(|s| {
+            s.strip_prefix("return ")
+                .and_then(|s| s.strip_suffix(';'))
+                .is_some_and(|s| ident(s.trim()))
+        }),
+        "omit_term" => before
+            .split_once('-')
+            .is_some_and(|(a, b)| ident(a.trim()) && ident(b.trim()) && after == a.trim()),
+        "boundary" => ['<', '>'].iter().any(|op| {
+            before.split_once(*op).is_some_and(|(a, b)| {
+                ident(a.trim())
+                    && ident(b.trim())
+                    && after.split_whitespace().collect::<String>()
+                        == format!("{}{op}={}", a.trim(), b.trim())
+            })
+        }),
+        _ => false,
+    };
+    if !valid {
+        return Err("operator shape mismatch".into());
     }
     Ok(())
 }

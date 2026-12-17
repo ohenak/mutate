@@ -1,0 +1,23 @@
+   Compiling rulemut v0.2.0 (/Users/kaneho/workspace/mutate/.worktrees/engine)
+   Compiling agent-harness v0.1.0 (/private/tmp/mutate-agent-integration/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.65s
+     Running /Users/kaneho/workspace/mutate/.worktrees/agent-integration/tests/agent_workflow.rs (/private/tmp/mutate-agent-integration/harness/target/debug/build/agent-harness/d8a0c439dffef5ff/out/agent_workflow-d8a0c439dffef5ff)
+
+running 1 test
+test rejects_malformed_native_and_business_reports ... FAILED
+
+failures:
+
+---- rejects_malformed_native_and_business_reports stdout ----
+
+thread 'rejects_malformed_native_and_business_reports' (140127765) panicked at /Users/kaneho/workspace/mutate/.worktrees/agent-integration/tests/agent_workflow.rs:174:5:
+accepted invalid reports: ["unclosed", "root", "schema", "incomplete", "arbitrary"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    rejects_malformed_native_and_business_reports
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test agent_workflow`
