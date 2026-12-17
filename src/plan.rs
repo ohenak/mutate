@@ -61,6 +61,36 @@ pub fn load(path:&Path)->Result<Validated,EngineError>{
  find(tree.root_node(),&source,name,&mut functions);
  if functions.len()!=1{return Err(invalid("Target must name exactly one function"))}
  let function=functions[0];
+ let body=function.child_by_field_name("body").ok_or_else(||invalid("Target has no body"))?;
+ let header=source[function.start_byte()..body.start_byte()].split_whitespace().collect::<String>();
+ let params=function.child_by_field_name("parameters").ok_or_else(||invalid("Missing parameters"))?;
+ let mut cursor=params.walk();let parameters:Vec<_>=params.named_children(&mut cursor).collect();
+ if parameters.len()!=3{return Err(invalid("Target requires exactly three parameters"))}
+ let mut allowed=BTreeSet::new();
+ for parameter in parameters {
+  let name_node=parameter.child_by_field_name("name").or_else(||parameter.child_by_field_name("pattern")).ok_or_else(||invalid("Unsupported parameter"))?;
+  if name_node.kind()!="identifier"{return Err(invalid("Parameter must be a name"))}
+  let raw=&source[parameter.byte_range()];let pname=&source[name_node.byte_range()];
+  if (java&&raw.split_whitespace().collect::<String>()!=format!("int{pname}"))||(!java&&raw.split_whitespace().collect::<String>()!=format!("{pname}:number")){return Err(invalid("Parameter type must be int or number"))}
+  allowed.insert(pname.to_string());
+ }
+ if java {
+  if !header.starts_with(&format!("publicstaticint{name}(")){return Err(invalid("Java target must be public static int"))}
+  let class_body=function.parent().ok_or_else(||invalid("Missing class"))?;
+  let class=class_body.parent().ok_or_else(||invalid("Missing class"))?;
+  if class.kind()!="class_declaration"||class.parent().is_none_or(|p|p.kind()!="program"){return Err(invalid("Nested Java target is unsupported"))}
+  let cname=class.child_by_field_name("name").map(|n|&source[n.byte_range()]).unwrap_or("");
+  let mut c=tree.root_node().walk();let package=tree.root_node().named_children(&mut c).find(|n|n.kind()=="package_declaration").map(|n|source[n.byte_range()].trim().trim_start_matches("package").trim().trim_end_matches(';').to_string());
+  let qualified=match package{Some(p)=>format!("{p}.{cname}.{name}"),None=>format!("{cname}.{name}")};
+  if plan.function!=qualified{return Err(invalid("Java function does not match package and class"))}
+ } else {
+  if plan.function!=name||!header.starts_with(&format!("function{name}("))||!header.ends_with(":number"){return Err(invalid("Unsupported TypeScript signature"))}
+  let export=function.parent().ok_or_else(||invalid("Target must be exported"))?;
+  if export.kind()!="export_statement"||export.parent().is_none_or(|p|p.kind()!="program"){return Err(invalid("Target must be a top-level export"))}
+ }
+ // Only direct preceding declarations qualify as unconditional locals.
+ let mut c=body.walk();let statements:Vec<_>=body.named_children(&mut c).collect();
+
  let mut ids=BTreeSet::new();let mut changes=vec![];
  for rule in &plan.rules{
  let idparts:Vec<_>=rule.id.split('-').collect();
@@ -71,7 +101,7 @@ pub fn load(path:&Path)->Result<Validated,EngineError>{
  let body=function.child_by_field_name("body").ok_or_else(||invalid("Target has no body"))?;nodes(body,&source,rule,&mut matches);
  if matches.len()!=1{return Err(EngineError::new("STALE_TARGET","Change must match exactly one syntax node",2))}
  let n=matches[0];
- let valid=match rule.operator.as_str(){"omit_term"|"boundary"=>{let l=n.child_by_field_name("left");let r=n.child_by_field_name("right");match (l,r){(Some(l),Some(r)) if l.kind()=="identifier"&&r.kind()=="identifier"=>{let a=&source[l.byte_range()];let b=&source[r.byte_range()];let op=source[l.end_byte()..r.start_byte()].trim();if rule.operator=="omit_term"{op=="-"&&rule.after==a}else{matches!(op,">"|"<")&&rule.after.split_whitespace().collect::<String>()==format!("{a}{op}={b}")}},_=>false}},"replace_return"=>{let mut c=n.walk();let names:Vec<_>=n.named_children(&mut c).collect();let replacement=rule.after.strip_prefix("return ").and_then(|s|s.strip_suffix(';'));names.len()==1&&names[0].kind()=="identifier"&&replacement.is_some_and(|s|!s.is_empty()&&s.chars().all(|c|c.is_ascii_alphanumeric()||c=='_')&&source[function.start_byte()..n.start_byte()].contains(s))},_=>false};
+ let valid=match rule.operator.as_str(){"omit_term"|"boundary"=>{let l=n.child_by_field_name("left");let r=n.child_by_field_name("right");match (l,r){(Some(l),Some(r)) if l.kind()=="identifier"&&r.kind()=="identifier"=>{let a=&source[l.byte_range()];let b=&source[r.byte_range()];let op=source[l.end_byte()..r.start_byte()].trim();if rule.operator=="omit_term"{op=="-"&&rule.after==a}else{matches!(op,">"|"<")&&rule.after.split_whitespace().collect::<String>()==format!("{a}{op}={b}")}},_=>false}},"replace_return"=>{let mut c=n.walk();let names:Vec<_>=n.named_children(&mut c).collect();let replacement=rule.after.strip_prefix("return ").and_then(|s|s.strip_suffix(';'));names.len()==1&&names[0].kind()=="identifier"&&replacement.is_some_and(|s|!s.is_empty()&&s.chars().all(|c|c.is_ascii_alphanumeric()||c=='_')&&{let mut names=allowed.clone();for statement in &statements{if statement.end_byte()>n.start_byte(){break}if matches!(statement.kind(),"local_variable_declaration"|"lexical_declaration"|"variable_declaration"){let mut c=statement.walk();for declaration in statement.named_children(&mut c){if declaration.kind()=="variable_declarator"&&declaration.child_by_field_name("value").is_some(){if let Some(name)=declaration.child_by_field_name("name"){if name.kind()=="identifier"{names.insert(source[name.byte_range()].to_string());}}}}}}names.contains(s)})},_=>false};
  if !valid||rule.before==rule.after{return Err(invalid("Operator restrictions reject change"))}
  let mut changed=source.clone();changed.replace_range(n.byte_range(),&rule.after);
  if parser.parse(&changed,None).is_none_or(|t|t.root_node().has_error()){return Err(invalid("Mutation has syntax errors"))}
