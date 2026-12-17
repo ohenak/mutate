@@ -1,0 +1,32 @@
+Analysis of sampling agent_workflow-d8a0c439dffef5ff (pid 71553) every 1 millisecond
+Process:         agent_workflow-d8a0c439dffef5ff [71553]
+Path:            /private/tmp/*/agent_workflow-d8a0c439dffef5ff
+Load Address:    0x1001fc000
+Identifier:      agent_workflow-d8a0c439dffef5ff
+Version:         ???
+Code Type:       ARM64
+Parent Process:  cargo [71531]
+Target Type:     live task
+
+Date/Time:       2026-12-16 22:16:50.492 -0800
+Launch Time:     2026-12-16 22:14:42.765 -0800
+OS Version:      macOS 26.6 (25G72)
+Report Version:  7
+Analysis Tool:   /usr/bin/sample
+
+Physical footprint:         96K
+Physical footprint (peak):  96K
+Idle exit:                  untracked
+----
+
+Call graph:
+    805 Thread_140118975: Main Thread   DispatchQueue_<multiple>
+      805 _dyld_start  (in dyld) + 0  [0x1008089c0]
+
+Total number in stack (recursive counted multiple, when >=5):
+
+Sort by top of stack, same collapsed (when >= 5):
+        _dyld_start  (in dyld)        805
+
+Binary images description not available
+

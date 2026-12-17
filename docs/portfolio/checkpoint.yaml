@@ -67,5 +67,5 @@
   "blocking_first": [
     "Commit and review docs/foundation contract before launch."
   ],
-  "authorization": "Implementation and local commits are authorized. Request merge approval only after concrete verified results exist."
+  "authorization": "The user requested implementation in this new local repository. Reversible local integration is within that scope. Remote push, publication, and deployment are not authorized."
 }
