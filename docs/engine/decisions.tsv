@@ -5,3 +5,4 @@ E03	Use integer severity comparisons; critical survivors always fail	Aggregate d
 E04	Bound each process log to 16 KiB and kill process groups	Prevent unbounded evidence and lingering descendants
 E05	Reject source symlinks and dependency escapes	Keep source mutations inside disposable copies
 E06	Preserve prototype and require both real adapters	Both languages have equal acceptance requirements
+E07	Preserve incomplete precedence, bounded UTF-8 tails, and report-relative evidence	Independent review and five failing public regressions demonstrated violations

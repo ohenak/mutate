@@ -148,8 +148,10 @@ pub fn execute(
                 match stream.read(&mut buf) {
                     Ok(0) | Err(_) => break,
                     Ok(n) => {
-                        let take = n.min(16384 - kept.len());
-                        kept.extend_from_slice(&buf[..take]);
+                        kept.extend_from_slice(&buf[..n]);
+                        if kept.len() > 16384 {
+                            kept.drain(..kept.len() - 16384);
+                        }
                     }
                 }
             }
@@ -182,9 +184,13 @@ pub fn execute(
         duration_ms: started.elapsed().as_millis(),
         status: status.code(),
         timed_out,
-        stdout: String::from_utf8_lossy(&stdout.join().map_err(|_| err("stdout thread failed"))?)
-            .into_owned(),
-        stderr: String::from_utf8_lossy(&stderr.join().map_err(|_| err("stderr thread failed"))?)
-            .into_owned(),
+        stdout: crate::evidence::bounded_tail(
+            &String::from_utf8_lossy(&stdout.join().map_err(|_| err("stdout thread failed"))?)
+                .into_owned(),
+        ),
+        stderr: crate::evidence::bounded_tail(
+            &String::from_utf8_lossy(&stderr.join().map_err(|_| err("stderr thread failed"))?)
+                .into_owned(),
+        ),
     })
 }

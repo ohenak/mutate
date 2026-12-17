@@ -79,3 +79,12 @@ mod tests {
         assert_eq!(sanitize("logs/1.txt"), "logs/1.txt");
     }
 }
+
+/// Keep a valid UTF-8 suffix within the persisted log budget.
+pub fn bounded_tail(text: &str) -> String {
+    let mut start = text.len().saturating_sub(16384);
+    while !text.is_char_boundary(start) {
+        start += 1;
+    }
+    text[start..].to_owned()
+}

@@ -267,7 +267,7 @@ fn run_excluding(path: &Path, out: &Path, excluded: &Path) -> Result<Value, Engi
             "FAIL"
         });
     }
-    if mismatch {
+    if mismatch && !early {
         report["exit_code"] = json!(4);
         report["verdict"] = json!("RULE_MISMATCH");
     }
@@ -281,7 +281,7 @@ fn run_excluding(path: &Path, out: &Path, excluded: &Path) -> Result<Value, Engi
     if early {
         report["errors"] = json!([{"code":"BASELINE_INCOMPLETE","affected_id":null,"message":"Build, baseline, or original witness evidence is incomplete or unstable","recovery":"Repair the project and repeat the evaluation"}]);
     }
-    if mismatch {
+    if mismatch && !early {
         report["errors"] = json!([{"code":"ORIGINAL_RULE_VIOLATION","affected_id":null,"message":"Original implementation violates an approved witness","recovery":"Review the implementation and approved rule"}]);
     }
     if incomplete > 0 {
@@ -318,7 +318,11 @@ fn run_excluding(path: &Path, out: &Path, excluded: &Path) -> Result<Value, Engi
                 .unwrap_or("")
                 .replace(&root.to_string_lossy().to_string(), "<workspace>")
                 .replace(&v.root.to_string_lossy().to_string(), "<project>");
-            fs::write(out.join(&name), crate::evidence::sanitize(&content)).map_err(io)?;
+            fs::write(
+                out.join(&name),
+                crate::evidence::bounded_tail(&crate::evidence::sanitize(&content)),
+            )
+            .map_err(io)?;
             run["process"].as_object_mut().unwrap().remove(stream);
             run[format!("{}_path", stream)] = json!(name);
         }
@@ -367,6 +371,7 @@ pub fn improve(path: &Path, out: &Path) -> Result<Value, EngineError> {
     let before = run_excluding(path, &out.join("before"), out)?;
     if before["exit_code"] != 1 {
         let mut result = before;
+        prefix_artifacts(&mut result, "before");
         result["mode"] = json!("improve");
         result["patch_reason"] = json!("No confirmed survivors eligible for improvement");
         crate::evidence::write_json(&out.join("report.json"), &result)?;
@@ -409,6 +414,7 @@ pub fn improve(path: &Path, out: &Path) -> Result<Value, EngineError> {
     };
     if root.join(&filename).exists() {
         let mut result = before;
+        prefix_artifacts(&mut result, "before");
         result["mode"] = json!("improve");
         result["patch_reason"] = json!("Generated test file already exists");
         crate::evidence::write_json(&out.join("report.json"), &result)?;
@@ -560,7 +566,24 @@ pub fn improve(path: &Path, out: &Path) -> Result<Value, EngineError> {
             after["verdict"] = json!("INCOMPLETE")
         }
     }
+    prefix_artifacts(&mut after, "after");
     after["mode"] = json!("improve");
     crate::evidence::write_json(&out.join("report.json"), &after)?;
     Ok(after)
+}
+
+// Rebase copied evidence references without changing nested reports.
+fn prefix_artifacts(report: &mut Value, prefix: &str) {
+    for run in report["runs"].as_array_mut().into_iter().flatten() {
+        for key in ["stdout_path", "stderr_path"] {
+            if let Some(path) = run[key].as_str() {
+                run[key] = json!(format!("{prefix}/{path}"));
+            }
+        }
+    }
+    for mutant in report["mutants"].as_array_mut().into_iter().flatten() {
+        if let Some(path) = mutant["diff_path"].as_str() {
+            mutant["diff_path"] = json!(format!("{prefix}/{path}"));
+        }
+    }
 }

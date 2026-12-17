@@ -1,0 +1,30 @@
+   Compiling rulemut v0.2.0 (/Users/kaneho/workspace/mutate/.worktrees/engine)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+     Running unittests src/lib.rs (/private/tmp/mutate-engine-fixes-target/debug/build/rulemut/4b10484eb7cca474/out/rulemut-4b10484eb7cca474)
+
+running 3 tests
+test evidence::tests::evidence_removes_host_paths_and_obvious_credentials ... ok
+test policy::tests::high_aggregate_score_cannot_hide_critical_survivors ... ok
+test policy::tests::incomplete_group_never_passes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/engine_review_regressions.rs (/private/tmp/mutate-engine-fixes-target/debug/build/rulemut/76c8ad6d5e48cc4f/out/engine_review_regressions-76c8ad6d5e48cc4f)
+
+running 6 tests
+
+running 1 test
+test bare_plan_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+test bare_plan_child ... ok
+test invalid_utf8_is_bounded ... ok
+test process_retains_tail ... ok
+test existing_generated_file_paths_resolve ... ok
+test mixed_incomplete_precedes_mismatch ... ok
+test improve_paths_resolve has been running for over 60 seconds
+test improve_paths_resolve ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 62.37s
+

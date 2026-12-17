@@ -1,0 +1,70 @@
+   Compiling rulemut v0.2.0 (/Users/kaneho/workspace/mutate/.worktrees/engine)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests/engine_review_regressions.rs (/private/tmp/mutate-engine-fixes-target/debug/build/rulemut/76c8ad6d5e48cc4f/out/engine_review_regressions-76c8ad6d5e48cc4f)
+
+running 5 tests
+
+running 1 test
+test bare_plan_child ... FAILED
+
+failures:
+
+---- bare_plan_child stdout ----
+
+thread 'bare_plan_child' (140219234) panicked at tests/engine_review_regressions.rs:14:60:
+assertion failed: rulemut::validate(Path::new("rules.json")).is_ok()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    bare_plan_child
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+test bare_plan_child ... FAILED
+test invalid_utf8_is_bounded ... FAILED
+test process_retains_tail ... FAILED
+test mixed_incomplete_precedes_mismatch ... FAILED
+test improve_paths_resolve ... FAILED
+
+failures:
+
+---- bare_plan_child stdout ----
+
+thread 'bare_plan_child' (140219202) panicked at tests/engine_review_regressions.rs:16:2:
+assertion failed: status.success()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- invalid_utf8_is_bounded stdout ----
+
+thread 'invalid_utf8_is_bounded' (140219204) panicked at tests/engine_review_regressions.rs:10:2:
+assertion failed: r.stdout.len() <= 16384
+
+---- process_retains_tail stdout ----
+
+thread 'process_retains_tail' (140219206) panicked at tests/engine_review_regressions.rs:5:2:
+assertion failed: r.stdout.ends_with("LAST")
+
+---- mixed_incomplete_precedes_mismatch stdout ----
+
+thread 'mixed_incomplete_precedes_mismatch' (140219205) panicked at tests/engine_review_regressions.rs:33:73:
+assertion `left == right` failed
+  left: Number(4)
+ right: 3
+
+---- improve_paths_resolve stdout ----
+
+thread 'improve_paths_resolve' (140219203) panicked at tests/engine_review_regressions.rs:25:88:
+"logs/0-stdout.txt"
+
+
+failures:
+    bare_plan_child
+    improve_paths_resolve
+    invalid_utf8_is_bounded
+    mixed_incomplete_precedes_mismatch
+    process_retains_tail
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.37s
+
+error: test failed, to rerun pass `--test engine_review_regressions`

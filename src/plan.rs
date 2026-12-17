@@ -46,7 +46,7 @@ pub fn load(path:&Path)->Result<Validated,EngineError>{
  if !(java&&plan.runner=="maven-junit"&&plan.module.ends_with(".java")||plan.language=="typescript"&&plan.runner=="vitest"&&plan.module.ends_with(".ts")){return Err(invalid("Language, runner, and extension must agree"))}
  let module=Path::new(&plan.module);
  if module.is_absolute()||module.components().any(|c|!matches!(c,Component::Normal(_))){return Err(invalid("Module must be a relative project path"))}
- let root=path.parent().unwrap_or(Path::new(".")).canonicalize().map_err(|_|invalid("Cannot resolve project"))?;
+ let root=path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new(".")).canonicalize().map_err(|_|invalid("Cannot resolve project"))?;
  let target=root.join(module).canonicalize().map_err(|_|invalid("Cannot resolve module"))?;
  if !target.starts_with(&root){return Err(invalid("Module escapes project"))}
  let source=std::fs::read_to_string(target).map_err(|_|invalid("Source must be UTF-8"))?;
