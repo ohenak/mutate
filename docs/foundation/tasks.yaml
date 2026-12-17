@@ -1,0 +1,60 @@
+{
+  "tasks": [
+    {
+      "id": "TASK-01",
+      "requirement": "R01",
+      "owner": "engine",
+      "work": "Validate strict versioned plans and AST targets before execution.",
+      "property": "P01"
+    },
+    {
+      "id": "TASK-02",
+      "requirement": "R02",
+      "owner": "engine",
+      "work": "Preserve source files and produce stable isolated evidence.",
+      "property": "P02"
+    },
+    {
+      "id": "TASK-03",
+      "requirement": "R03",
+      "owner": "engine",
+      "work": "Separate approved witnesses from repeated framework tests.",
+      "property": "P03"
+    },
+    {
+      "id": "TASK-04",
+      "requirement": "R04",
+      "owner": "engine",
+      "work": "Apply severity policy without hiding incomplete evidence.",
+      "property": "P04"
+    },
+    {
+      "id": "TASK-05",
+      "requirement": "R05",
+      "owner": "engine",
+      "work": "Generate and verify separate test patches.",
+      "property": "P05"
+    },
+    {
+      "id": "TASK-06",
+      "requirement": "R06",
+      "owner": "agent-integration",
+      "work": "Require explicit review of AI-proposed rules.",
+      "property": "P06"
+    },
+    {
+      "id": "TASK-07",
+      "requirement": "R07",
+      "owner": "agent-integration",
+      "work": "Compare conventional results without replacing rule policy.",
+      "property": "P07"
+    },
+    {
+      "id": "TASK-08",
+      "requirement": "R08",
+      "owner": "agent-integration",
+      "work": "Provide usable CLI commands and reproducible fixtures.",
+      "property": "P08"
+    }
+  ]
+}

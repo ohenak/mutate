@@ -1,0 +1,8 @@
+{
+  "language": "typescript",
+  "rules": [
+    {"id":"RF-01","severity":"critical","before":"captured - prior","after":"captured","args":[10000,7000,3001],"expected":"limit"},
+    {"id":"RF-02","severity":"high","before":"requested > remaining","after":"requested >= remaining","args":[10000,0,10000],"expected":10000},
+    {"id":"RF-03","severity":"critical","before":"return requested;","after":"return remaining;","args":[10000,7000,1200],"expected":1200}
+  ]
+}

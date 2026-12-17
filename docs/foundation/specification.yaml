@@ -1,0 +1,25 @@
+{
+  "contract": "contract.md",
+  "interfaces": [
+    "rulemut::validate",
+    "rulemut::run",
+    "rulemut::improve"
+  ],
+  "requirements": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08"
+  ],
+  "agent_checks": {
+    "A01": "Prepare a local request without a network call.",
+    "A02": "Import forces unapproved status even when response asserts approval.",
+    "A03": "Explicit approval identifies reviewer and candidate digest; edits change digest.",
+    "A04": "Parse PIT and Stryker fixtures and preserve business policy failure.",
+    "A05": "Reject malformed reports and report absent snapshot binding."
+  }
+}

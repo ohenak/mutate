@@ -1,0 +1,109 @@
+{
+  "properties": [
+    {
+      "id": "P01",
+      "requirement": "R01",
+      "inputs": [
+        "T01",
+        "T06",
+        "T08"
+      ],
+      "preconditions": "Prepared trusted fixture and declared toolchain.",
+      "observable": "Validate strict versioned plans and AST targets before execution.",
+      "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+    },
+    {
+      "id": "P02",
+      "requirement": "R02",
+      "inputs": [
+        "T08",
+        "T14",
+        "T15"
+      ],
+      "preconditions": "Prepared trusted fixture and declared toolchain.",
+      "observable": "Preserve source files and produce stable isolated evidence.",
+      "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+    },
+    {
+      "id": "P03",
+      "requirement": "R03",
+      "inputs": [
+        "T02",
+        "T03",
+        "T04",
+        "T07",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "preconditions": "Prepared trusted fixture and declared toolchain.",
+      "observable": "Separate approved witnesses from repeated framework tests.",
+      "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+    },
+    {
+      "id": "P04",
+      "requirement": "R04",
+      "inputs": [
+        "T05",
+        "T09",
+        "T10"
+      ],
+      "preconditions": "Prepared trusted fixture and declared toolchain.",
+      "observable": "Apply severity policy without hiding incomplete evidence.",
+      "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+    },
+    {
+      "id": "P05",
+      "requirement": "R05",
+      "inputs": [
+        "T12",
+        "T13"
+      ],
+      "preconditions": "Prepared trusted fixture and declared toolchain.",
+      "observable": "Generate and verify separate test patches.",
+      "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+    },
+    {
+      "id": "P06",
+      "requirement": "R06",
+      "inputs": [
+        "A01",
+        "A02",
+        "A03"
+      ],
+      "preconditions": "Prepared trusted fixture and declared toolchain.",
+      "observable": "Require explicit review of AI-proposed rules.",
+      "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+    },
+    {
+      "id": "P07",
+      "requirement": "R07",
+      "inputs": [
+        "A04",
+        "A05"
+      ],
+      "preconditions": "Prepared trusted fixture and declared toolchain.",
+      "observable": "Compare conventional results without replacing rule policy.",
+      "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+    },
+    {
+      "id": "P08",
+      "requirement": "R08",
+      "inputs": [
+        "T01-T15",
+        "A01-A05"
+      ],
+      "preconditions": "Prepared trusted fixture and declared toolchain.",
+      "observable": "Provide usable CLI commands and reproducible fixtures.",
+      "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+    }
+  ]
+}

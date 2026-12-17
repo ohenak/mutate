@@ -1,0 +1,48 @@
+{
+  "phases": [
+    {
+      "id": "F0",
+      "goal": "Commit shared contract before branches start.",
+      "depends_on": [],
+      "done": "Independent artifact review and claim check pass."
+    },
+    {
+      "id": "F1",
+      "goal": "Validate plans and run both framework fixtures.",
+      "depends_on": [
+        "F0"
+      ],
+      "done": "T01-T04 pass separately for Java and TypeScript."
+    },
+    {
+      "id": "F2",
+      "goal": "Reliable evidence and verified test improvement.",
+      "depends_on": [
+        "F1"
+      ],
+      "done": "T01-T15 pass separately for both languages."
+    },
+    {
+      "id": "F3",
+      "goal": "Agent review and conventional comparison.",
+      "depends_on": [
+        "F0"
+      ],
+      "done": "A01-A05 pass; CLI uses engine exports."
+    },
+    {
+      "id": "F4",
+      "goal": "Integrated reproducible delivery.",
+      "depends_on": [
+        "F2",
+        "F3"
+      ],
+      "done": "cargo test --locked and real CLI checks pass from a clean checkout."
+    }
+  ],
+  "release_blockers": [
+    "Unavailable Rust and Maven toolchains until prepared.",
+    "Six pilot repositories and reserved defects are not supplied.",
+    "Linux evidence requires a Linux execution environment."
+  ]
+}

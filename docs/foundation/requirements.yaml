@@ -1,0 +1,85 @@
+{
+  "requirements": [
+    {
+      "id": "R01",
+      "statement": "Validate strict versioned plans and AST targets before execution.",
+      "owner": "engine",
+      "acceptance": [
+        "T01",
+        "T06",
+        "T08"
+      ]
+    },
+    {
+      "id": "R02",
+      "statement": "Preserve source files and produce stable isolated evidence.",
+      "owner": "engine",
+      "acceptance": [
+        "T08",
+        "T14",
+        "T15"
+      ]
+    },
+    {
+      "id": "R03",
+      "statement": "Separate approved witnesses from repeated framework tests.",
+      "owner": "engine",
+      "acceptance": [
+        "T02",
+        "T03",
+        "T04",
+        "T07",
+        "T09",
+        "T10",
+        "T11"
+      ]
+    },
+    {
+      "id": "R04",
+      "statement": "Apply severity policy without hiding incomplete evidence.",
+      "owner": "engine",
+      "acceptance": [
+        "T05",
+        "T09",
+        "T10"
+      ]
+    },
+    {
+      "id": "R05",
+      "statement": "Generate and verify separate test patches.",
+      "owner": "engine",
+      "acceptance": [
+        "T12",
+        "T13"
+      ]
+    },
+    {
+      "id": "R06",
+      "statement": "Require explicit review of AI-proposed rules.",
+      "owner": "agent-integration",
+      "acceptance": [
+        "A01",
+        "A02",
+        "A03"
+      ]
+    },
+    {
+      "id": "R07",
+      "statement": "Compare conventional results without replacing rule policy.",
+      "owner": "agent-integration",
+      "acceptance": [
+        "A04",
+        "A05"
+      ]
+    },
+    {
+      "id": "R08",
+      "statement": "Provide usable CLI commands and reproducible fixtures.",
+      "owner": "agent-integration",
+      "acceptance": [
+        "T01-T15",
+        "A01-A05"
+      ]
+    }
+  ]
+}
