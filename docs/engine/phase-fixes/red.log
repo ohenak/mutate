@@ -1,0 +1,35 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running tests/engine_phase_regressions.rs (/private/tmp/phase-red-target/debug/build/rulemut/2ecca68fe9d6a97a/out/engine_phase_regressions-2ecca68fe9d6a97a)
+
+running 3 tests
+test invalid_plan_reports_both_modes ... FAILED
+test java_hook_is_not_call_failure ... FAILED
+test duplicate_names_in_different_files_are_distinct ... FAILED
+
+failures:
+
+---- invalid_plan_reports_both_modes stdout ----
+
+thread 'invalid_plan_reports_both_modes' (140340602) panicked at tests/engine_phase_regressions.rs:21:99:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- java_hook_is_not_call_failure stdout ----
+
+thread 'java_hook_is_not_call_failure' (140340603) panicked at tests/engine_phase_regressions.rs:36:5:
+assertion failed: !suite.complete
+
+---- duplicate_names_in_different_files_are_distinct stdout ----
+
+thread 'duplicate_names_in_different_files_are_distinct' (140340601) panicked at tests/engine_phase_regressions.rs:47:5:
+assertion failed: suite.complete
+
+
+failures:
+    duplicate_names_in_different_files_are_distinct
+    invalid_plan_reports_both_modes
+    java_hook_is_not_call_failure
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.04s
+
+error: test failed, to rerun pass `--test engine_phase_regressions`

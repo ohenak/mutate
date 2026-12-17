@@ -1,0 +1,13 @@
+kind	item	note
+path	Cargo.toml	Feature owns writes
+path	Cargo.lock	Feature owns writes
+path	src/lib.rs	Feature owns writes
+path	src/plan.rs	Feature owns writes
+path	src/engine.rs	Feature owns writes
+path	src/policy.rs	Feature owns writes
+path	src/evidence.rs	Feature owns writes
+path	src/workspace.rs	Feature owns writes
+path	src/adapters/	Feature owns writes
+path	tests/engine*.rs	Feature owns writes
+shared	crate-dependencies	Dependency owner
+shared	engine-api	Library API owner

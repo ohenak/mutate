@@ -1,0 +1,11 @@
+id	decision	reason
+E01	Evaluate disposable copies; never restore input	Restoring saved input can erase concurrent edits
+E02	Compare repeated test identities, outcomes, and reasons	Incomplete or unstable evidence cannot establish a kill
+E03	Use integer severity comparisons; critical survivors always fail	Aggregate detection cannot hide critical gaps
+E04	Bound each process log to 16 KiB and kill process groups	Prevent unbounded evidence and lingering descendants
+E05	Reject source symlinks and dependency escapes	Keep source mutations inside disposable copies
+E06	Preserve prototype and require both real adapters	Both languages have equal acceptance requirements
+E07	Preserve incomplete precedence, bounded UTF-8 tails, and report-relative evidence	Independent review and five failing public regressions demonstrated violations
+E09	Require positive Java test-method invocation evidence	Full Surefire and JUnit stacks distinguish lifecycle failures from test-body failures
+E10	Write early INVALID reports without replacing validation errors	Fresh writable outputs preserve machine-readable error evidence
+E11	Disable the Vitest cache with --no-cache	The proposal requires disabled test caches. Vitest 2.1.9 passed both TypeScript phase regressions on 2026-12-17T06:58:24Z.
