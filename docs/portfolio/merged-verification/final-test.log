@@ -1,0 +1,136 @@
++ cd /work/final-source
++ cargo test --locked --lib --test agent_workflow --test engine_validation -- --test-threads=1
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded tree-sitter-language v0.1.9
+  Downloaded cpufeatures v0.2.17
+  Downloaded crypto-common v0.1.7
+  Downloaded errno v0.3.15
+  Downloaded equivalent v1.0.3
+  Downloaded block-buffer v0.10.4
+  Downloaded cfg-if v1.0.5
+  Downloaded generic-array v0.14.7
+  Downloaded version_check v0.9.5
+  Downloaded itoa v1.0.19
+  Downloaded quote v1.0.47
+  Downloaded fastrand v2.5.0
+  Downloaded foldhash v0.2.0
+  Downloaded shlex v2.0.1
+  Downloaded streaming-iterator v0.1.9
+  Downloaded zmij v1.0.23
+  Downloaded aho-corasick v1.1.5
+  Downloaded sha2 v0.10.9
+  Downloaded find-msvc-tools v0.1.18
+  Downloaded once_cell v1.21.4
+  Downloaded unicode-ident v1.0.27
+  Downloaded tempfile v3.27.0
+  Downloaded digest v0.10.7
+  Downloaded serde_core v1.0.230
+  Downloaded bitflags v2.13.2
+  Downloaded proc-macro2 v1.0.107
+  Downloaded getrandom v0.4.4
+  Downloaded serde_derive v1.0.230
+  Downloaded serde v1.0.230
+  Downloaded typenum v1.20.1
+  Downloaded memchr v2.8.4
+  Downloaded indexmap v2.15.0
+  Downloaded cc v1.14.0
+  Downloaded hashbrown v0.17.2
+  Downloaded serde_json v1.0.157
+  Downloaded tree-sitter-java v0.23.5
+  Downloaded regex v1.13.2
+  Downloaded tree-sitter v0.25.10
+  Downloaded quick-xml v0.38.4
+  Downloaded regex-syntax v0.8.12
+  Downloaded syn v3.0.10
+  Downloaded rustix v1.1.6
+  Downloaded regex-automata v0.4.19
+  Downloaded tree-sitter-typescript v0.23.2
+  Downloaded libc v0.2.191
+  Downloaded linux-raw-sys v0.12.1
+   Compiling zmij v1.0.23
+   Compiling generic-array v0.14.7
+   Compiling quote v1.0.47
+   Compiling proc-macro2 v1.0.107
+   Compiling serde_core v1.0.230
+   Compiling aho-corasick v1.1.5
+   Compiling tree-sitter-language v0.1.9
+   Compiling getrandom v0.4.4
+   Compiling syn v3.0.10
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling serde_json v1.0.157
+   Compiling regex-automata v0.4.19
+   Compiling tree-sitter-java v0.23.5
+   Compiling tree-sitter v0.25.10
+   Compiling tree-sitter-typescript v0.23.2
+   Compiling rustix v1.1.6
+   Compiling regex v1.13.2
+   Compiling serde_derive v1.0.230
+   Compiling digest v0.10.7
+   Compiling tempfile v3.27.0
+   Compiling sha2 v0.10.9
+   Compiling quick-xml v0.38.4
+   Compiling serde v1.0.230
+   Compiling rulemut v0.2.0 (/work/final-source)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.86s
+     Running unittests src/lib.rs (target/debug/build/rulemut/488592bf9c1983b6/out/rulemut-488592bf9c1983b6)
+
+running 3 tests
+test evidence::tests::evidence_removes_host_paths_and_obvious_credentials ... ok
+test policy::tests::high_aggregate_score_cannot_hide_critical_survivors ... ok
+test policy::tests::incomplete_group_never_passes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/agent_workflow.rs (target/debug/build/rulemut/5bf3b803507e06ca/out/agent_workflow-5bf3b803507e06ca)
+
+running 8 tests
+test compare_preserves_invalid_business_report_and_rejects_malformed_variants ... ok
+test native_score_does_not_change_business_verdict ... ok
+test pit_detected_statuses_match_native_contract ... ok
+test pit_native_score_counts_every_status ... ok
+test rejects_malformed_candidates_and_tampered_proposals ... ok
+test rejects_malformed_native_and_business_reports ... ok
+test rejects_source_as_independent_evidence ... ok
+test workflow_and_bindings ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/engine_validation.rs (target/debug/build/rulemut/5be26f28ad722dfa/out/engine_validation-5be26f28ad722dfa)
+
+running 3 tests
+test rejects_missing_plan ... ok
+test rejects_scope_signature_and_unbound_return ... ok
+test validates_both_framework_plans ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
++ cargo build --locked
+   Compiling generic-array v0.14.7
+   Compiling serde_core v1.0.230
+   Compiling tree-sitter-java v0.23.5
+   Compiling tree-sitter-typescript v0.23.2
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling tree-sitter v0.25.10
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.230
+   Compiling rulemut v0.2.0 (/work/final-source)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.37s
++ cargo run --locked -- validate examples/java/rules.json
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running `target/debug/rulemut validate examples/java/rules.json`
+{
+  "mutant_count": 3,
+  "rule_count": 3
+}
++ cargo run --locked -- validate examples/typescript/rules.json
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running `target/debug/rulemut validate examples/typescript/rules.json`
+{
+  "mutant_count": 3,
+  "rule_count": 3
+}

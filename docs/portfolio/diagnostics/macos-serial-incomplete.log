@@ -1,0 +1,21 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (target/debug/build/rulemut/4b10484eb7cca474/out/rulemut-4b10484eb7cca474)
+
+running 3 tests
+test evidence::tests::evidence_removes_host_paths_and_obvious_credentials ... ok
+test policy::tests::high_aggregate_score_cannot_hide_critical_survivors ... ok
+test policy::tests::incomplete_group_never_passes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/engine_acceptance.rs (target/debug/build/rulemut/774ef767bc5566ed/out/engine_acceptance-774ef767bc5566ed)
+
+running 9 tests
+test concurrent_source_edit_is_preserved_both_languages ... ok
+test empty_and_failing_baselines_publish_no_score_both_languages ... ok
+test indistinguishable_witness_is_incomplete_both_languages ... ok
+test malformed_suite_is_incomplete_both_languages ... ok
+test mutant_infrastructure_failures_never_count_as_kills_both_languages ... ok
+test original_rule_violation_produces_no_patch_both_languages ... ok
+test reference_run_and_improvement_both_languages ... ok
+test unstable_baseline_is_incomplete_both_languages ... 

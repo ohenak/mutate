@@ -18,7 +18,13 @@
         "port": 43101,
         "data_file": "/private/tmp/mutate-engine/data.json",
         "temporary_folder": "/private/tmp/mutate-engine"
-      }
+      },
+      "verdict": "VERIFIED",
+      "reviewed_revision": "3a34b9a431c5725bde653bc94b59d91dbd586a480",
+      "integrated_revision": "bd88f43aaf9309c3a514492c53e707d02142bc41",
+      "patch_id": "112cbc536ee395ed0568a43f0d84df1734e7ad27",
+      "rebase_patch_unchanged": true,
+      "blockers": []
     },
     {
       "name": "agent-integration",
@@ -30,7 +36,13 @@
         "port": 43102,
         "data_file": "/private/tmp/mutate-agent-integration/data.json",
         "temporary_folder": "/private/tmp/mutate-agent-integration"
-      }
+      },
+      "verdict": "VERIFIED",
+      "reviewed_revision": "938897035081946d1153397b1bbc55173b22b252",
+      "integrated_revision": "541c8948d1483248fea09cb8ba83c38926597ccc",
+      "patch_id": "6a31dcec099f42ff36cf6dccc67a2bf8c259b583",
+      "rebase_patch_unchanged": true,
+      "blockers": []
     }
   ],
   "shared_items": [
@@ -67,5 +79,24 @@
   "blocking_first": [
     "Commit and review docs/foundation contract before launch."
   ],
-  "authorization": "The user requested implementation in this new local repository. Reversible local integration is within that scope. Remote push, publication, and deployment are not authorized."
+  "authorization": "The user requested implementation in this new local repository. Reversible local integration is within that scope. Remote push, publication, and deployment are not authorized.",
+  "integration": {
+    "revision": "74735dda176ac1a14cfd0d18c8b5198784cfc2cc",
+    "status": "complete; merged Linux verification passed",
+    "last_claim_check": "exit 0; conflicts: 0",
+    "remaining_features": [],
+    "post_merge_claim_check": "No unmerged features remain; checker requires at least one branch.",
+    "formatted_revision": "237064016768f419c702ac5d0a30030bb898a8af",
+    "format_review": "VERIFIED: independent rustfmt output matches all five modified files byte for byte",
+    "verification": {
+      "full_serial_tests": 39,
+      "full_revision": "74735dda176ac1a14cfd0d18c8b5198784cfc2cc",
+      "final_focused_tests": 14,
+      "final_revision": "237064016768f419c702ac5d0a30030bb898a8af",
+      "build": "passed",
+      "example_validations": "Java and TypeScript passed",
+      "macos_full_matrix": "unverified; incomplete serial log",
+      "evidence": "docs/portfolio/merged-verification/REPORT.md"
+    }
+  }
 }
