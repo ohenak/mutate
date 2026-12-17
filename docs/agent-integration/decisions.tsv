@@ -4,3 +4,4 @@ ts	phase	decision	why	evidence	result
 2026-12-16T23:00:00-08:00	comparison	Accept INVALID with exit code 2 and null counts	Preserve early engine failure reports	docs/agent-integration/evidence.md	8 workflow tests passed
 2026-12-17T06:51:41Z	acceptance	Run framework acceptance tests serially	Parallel checks hit process deadlines	docs/engine/acceptance-evidence.md	Serial execution configured
 2026-12-17T06:53:22.777511+00:00	log-correction	Read the previous serial-test decision date as 2026-12-17T06:51:41Z	The previous row used colon separators in its calendar date	00f6b160020ac296ddabf978ba2d8187b2d87cd3	corrected by append-only record
+2026-12-17T06:54:56.858846+00:00	log-clarification	Supersede the preceding timestamp correction because the original ISO date was valid	Raw-byte inspection disproved the display-based separator finding	00f6b160020ac296ddabf978ba2d8187b2d87cd3	clarified by append-only record
