@@ -281,6 +281,7 @@ fn unstable_baseline_is_incomplete_both_languages() {
         let f = Fixture::new(lang);
         external_effect_test(&f, lang, false);
         let r = report(&f, "unstable");
+        assert!(f.out("external-marker").is_file(), "Baseline test must execute");
         assert_eq!(r["exit_code"], 3);
         assert!(r["counts"].is_null());
     }
@@ -334,6 +335,9 @@ fn mutant_infrastructure_failures_never_count_as_kills_both_languages() {
             fs::write(&f.test, source).unwrap();
             let r = report(&f, kind);
             assert_eq!(r["exit_code"], 3, "{lang} {kind}: {r}");
+            assert_eq!(r["mutants"].as_array().unwrap().len(), 1, "Must reach mutant execution: {r}");
+            assert_eq!(r["mutants"][0]["witness_results"][0]["confirmed"], true);
+            assert_eq!(r["mutants"][0]["verdict"], "INCOMPLETE");
             assert!(
                 r["counts"]["killed"].is_null() || r["counts"]["killed"] == 0,
                 "Infrastructure errors cannot be kills"

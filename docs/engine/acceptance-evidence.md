@@ -30,3 +30,9 @@ The stale seven-test run was canceled after T15 passed. A separate older referen
 Dependency location: acceptance defaults to `examples/typescript/node_modules` under the repository root, installed with the locked package manifest. An engine-only worktree can set `RULEMUT_TEST_NODE_MODULES=/Users/kaneho/workspace/mutate/.worktrees/agent-integration/examples/typescript/node_modules`. The override supplies dependencies only; each test copies them into its disposable fixture.
 
 The nine-test run also passed empty-suite and failing-baseline scenarios for both languages. Its binary predates the final sequential-improvement and evidence changes, so remaining verification must use the final engine revision.
+
+## Final reference result
+
+On engine revision `dae20cd` plus acceptance revision `0f16204`, the focused `reference_run_and_improvement_both_languages` test passed: 1 passed, 0 failed, 589.76 seconds. Log: `/private/tmp/engine-reference-final.log`.
+
+This confirms Java and TypeScript reference validation, exact original counts and rule verdicts, two matching one-test passing baselines, RF-01 witness `limit` versus mutant `3001` with a surviving mutant, three kills after improvement, unchanged original source and test files, an applicable patch, no second patch on the patched copy, and stable mutant IDs after test changes. It does not certify the remaining eight scenarios on that revision.
