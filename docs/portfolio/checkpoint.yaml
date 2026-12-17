@@ -1,0 +1,71 @@
+{
+  "base": {
+    "branch": "main",
+    "revision": "foundation revision recorded by feature orders"
+  },
+  "mode": {
+    "name": "nested",
+    "reason": "Each feature has its own coordinator; implementation workers share one available execution slot."
+  },
+  "features": [
+    {
+      "name": "engine",
+      "route": "sd-delivery",
+      "branch": "feature/engine",
+      "worktree": "/Users/kaneho/workspace/mutate/.worktrees/engine",
+      "done_check": "T01-T15 for Java and TypeScript",
+      "machine": {
+        "port": 43101,
+        "data_file": "/private/tmp/mutate-engine/data.json",
+        "temporary_folder": "/private/tmp/mutate-engine"
+      }
+    },
+    {
+      "name": "agent-integration",
+      "route": "sd-delivery",
+      "branch": "feature/agent-integration",
+      "worktree": "/Users/kaneho/workspace/mutate/.worktrees/agent-integration",
+      "done_check": "A01-A05 and CLI framework acceptance",
+      "machine": {
+        "port": 43102,
+        "data_file": "/private/tmp/mutate-agent-integration/data.json",
+        "temporary_folder": "/private/tmp/mutate-agent-integration"
+      }
+    }
+  ],
+  "shared_items": [
+    {
+      "item": "crate-dependencies",
+      "files": [
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "owner": "engine",
+      "others": [
+        "agent-integration"
+      ],
+      "rule": "Agent coordinator requests dependency additions from engine owner."
+    },
+    {
+      "item": "engine-api",
+      "files": [
+        "src/lib.rs"
+      ],
+      "owner": "engine",
+      "others": [
+        "agent-integration"
+      ],
+      "rule": "Both features implement the committed foundation contract; changes require portfolio approval."
+    }
+  ],
+  "external": [],
+  "merge_order": [
+    "engine",
+    "agent-integration"
+  ],
+  "merge_reason": "The engine owns the library interface and dependencies used by the CLI.",
+  "blocking_first": [
+    "Commit and review docs/foundation contract before launch."
+  ],
+  "authorization": "Implementation and local commits are authorized. Request merge approval only after concrete verified results exist."
+}
