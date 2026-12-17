@@ -20,4 +20,4 @@ jobs:
       - run: npm ci --prefix examples/typescript
       - run: npm test --prefix examples/typescript
       - run: npm run typecheck --prefix examples/typescript
-      - run: cargo test --locked
+      - run: cargo test --locked -- --test-threads=1
