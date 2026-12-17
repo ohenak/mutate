@@ -71,3 +71,44 @@ cargo build --offline --manifest-path /private/tmp/mutate-agent-integration/harn
 The native source reports and full comparison artifacts remain at the command paths above.
 The committed logs record the observed red and green results.
 The writing review checked sentence clarity and consistent terms. No formal ASD-STE100 dictionary audit was performed.
+
+## INVALID report compatibility
+
+The comparison validator accepts the engine's early `INVALID` report with exit code 2 and null counts.
+The comparison preserves the full business report for both `run` and `improve` modes.
+The regression rejects mismatched exit codes, populated counts, and malformed counts.
+
+Base revision: `0ddcc95`. The new regression first failed with `invalid business verdict`.
+The fixture contains all required engine report fields and a structured error record.
+The minimum change adds `INVALID` to the verdict mapping and permits null counts for that verdict.
+It rejects non-null counts for `INVALID`.
+The final focused suite passes all eight tests, including the previous seven workflow tests.
+
+```sh
+export PATH=/private/tmp/mutate-tools/cargo/bin:$PATH
+export RUSTUP_HOME=/private/tmp/mutate-tools/rustup
+export CARGO_HOME=/private/tmp/mutate-tools/cargo
+export CARGO_TARGET_DIR=/private/tmp/mutate-agent-invalid-target
+cargo test --offline --manifest-path /private/tmp/mutate-agent-integration/harness/Cargo.toml --test agent_workflow compare_preserves_invalid -- --nocapture
+cargo test --offline --manifest-path /private/tmp/mutate-agent-integration/harness/Cargo.toml --test agent_workflow
+```
+
+Red log: `/private/tmp/agent-invalid-red.log`. Green log: `/private/tmp/agent-invalid-green.log`.
+The writing review checked clarity and consistent terms. No formal dictionary audit was performed.
+
+The actual engine report also contains `score: null`.
+A second red run rejected this field with `missing or unknown business report fields`.
+The validator now permits the optional numeric or null score field.
+The second red log is `/private/tmp/agent-invalid-score-red.log`.
+All eight tests passed after this contract adjustment.
+
+The actual CLI check used engine revision `5bcc39c` through the real engine dependency.
+Running `/private/tmp/mutate-engine-review/invalid-rules.json` produced exit 2 and `/private/tmp/mutate-agent-invalid-live/report.json`.
+The comparison command succeeded with exit 0:
+
+```sh
+/private/tmp/mutate-agent-invalid-target/debug/rulemut compare --rules /private/tmp/mutate-agent-invalid-live/report.json --pit /private/tmp/mutate-native-pit/target/pit-reports/mutations.xml --out /private/tmp/mutate-agent-invalid-comparison.json
+```
+
+The result retained `business_rules.verdict: INVALID`, `business_rules.exit_code: 2`, and null business counts.
+The independent PIT score remained 75 percent.

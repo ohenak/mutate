@@ -369,10 +369,13 @@ fn business_report(v: &Value) -> Result<(), String> {
     ];
     if required.iter().any(|k| !o.contains_key(*k))
         || o.keys().any(|k| {
-            !required.contains(&k.as_str()) && !["patch", "patch_reason"].contains(&k.as_str())
+            !required.contains(&k.as_str()) && !["patch", "patch_reason", "score"].contains(&k.as_str())
         })
     {
         return Err("missing or unknown business report fields".into());
+    }
+    if o.get("score").is_some_and(|score| !score.is_null() && !score.is_number()) {
+        return Err("invalid business score".into());
     }
     for k in ["patch", "patch_reason"] {
         if o.get(k).is_some_and(|v| !v.is_string()) {
@@ -385,6 +388,7 @@ fn business_report(v: &Value) -> Result<(), String> {
     let code = match v["verdict"].as_str() {
         Some("PASS") => 0,
         Some("FAIL") => 1,
+        Some("INVALID") => 2,
         Some("INCOMPLETE") => 3,
         Some("RULE_MISMATCH") => 4,
         _ => return Err("invalid business verdict".into()),
@@ -403,10 +407,13 @@ fn business_report(v: &Value) -> Result<(), String> {
         }
     }
     if v["counts"].is_null() {
-        if code != 3 && code != 4 {
+        if code != 2 && code != 3 && code != 4 {
             return Err("complete verdict without counts".into());
         }
     } else {
+        if code == 2 {
+            return Err("invalid verdict with counts".into());
+        }
         fields(&v["counts"], &["killed", "survived", "incomplete_links"])?;
         for k in ["killed", "survived", "incomplete_links"] {
             if !v["counts"][k].is_u64() {
