@@ -198,6 +198,7 @@ pub fn suite(root: &Path, p: &Plan) -> Result<(Suite, ProcessResult), EngineErro
                 "run",
                 "--reporter=json",
                 "--retry=0",
+                "--no-cache",
                 "--outputFile=.rulemut-suite.json",
             ],
             p.timeout_seconds,
