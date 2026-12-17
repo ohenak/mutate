@@ -369,12 +369,15 @@ fn business_report(v: &Value) -> Result<(), String> {
     ];
     if required.iter().any(|k| !o.contains_key(*k))
         || o.keys().any(|k| {
-            !required.contains(&k.as_str()) && !["patch", "patch_reason", "score"].contains(&k.as_str())
+            !required.contains(&k.as_str())
+                && !["patch", "patch_reason", "score"].contains(&k.as_str())
         })
     {
         return Err("missing or unknown business report fields".into());
     }
-    if o.get("score").is_some_and(|score| !score.is_null() && !score.is_number()) {
+    if o.get("score")
+        .is_some_and(|score| !score.is_null() && !score.is_number())
+    {
         return Err("invalid business score".into());
     }
     for k in ["patch", "patch_reason"] {

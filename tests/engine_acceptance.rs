@@ -31,7 +31,9 @@ impl Fixture {
         if lang == "typescript" {
             let deps = std::env::var_os("RULEMUT_TEST_NODE_MODULES")
                 .map(PathBuf::from)
-                .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/typescript/node_modules"));
+                .unwrap_or_else(|| {
+                    Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/typescript/node_modules")
+                });
             assert!(
                 deps.is_dir(),
                 "Install locked TypeScript dependencies before acceptance"
@@ -281,7 +283,10 @@ fn unstable_baseline_is_incomplete_both_languages() {
         let f = Fixture::new(lang);
         external_effect_test(&f, lang, false);
         let r = report(&f, "unstable");
-        assert!(f.out("external-marker").is_file(), "Baseline test must execute");
+        assert!(
+            f.out("external-marker").is_file(),
+            "Baseline test must execute"
+        );
         assert_eq!(r["exit_code"], 3);
         assert!(r["counts"].is_null());
     }
@@ -335,7 +340,11 @@ fn mutant_infrastructure_failures_never_count_as_kills_both_languages() {
             fs::write(&f.test, source).unwrap();
             let r = report(&f, kind);
             assert_eq!(r["exit_code"], 3, "{lang} {kind}: {r}");
-            assert_eq!(r["mutants"].as_array().unwrap().len(), 1, "Must reach mutant execution: {r}");
+            assert_eq!(
+                r["mutants"].as_array().unwrap().len(),
+                1,
+                "Must reach mutant execution: {r}"
+            );
             assert_eq!(r["mutants"][0]["witness_results"][0]["confirmed"], true);
             assert_eq!(r["mutants"][0]["verdict"], "INCOMPLETE");
             assert!(

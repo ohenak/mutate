@@ -398,7 +398,11 @@ fn compare_preserves_invalid_business_report_and_rejects_malformed_variants() {
     let d = tempfile::tempdir().unwrap();
     let p = d.path();
     let path = |s: &str| p.join(s).display().to_string();
-    std::fs::write(path("pit.xml"), "<mutations><mutation status=\"KILLED\"/></mutations>").unwrap();
+    std::fs::write(
+        path("pit.xml"),
+        "<mutations><mutation status=\"KILLED\"/></mutations>",
+    )
+    .unwrap();
     let mut report = business_fixture();
     report["verdict"] = json!("INVALID");
     report["exit_code"] = json!(2);
@@ -408,14 +412,37 @@ fn compare_preserves_invalid_business_report_and_rejects_malformed_variants() {
     for mode in ["run", "improve"] {
         report["mode"] = json!(mode);
         std::fs::write(path("rules.json"), report.to_string()).unwrap();
-        let result = agent::compare(&args(&["--rules", &path("rules.json"), "--pit", &path("pit.xml"), "--out", &path("out.json")])).expect("contract-valid INVALID report must be accepted");
+        let result = agent::compare(&args(&[
+            "--rules",
+            &path("rules.json"),
+            "--pit",
+            &path("pit.xml"),
+            "--out",
+            &path("out.json"),
+        ]))
+        .expect("contract-valid INVALID report must be accepted");
         assert_eq!(result["business_rules"], report);
         std::fs::remove_file(path("out.json")).unwrap();
     }
-    for (key, value) in [("exit_code", json!(1)), ("counts", json!({"killed":0,"survived":0,"incomplete_links":0})), ("counts", json!({"killed":"bad"}))] {
+    for (key, value) in [
+        ("exit_code", json!(1)),
+        (
+            "counts",
+            json!({"killed":0,"survived":0,"incomplete_links":0}),
+        ),
+        ("counts", json!({"killed":"bad"})),
+    ] {
         let mut malformed = report.clone();
         malformed[key] = value;
         std::fs::write(path("rules.json"), malformed.to_string()).unwrap();
-        assert!(agent::compare(&args(&["--rules", &path("rules.json"), "--pit", &path("pit.xml"), "--out", &path("out.json")])).is_err());
+        assert!(agent::compare(&args(&[
+            "--rules",
+            &path("rules.json"),
+            "--pit",
+            &path("pit.xml"),
+            "--out",
+            &path("out.json")
+        ]))
+        .is_err());
     }
 }
