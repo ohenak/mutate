@@ -1,0 +1,3 @@
+ts	phase	decision	why	evidence	result
+2026-12-16T22:20:00-08:00	fixtures	Use Maven JUnit and Vitest fixtures	Exercise real framework reports	docs/agent-integration/evidence.md	passed
+2026-12-16T22:20:01-08:00	agent	Use explicit local JSON exchange	Developer controls model access and approval	README.md	open
