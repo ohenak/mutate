@@ -5,56 +5,137 @@
       "requirement": "R01",
       "owner": "engine",
       "work": "Validate strict versioned plans and AST targets before execution.",
-      "property": "P01"
+      "property": "P01",
+      "specification": "S01",
+      "completion": {
+        "acceptance": [
+          "T01",
+          "T06",
+          "T08"
+        ],
+        "evidence_required": "Observed passing result and observed failure on a broken variant.",
+        "status": "not_run"
+      }
     },
     {
       "id": "TASK-02",
       "requirement": "R02",
       "owner": "engine",
       "work": "Preserve source files and produce stable isolated evidence.",
-      "property": "P02"
+      "property": "P02",
+      "specification": "S02",
+      "completion": {
+        "acceptance": [
+          "T08",
+          "T14",
+          "T15"
+        ],
+        "evidence_required": "Observed passing result and observed failure on a broken variant.",
+        "status": "not_run"
+      }
     },
     {
       "id": "TASK-03",
       "requirement": "R03",
       "owner": "engine",
       "work": "Separate approved witnesses from repeated framework tests.",
-      "property": "P03"
+      "property": "P03",
+      "specification": "S03",
+      "completion": {
+        "acceptance": [
+          "T02",
+          "T03",
+          "T04",
+          "T07",
+          "T09",
+          "T10",
+          "T11"
+        ],
+        "evidence_required": "Observed passing result and observed failure on a broken variant.",
+        "status": "not_run"
+      }
     },
     {
       "id": "TASK-04",
       "requirement": "R04",
       "owner": "engine",
       "work": "Apply severity policy without hiding incomplete evidence.",
-      "property": "P04"
+      "property": "P04",
+      "specification": "S04",
+      "completion": {
+        "acceptance": [
+          "T05",
+          "T09",
+          "T10"
+        ],
+        "evidence_required": "Observed passing result and observed failure on a broken variant.",
+        "status": "not_run"
+      }
     },
     {
       "id": "TASK-05",
       "requirement": "R05",
       "owner": "engine",
       "work": "Generate and verify separate test patches.",
-      "property": "P05"
+      "property": "P05",
+      "specification": "S05",
+      "completion": {
+        "acceptance": [
+          "T12",
+          "T13"
+        ],
+        "evidence_required": "Observed passing result and observed failure on a broken variant.",
+        "status": "not_run"
+      }
     },
     {
       "id": "TASK-06",
       "requirement": "R06",
       "owner": "agent-integration",
       "work": "Require explicit review of AI-proposed rules.",
-      "property": "P06"
+      "property": "P06",
+      "specification": "S06",
+      "completion": {
+        "acceptance": [
+          "A01",
+          "A02",
+          "A03"
+        ],
+        "evidence_required": "Observed passing result and observed failure on a broken variant.",
+        "status": "not_run"
+      }
     },
     {
       "id": "TASK-07",
       "requirement": "R07",
       "owner": "agent-integration",
       "work": "Compare conventional results without replacing rule policy.",
-      "property": "P07"
+      "property": "P07",
+      "specification": "S07",
+      "completion": {
+        "acceptance": [
+          "A04",
+          "A05"
+        ],
+        "evidence_required": "Observed passing result and observed failure on a broken variant.",
+        "status": "not_run"
+      }
     },
     {
       "id": "TASK-08",
       "requirement": "R08",
       "owner": "agent-integration",
       "work": "Provide usable CLI commands and reproducible fixtures.",
-      "property": "P08"
+      "property": "P08",
+      "specification": "S08",
+      "completion": {
+        "acceptance": [
+          "T01-T15",
+          "A01-A05"
+        ],
+        "evidence_required": "Observed passing result and observed failure on a broken variant.",
+        "status": "not_run"
+      }
     }
   ]
 }

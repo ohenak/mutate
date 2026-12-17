@@ -8,7 +8,8 @@
         "T01",
         "T06",
         "T08"
-      ]
+      ],
+      "title": "Strict plan validation"
     },
     {
       "id": "R02",
@@ -18,7 +19,8 @@
         "T08",
         "T14",
         "T15"
-      ]
+      ],
+      "title": "Isolated execution evidence"
     },
     {
       "id": "R03",
@@ -32,7 +34,8 @@
         "T09",
         "T10",
         "T11"
-      ]
+      ],
+      "title": "Independent witness evaluation"
     },
     {
       "id": "R04",
@@ -42,7 +45,8 @@
         "T05",
         "T09",
         "T10"
-      ]
+      ],
+      "title": "Severity policy"
     },
     {
       "id": "R05",
@@ -51,7 +55,8 @@
       "acceptance": [
         "T12",
         "T13"
-      ]
+      ],
+      "title": "Verified test improvement"
     },
     {
       "id": "R06",
@@ -61,7 +66,8 @@
         "A01",
         "A02",
         "A03"
-      ]
+      ],
+      "title": "Reviewed agent proposals"
     },
     {
       "id": "R07",
@@ -70,7 +76,8 @@
       "acceptance": [
         "A04",
         "A05"
-      ]
+      ],
+      "title": "Conventional comparison"
     },
     {
       "id": "R08",
@@ -79,7 +86,8 @@
       "acceptance": [
         "T01-T15",
         "A01-A05"
-      ]
+      ],
+      "title": "Reproducible CLI delivery"
     }
   ]
 }

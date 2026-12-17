@@ -11,7 +11,8 @@
       "preconditions": "Prepared trusted fixture and declared toolchain.",
       "observable": "Validate strict versioned plans and AST targets before execution.",
       "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
-      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail.",
+      "specification": "S01"
     },
     {
       "id": "P02",
@@ -24,7 +25,8 @@
       "preconditions": "Prepared trusted fixture and declared toolchain.",
       "observable": "Preserve source files and produce stable isolated evidence.",
       "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
-      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail.",
+      "specification": "S02"
     },
     {
       "id": "P03",
@@ -41,7 +43,8 @@
       "preconditions": "Prepared trusted fixture and declared toolchain.",
       "observable": "Separate approved witnesses from repeated framework tests.",
       "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
-      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail.",
+      "specification": "S03"
     },
     {
       "id": "P04",
@@ -54,7 +57,8 @@
       "preconditions": "Prepared trusted fixture and declared toolchain.",
       "observable": "Apply severity policy without hiding incomplete evidence.",
       "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
-      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail.",
+      "specification": "S04"
     },
     {
       "id": "P05",
@@ -66,7 +70,8 @@
       "preconditions": "Prepared trusted fixture and declared toolchain.",
       "observable": "Generate and verify separate test patches.",
       "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
-      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail.",
+      "specification": "S05"
     },
     {
       "id": "P06",
@@ -79,7 +84,8 @@
       "preconditions": "Prepared trusted fixture and declared toolchain.",
       "observable": "Require explicit review of AI-proposed rules.",
       "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
-      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail.",
+      "specification": "S06"
     },
     {
       "id": "P07",
@@ -91,7 +97,8 @@
       "preconditions": "Prepared trusted fixture and declared toolchain.",
       "observable": "Compare conventional results without replacing rule policy.",
       "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
-      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail.",
+      "specification": "S07"
     },
     {
       "id": "P08",
@@ -103,7 +110,8 @@
       "preconditions": "Prepared trusted fixture and declared toolchain.",
       "observable": "Provide usable CLI commands and reproducible fixtures.",
       "failure_boundary": "Invalid or incomplete evidence cannot produce success.",
-      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail."
+      "broken_variant": "Remove the corresponding validation or result check; its acceptance check must fail.",
+      "specification": "S08"
     }
   ]
 }

@@ -15,3 +15,6 @@ Document mode: Reference.
 
 The YAML files use JSON syntax, which is valid YAML 1.2. All eight requirements have properties and tasks.
 No acceptance check has run. The contract records expected results, not implementation evidence.
+
+Specification rules S01–S08 link each requirement to its property, task, and acceptance checks.
+Task completion requires passing observations and a failing broken variant; all checks currently remain not run.

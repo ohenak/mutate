@@ -57,17 +57,24 @@ Critical survivors always fail. Conventional scores never replace rule policy.
 ## Agent workflow
 
 The CLI adds `agent prepare`, `agent import`, and `agent approve` commands.
-`agent prepare rules.json --out request.json` creates a local request with the source, plan template, and explicit instruction boundaries.
-A developer gives this request to an agent. The program makes no implicit network call and executes no provider command.
-The request asks for candidate rules, business-document citations, expected results, rationale, and uncertainty.
-`agent import response.json --out proposals.json` validates a versioned response and forces every candidate to unapproved status.
-A response has `schema_version: 1` and `candidates`. Each candidate has a rule, rationale, and nonempty source references.
-The rule uses the release rule fields. A candidate must not derive expected behavior solely from the current implementation.
-`agent approve proposals.json --id RF-01 --reviewer NAME --out approval.json` records explicit developer approval for that candidate.
-The approval includes a candidate digest, reviewer, timestamp, and the approved rule. It does not overwrite the execution plan.
-The developer reviews the artifact and copies approved rules into the plan. Documentation explains protected-plan use in CI.
-An approval artifact identifies a declared reviewer. It does not establish cryptographic identity.
-Tests prove that imported approval flags cannot bypass review and that altered candidates have different digests.
+`rulemut agent prepare rules.json --document business/refunds.md --document business/limits.md --out request.json` creates a local request.
+At least one explicit business document is required. The `--document PATH` option is repeatable.
+Each document record includes its relative path, SHA-256 digest, and UTF-8 content.
+The request contains the source, plan template, and instruction boundaries. Business documents supply independent expected behavior.
+A developer gives the request to an agent. The program makes no implicit network call and executes no provider command.
+The request asks for candidate rules, document citations, expected results, rationale, and uncertainty.
+`rulemut agent import response.json --request request.json --out proposals.json` validates the response against the supplied request.
+A response has `schema_version: 1` and `candidates`. Each candidate contains a release-format rule, rationale, and nonempty citations.
+Each citation identifies a document relative path and digest from the request. Unknown documents or mismatched digests are rejected.
+The importer forces every candidate to unapproved status, including candidates that claim prior approval.
+A candidate must not derive expected behavior solely from the current implementation.
+The proposal artifact retains the request digest and each cited document binding.
+`rulemut agent approve proposals.json --id RF-01 --reviewer NAME --out approval.json` records explicit developer approval.
+The approval includes the candidate digest, reviewer, timestamp, approved rule, request digest, and cited document bindings.
+Approval never overwrites the execution plan. A developer reviews the artifact and copies approved rules into the plan.
+Documentation explains protected-plan use in CI. Declared reviewer names do not establish cryptographic identity.
+Tests prove that imported approval flags cannot bypass review and that altered candidates produce different digests.
+Tests also reject missing documents, invalid citations, changed document digests, and broken request bindings.
 
 ## Conventional reports
 
