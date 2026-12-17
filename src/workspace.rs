@@ -60,6 +60,9 @@ pub fn snapshot_excluding(
     visit(root, root, &mut out, excluded)?;
     Ok(out)
 }
+pub fn isolated_execution(root: &Path) -> Result<tempfile::TempDir, EngineError> {
+    isolated_copy(root, None, true)
+}
 pub fn isolated(root: &Path) -> Result<tempfile::TempDir, EngineError> {
     isolated_excluding(root, None)
 }
@@ -67,11 +70,19 @@ pub fn isolated_excluding(
     root: &Path,
     excluded: Option<&Path>,
 ) -> Result<tempfile::TempDir, EngineError> {
+    isolated_copy(root, excluded, false)
+}
+fn isolated_copy(
+    root: &Path,
+    excluded: Option<&Path>,
+    prepared: bool,
+) -> Result<tempfile::TempDir, EngineError> {
     fn copy(
         from: &Path,
         to: &Path,
         base: &Path,
         excluded: Option<&Path>,
+        prepared: bool,
     ) -> Result<(), EngineError> {
         fs::create_dir_all(to).map_err(err)?;
         for entry in fs::read_dir(from).map_err(err)? {
@@ -80,7 +91,8 @@ pub fn isolated_excluding(
                 continue;
             }
             let name = entry.file_name();
-            if matches!(name.to_str(), Some(".git" | "target" | ".rulemut")) {
+            if matches!(name.to_str(), Some(".git" | ".rulemut")) || (!prepared && name == "target")
+            {
                 continue;
             }
             let src = entry.path();
@@ -96,7 +108,7 @@ pub fn isolated_excluding(
                 }
                 fs::copy(resolved, dst).map_err(err)?;
             } else if ty.is_dir() {
-                copy(&src, &dst, base, excluded)?
+                copy(&src, &dst, base, excluded, prepared)?
             } else if ty.is_file() {
                 fs::copy(src, dst).map_err(err)?;
             } else {
@@ -106,7 +118,8 @@ pub fn isolated_excluding(
         Ok(())
     }
     let temp = tempfile::tempdir().map_err(err)?;
-    copy(root, temp.path(), root, excluded)?;
+    let base = root.canonicalize().map_err(err)?;
+    copy(root, temp.path(), &base, excluded, prepared)?;
     Ok(temp)
 }
 #[derive(Debug, serde::Serialize)]
