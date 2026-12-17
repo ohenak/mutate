@@ -3,3 +3,4 @@ ts	phase	decision	why	evidence	result
 2026-12-16T22:20:01-08:00	agent	Use explicit local JSON exchange	Developer controls model access and approval	README.md	open
 2026-12-16T23:00:00-08:00	comparison	Accept INVALID with exit code 2 and null counts	Preserve early engine failure reports	docs/agent-integration/evidence.md	8 workflow tests passed
 2026-12-17T06:51:41Z	acceptance	Run framework acceptance tests serially	Parallel checks hit process deadlines	docs/engine/acceptance-evidence.md	Serial execution configured
+2026-12-17T06:53:22.777511+00:00	log-correction	Read the previous serial-test decision date as 2026-12-17T06:51:41Z	The previous row used colon separators in its calendar date	00f6b160020ac296ddabf978ba2d8187b2d87cd3	corrected by append-only record
