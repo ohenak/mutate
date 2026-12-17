@@ -1,0 +1,202 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Rulemut plan version 1",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "language": {
+      "enum": [
+        "java",
+        "typescript"
+      ]
+    },
+    "module": {
+      "type": "string",
+      "pattern": "^(?![A-Za-z]:|/|\\\\|\\./)(?!.*(?:/|^)\\.\\.(?:/|$))[^\\\\\\x00]+$"
+    },
+    "function": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runner": {
+      "enum": [
+        "maven-junit",
+        "vitest"
+      ]
+    },
+    "timeout_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    "policy": {
+      "$ref": "#/definitions/thresholds"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/rule"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "language",
+    "module",
+    "function",
+    "runner",
+    "timeout_seconds",
+    "policy",
+    "rules"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "language": {
+            "const": "java"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "runner": {
+            "const": "maven-junit"
+          },
+          "module": {
+            "pattern": "\\.java(?![\\s\\S])",
+            "type": "string"
+          },
+          "function": {
+            "pattern": "^(?:[A-Za-z_$\\u0080-\\uFFFF][A-Za-z0-9_$\\u0080-\\uFFFF]*\\.)+[A-Za-z_$\\u0080-\\uFFFF][A-Za-z0-9_$\\u0080-\\uFFFF]*(?![\\s\\S])",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "language": {
+            "const": "typescript"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "runner": {
+            "const": "vitest"
+          },
+          "module": {
+            "pattern": "\\.ts(?![\\s\\S])",
+            "type": "string"
+          },
+          "function": {
+            "pattern": "^[A-Za-z_$\\u0080-\\uFFFF][A-Za-z0-9_$\\u0080-\\uFFFF]*(?![\\s\\S])",
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "thresholds": {
+      "type": "object",
+      "properties": {
+        "critical": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "high": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "normal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "critical",
+        "high",
+        "normal"
+      ],
+      "additionalProperties": false
+    },
+    "rule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*-[0-9]+(?![\\s\\S])"
+        },
+        "severity": {
+          "enum": [
+            "critical",
+            "high",
+            "normal"
+          ]
+        },
+        "operator": {
+          "enum": [
+            "omit_term",
+            "boundary",
+            "replace_return"
+          ]
+        },
+        "before": {
+          "type": "string",
+          "minLength": 1
+        },
+        "after": {
+          "type": "string",
+          "minLength": 1
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/i32"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/i32"
+            },
+            {
+              "const": "limit"
+            }
+          ]
+        },
+        "approved": {
+          "const": true
+        }
+      },
+      "required": [
+        "id",
+        "severity",
+        "operator",
+        "before",
+        "after",
+        "args",
+        "expected",
+        "approved"
+      ],
+      "additionalProperties": false
+    },
+    "i32": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    }
+  }
+}
