@@ -1,0 +1,57 @@
+{
+  "language": "java",
+  "rules": [
+    {
+      "id": "RF-01",
+      "severity": "critical",
+      "before": "captured - prior",
+      "after": "captured",
+      "args": [
+        10000,
+        7000,
+        3001
+      ],
+      "expected": "limit",
+      "approved": true,
+      "operator": "omit_term"
+    },
+    {
+      "id": "RF-02",
+      "severity": "high",
+      "before": "requested > remaining",
+      "after": "requested >= remaining",
+      "args": [
+        10000,
+        0,
+        10000
+      ],
+      "expected": 10000,
+      "approved": true,
+      "operator": "boundary"
+    },
+    {
+      "id": "RF-03",
+      "severity": "critical",
+      "before": "return requested;",
+      "after": "return remaining;",
+      "args": [
+        10000,
+        7000,
+        1200
+      ],
+      "expected": 1200,
+      "approved": true,
+      "operator": "replace_return"
+    }
+  ],
+  "version": 1,
+  "module": "src/main/java/shop/Refund.java",
+  "function": "shop.Refund.refund",
+  "runner": "maven-junit",
+  "timeout_seconds": 30,
+  "policy": {
+    "critical": 100,
+    "high": 100,
+    "normal": 80
+  }
+}
