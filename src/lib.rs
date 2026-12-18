@@ -1,6 +1,7 @@
 use serde_json::Value;
 use std::path::Path;
 pub mod plan;
+pub use plan::validate_rule_json;
 #[derive(Debug)]
 pub struct EngineError {
     pub code: String,

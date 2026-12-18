@@ -42,3 +42,47 @@ fn output_inside_project_is_excluded_from_inputs() {
     assert!(!copy.path().join("evidence").exists());
     assert!(copy.path().join("source").exists());
 }
+
+#[test]
+fn load_exposes_parameter_and_return_types() {
+    let dir = tempfile::tempdir().unwrap();
+    let module = dir.path().join("src/main/java/shop/Multi.java");
+    std::fs::create_dir_all(module.parent().unwrap()).unwrap();
+    std::fs::write(
+        &module,
+        "package shop; public class Multi { public static String format(int a, final long b, double c, boolean d) { if (d && a > 0) { return \" ok \"; } return \"no\"; } }",
+    )
+    .unwrap();
+    let plan = serde_json::json!({
+        "version": 1,
+        "language": "java",
+        "module": "src/main/java/shop/Multi.java",
+        "function": "shop.Multi.format",
+        "runner": "maven-junit",
+        "timeout_seconds": 30,
+        "policy": { "critical": 100, "high": 100, "normal": 80 },
+        "rules": [{
+            "id": "M-01",
+            "severity": "critical",
+            "before": "d && a > 0",
+            "after": "d || a > 0",
+            "args": [1, 2, 3.5, true],
+            "expected": " ok ",
+            "approved": true,
+            "operator": "swap_logical"
+        }]
+    });
+    let plan_path = dir.path().join("rules.json");
+    std::fs::write(&plan_path, serde_json::to_string(&plan).unwrap()).unwrap();
+    let loaded = rulemut::plan::load(&plan_path).unwrap();
+    assert_eq!(
+        loaded.param_types,
+        vec![
+            rulemut::plan::ValueType::Int,
+            rulemut::plan::ValueType::Long,
+            rulemut::plan::ValueType::Double,
+            rulemut::plan::ValueType::Boolean,
+        ]
+    );
+    assert_eq!(loaded.return_type, rulemut::plan::ValueType::String);
+}
