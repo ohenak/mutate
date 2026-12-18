@@ -1,11 +1,11 @@
 {
   "base": {
     "branch": "main",
-    "revision": "3f1ed3d5eb59e6e6aa7be44839d2e2e1a41313d6"
+    "revision": "870fa42b1aad815ab6d9030d7404d9c05c02115c"
   },
   "mode": {
     "name": "nested",
-    "reason": "Default nested delegation is available; switch to flat mode if a feature coordinator hits runtime delegation limits."
+    "reason": "Both feature coordinators ran nested implementation and review subagents."
   },
   "features": [
     {
@@ -19,7 +19,9 @@
         "data_file": "/private/tmp/mutate-engine-operators/data.json",
         "temporary_folder": "/private/tmp/mutate-engine-operators"
       },
-      "verdict": "PENDING",
+      "verdict": "VERIFIED",
+      "reviewed_revision": "c1e08e3477161ab79c255db51fce29a64ba4b560",
+      "integrated_revision": "c1e08e3477161ab79c255db51fce29a64ba4b560",
       "blockers": []
     },
     {
@@ -33,7 +35,12 @@
         "data_file": "/private/tmp/mutate-agent-provider/data.json",
         "temporary_folder": "/private/tmp/mutate-agent-provider"
       },
-      "verdict": "PENDING",
+      "verdict": "VERIFIED",
+      "reviewed_revision": "8741c008dfae93f2a16c4142a9bcbebd32a073f1",
+      "integrated_revision": "8741c008dfae93f2a16c4142a9bcbebd32a073f1",
+      "patch_id_before_rebase": "a331cf9467b2092e854c8fa3b56978be18311b4b",
+      "patch_id_after_rebase": "a331cf9467b2092e854c8fa3b56978be18311b4b",
+      "rebase_patch_unchanged": true,
       "blockers": []
     }
   ],
@@ -70,6 +77,22 @@
   ],
   "merge_reason": "engine-operators owns src/lib.rs and src/plan.rs rule schema exports used by agent-provider.",
   "authorization": "The user requested extending rulemut on main with general signatures, more operators, optional live AI providers, and macOS verification. Local branch integration is authorized; remote push and package publication are not authorized.",
+  "integration": {
+    "revision": "257b35373e04f1d3bd4fce57ceaeac2302c159cf",
+    "status": "complete; merged macOS verification passed",
+    "last_claim_check": "exit 0; conflicts: 0",
+    "remaining_features": [],
+    "verification": {
+      "macos_full_serial_tests": 58,
+      "macos_failed_tests": 0,
+      "macos_ignored_tests": 0,
+      "macos_duration": "36m1s",
+      "build": "passed",
+      "rustfmt_check": "passed",
+      "example_validations": "Java and TypeScript passed (3 rules, 3 mutants each)",
+      "linux_phase2": "unverified on this revision; only macOS ran for phase 2"
+    }
+  },
   "prior_phase": {
     "base_revision": "6a29d59",
     "merged_revision": "237064016768f419c702ac5d0a30030bb898a8af",

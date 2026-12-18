@@ -1,37 +1,42 @@
 # Delivery status
 
-The Rust implementation is integrated locally on `main`. The original prototype is retained in `prototype/rulemut/`. Start with [the README](../../README.md).
+The Rust implementation is integrated locally on `main`. The original prototype remains in `prototype/rulemut/`. Start with [the README](../../README.md).
 
 ## Delivered behavior
 
 - Java/JUnit and TypeScript/Vitest business-rule mutation execution, stable baselines, independent witnesses, isolated observations, and severity policy.
-- Strict plans, syntax-aware mutation targets, reproducible evidence, and explicit invalid or incomplete outcomes.
-- Test improvement as a separate patch, with revised-suite validation and protection of existing kills.
-- Local AI request preparation, citation-bound proposal import, and explicit approval records.
-- PIT XML and Stryker JSON comparison with native score semantics kept separate from business-rule verdicts.
-- Example projects, JSON schemas, an updated proposal, and Linux/macOS CI configuration.
+- General function signatures supporting arbitrary parameter counts, optional Java `final` modifiers, typed parameters (`int`, `long`, `double`, `boolean`, `String` in Java; `number`, `boolean`, `string` in TypeScript), and typed or exception expectations.
+- Seven AST-validated mutation operators: `omit_term`, `boundary`, `replace_return`, `negate_condition`, `swap_arithmetic`, `swap_logical`, and `remove_conditional`.
+- Test improvement as a separate patch with revised-suite validation and protection of existing kills.
+- Local AI request preparation (`agent prepare`), citation-bound import (`agent import`), optional live or command provider generation (`agent generate`), and explicit approval records (`agent approve`).
+- PIT XML and Stryker JSON comparison (`compare`) with native score semantics kept separate from business-rule verdicts.
+- Real-function validation benchmarks in [docs/validation/index.html](../validation/index.html), JSON schemas, an updated proposal, and macOS baseline and Phase 2 verification.
 
 ## Portfolio integration
 
-Mode: flat. Both features followed `sd-delivery` and received independent `VERIFIED` verdicts.
+### Phase 2 (general signatures, operators, and live AI providers)
 
-| Feature | Branch | Reviewed revision | Integrated revision | Gate | Blockers |
+Mode: nested. Both features followed `sd-delivery` and received independent `VERIFIED` verdicts.
+
+| Feature | Branch | Gate | Verdict | Integrated revision | Blockers |
 | --- | --- | --- | --- | --- | --- |
-| Engine | feature/engine | 3a34b9a | bd88f43 | VERIFIED | None |
-| Agent integration | feature/agent-integration | 9388970 | 541c894 | VERIFIED | None |
+| Engine operators | feature/engine-operators | Merge gate | VERIFIED | c1e08e3 | None |
+| Agent provider | feature/agent-provider | Re-reviewed merge gate | VERIFIED | 8741c00 | None |
 
-Integration order: engine, then agent integration. Both clean rebases preserved their stable aggregate patch IDs. The final pre-merge claim check exited 0 with `conflicts: 0`. No unmerged features remain; the checker requires at least one branch and was therefore not invoked with an empty list.
+Integration order: `engine-operators`, then `agent-provider`. The rebase of `feature/agent-provider` preserved its stable patch ID (`a331cf9467b2092e854c8fa3b56978be18311b4b`). After wiring `rulemut::validate_rule_json` and fixing error-body secret scrubbing order, `feature/agent-provider` passed independent review and 14 `agent_workflow` tests. All pre-merge claim checks exited 0 with `conflicts: 0`.
 
-The merged source revision is `74735dda176ac1a14cfd0d18c8b5198784cfc2cc`. A subsequent formatting-only commit, `2370640`, passed independent review: all five changed files match rustfmt output byte for byte. Portfolio documentation does not change executable source. See [the decision log](decisions.tsv) and [checkpoint](checkpoint.yaml). No remote push, package publication, or deployment occurred.
+Merged executable revision: `257b35373e04f1d3bd4fce57ceaeac2302c159cf`. See [the decision log](decisions.tsv) and [checkpoint](checkpoint.yaml). No remote push, package publication, or deployment occurred.
+
+### Phase 1 (initial engine and local agent workflow)
+
+Mode: flat. Both initial features (`feature/engine` at `bd88f43`, `feature/agent-integration` at `541c894`) merged at `74735dd` and formatted at `2370640`.
 
 ## Verification
 
-The pre-merge combined Linux suite passed 39 top-level tests, including T01–T15 for both languages. An independent reviewer checked snapshot contents and reran focused regressions. [Evidence](linux-verification/REPORT.md).
-
-Final merged-base verification passed all **39 tests** with serial execution in 306.53 seconds. The formatting revision then passed 14 focused tests, a locked build, and both actual CLI plan validations. Each example reported three rules and three mutants. [Final verification evidence](merged-verification/REPORT.md).
-
-The macOS parallel full run encountered baseline process timeouts. A serial rerun recorded three library and seven acceptance passes, including the complete patch workflow, but its log has no final suite result. The full macOS matrix remains unverified. Focused macOS regression checks passed, including the final Vitest cache change. [Engine evidence](../engine/acceptance-evidence.md).
+- **macOS Phase 1 baseline (`849650b`)**: `cargo test --locked -- --test-threads=1` passed 39 tests with 0 failures and 0 ignored in 25m18s. [Baseline evidence](baseline-macos.md).
+- **macOS Phase 2 merged (`257b35373e04f1d3bd4fce57ceaeac2302c159cf`)**: `cargo fmt --check`, `cargo build --locked`, and `cargo test --locked -- --test-threads=1` passed **58 tests** with 0 failures and 0 ignored in 36m1s (8 `lib`, 14 `agent_workflow`, 11 `engine_acceptance`, 5 `engine_execution`, 2 `engine_isolation`, 4 `engine_phase_regressions`, 6 `engine_review_regressions`, 8 `engine_validation`). Both `validate` CLI example commands exited 0 (3 rules, 3 mutants each).
+- **Linux Phase 1 (`74735dd`)**: Passed 39 serial tests in 306.53s. Phase 2 has not been re-run on Linux.
 
 ## Scope limits
 
-AI interaction is a local JSON exchange; there is no hosted model provider. Conventional tools are report imports, not automatic PIT/Stryker launchers. The initial executable target supports the documented three-integer Java and TypeScript functions. Temporary project copies are not security sandboxes. Production pilot repositories and held-out historical defects were not supplied, so these results establish implementation behavior, not comparative product benefit.
+Non-loopback live AI provider endpoints require explicit `--allow-external-send` consent. Temporary project copies are not security sandboxes. Conventional tools (`compare`) import PIT XML or Stryker JSON reports and do not launch PIT or Stryker automatically. Six independent pilot projects and reserved historical defects remain required before claiming comparative product benefit.

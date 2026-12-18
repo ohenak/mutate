@@ -1,57 +1,55 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Implementation and verification report · Rulemut</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Implementation and verification report · Rulemut</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f3;color:#20323b;font:17px/1.65 system-ui,sans-serif}header{background:#122e38;color:white;border-bottom:4px solid #65debc}nav,main{width:min(960px,92%);margin:auto}nav{display:flex;align-items:center;flex-wrap:wrap;gap:14px 28px;padding:21px 0}nav b{font-size:22px;margin-right:auto}nav b:before{content:'◇';color:#65debc;margin-right:9px}a{color:#006658;text-underline-offset:4px}nav a{color:#e2efee;font-size:14px;text-decoration:none}nav a[aria-current],nav a:hover{color:#80f1d1;text-decoration:underline}main{padding:50px 0 80px}h1,h2{letter-spacing:-.035em;line-height:1.15}h1{font-size:clamp(36px,5vw,54px);max-width:820px;margin:10px 0 20px}h2{font-size:27px;margin:42px 0 16px;border-top:1px solid #ccdad5;padding-top:27px}small{font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#006658}p,li{max-width:81ch;overflow-wrap:anywhere}li{margin-bottom:10px}li::marker{color:#007966}code{font: .87em/1.7 ui-monospace,monospace;background:#e6eeea;padding:2px 4px;border-radius:4px}pre{background:#112d37;color:#edfff9;padding:20px;border-radius:10px;overflow:auto}pre code{background:none;padding:0}section{overflow:auto}table{border-collapse:collapse;width:100%;background:white;font-size:15px}th,td{text-align:left;padding:12px;border-bottom:1px solid #dae2df}th{background:#dfece6}td:nth-child(5){color:#006658;font-weight:bold}aside{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0}aside div{flex:1 1 175px;padding:16px 19px;background:white;border:1px solid #dce4df;border-top:3px solid #00846b;border-radius:7px;font-size:14px}aside b{display:block;font-size:22px}aside div:last-child{border-top-color:#c28223}footer{margin-top:50px;font-size:14px} @media print{header,footer{display:none}main{width:100%;padding:0}body{background:white;font-size:11pt}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:black;background:#eee}table{font-size:9pt}h2{break-after:avoid}pre,table{break-inside:avoid}}
 </style></head>
 <body><header><nav><b>Rulemut</b><a href="../../README.html">Getting started</a><a href="../../docs/portfolio/delivery.html" aria-current="page">Implementation and verification report</a></nav></header>
-<main><small>Rulemut / Delivery</small><h1>Implementation and verification report</h1><aside><div><b>39 passed</b>Full Linux suite</div><div><b>14 passed</b>Focused checks after formatting</div><div><b>Incomplete</b>Full macOS suite</div></aside>
-<p>The Rust implementation is integrated locally on <code>main</code>. The original prototype is retained in <code>prototype/rulemut/</code>. Start with <a href="../../README.html">the README</a>.</p>
+<main><small>Rulemut / Delivery</small><h1>Implementation and verification report</h1><aside><div><b>58 passed</b>Full macOS Phase 2 suite</div><div><b>39 passed</b>macOS baseline &amp; Linux Phase 1</div><div><b>Pending</b>Linux Phase 2 re-run</div></aside>
+<p>The Rust implementation is integrated locally on <code>main</code> at revision <code>257b35373e04f1d3bd4fce57ceaeac2302c159cf</code>. The original prototype remains in <code>prototype/rulemut/</code>. Start with <a href="../../README.html">the README</a>.</p>
 <h2>Delivered behavior</h2>
 <ul>
 <li>Java/JUnit and TypeScript/Vitest business-rule mutation execution, stable baselines, independent witnesses, isolated observations, and severity policy.</li>
-<li>Strict plans, syntax-aware mutation targets, reproducible evidence, and explicit invalid or incomplete outcomes.</li>
-<li>Test improvement as a separate patch, with revised-suite validation and protection of existing kills.</li>
-<li>Local AI request preparation, citation-bound proposal import, and explicit approval records.</li>
+<li>General function signatures with arbitrary parameter counts, optional Java <code>final</code> parameters, typed parameters and returns, and typed exception expectations.</li>
+<li>Seven AST operators: <code>omit_term</code>, <code>boundary</code>, <code>replace_return</code>, <code>negate_condition</code>, <code>swap_arithmetic</code>, <code>swap_logical</code>, and <code>remove_conditional</code>.</li>
+<li>Test improvement as a separate patch with revised-suite validation and protection of existing kills.</li>
+<li>Local AI request preparation, citation-bound import, optional live or command provider generation (<code>agent generate</code>), and explicit approval records.</li>
 <li>PIT XML and Stryker JSON comparison with native score semantics kept separate from business-rule verdicts.</li>
-<li>Example projects, JSON schemas, an updated proposal, and Linux/macOS CI configuration.</li>
+<li>Three external-function benchmarks in <a href="../validation/index.html">validation benchmarks</a>, JSON schemas, and an updated proposal.</li>
 </ul>
-<h2>Portfolio integration</h2>
-<p>Mode: flat. Both features followed <code>sd-delivery</code> and received independent <code>VERIFIED</code> verdicts.</p>
+<h2>Portfolio integration (Phase 2)</h2>
+<p>Mode: nested. Both features followed <code>sd-delivery</code> and received independent <code>VERIFIED</code> verdicts.</p>
 <section><table>
 <thead>
 <tr>
 <th>Feature</th>
 <th>Branch</th>
-<th>Reviewed revision</th>
-<th>Integrated revision</th>
 <th>Gate</th>
+<th>Verdict</th>
+<th>Integrated revision</th>
 <th>Blockers</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Engine</td>
-<td>feature/engine</td>
-<td>3a34b9a</td>
-<td>bd88f43</td>
+<td>Engine operators</td>
+<td>feature/engine-operators</td>
+<td>Merge gate</td>
 <td>VERIFIED</td>
+<td>c1e08e3</td>
 <td>None</td>
 </tr>
 <tr>
-<td>Agent integration</td>
-<td>feature/agent-integration</td>
-<td>9388970</td>
-<td>541c894</td>
+<td>Agent provider</td>
+<td>feature/agent-provider</td>
+<td>Re-reviewed merge gate</td>
 <td>VERIFIED</td>
+<td>8741c00</td>
 <td>None</td>
 </tr>
 </tbody>
 </table></section>
-<p>Integration order: engine, then agent integration. Both clean rebases preserved their stable aggregate patch IDs. The final pre-merge claim check exited 0 with <code>conflicts: 0</code>. No unmerged features remain; the checker requires at least one branch and was therefore not invoked with an empty list.</p>
-<p>The merged source revision is <code>74735dda176ac1a14cfd0d18c8b5198784cfc2cc</code>. A subsequent formatting-only commit, <code>2370640</code>, passed independent review: all five changed files match rustfmt output byte for byte. Portfolio documentation does not change executable source. See <a href="decisions.tsv">the decision log</a> and <a href="checkpoint.yaml">checkpoint</a>. No remote push, package publication, or deployment occurred.</p>
+<p>Integration order: <code>engine-operators</code>, then <code>agent-provider</code>. Pre-merge claim checks exited 0 with <code>conflicts: 0</code>. See <a href="decisions.tsv">the decision log</a> and <a href="checkpoint.yaml">checkpoint</a>.</p>
 <h2>Verification</h2>
-<p>The pre-merge combined Linux suite passed 39 top-level tests, including T01–T15 for both languages. An independent reviewer checked snapshot contents and reran focused regressions. <a href="linux-verification/REPORT.md">Evidence</a>.</p>
-<p>Final merged-base verification passed all <strong>39 tests</strong> with serial execution in 306.53 seconds. The formatting revision then passed 14 focused tests, a locked build, and both actual CLI plan validations. Each example reported three rules and three mutants. <a href="merged-verification/REPORT.md">Final verification evidence</a>.</p>
-<p>The macOS parallel full run encountered baseline process timeouts. A serial rerun recorded three library and seven acceptance passes, including the complete patch workflow, but its log has no final suite result. The full macOS matrix remains unverified. Focused macOS regression checks passed, including the final Vitest cache change. <a href="../engine/acceptance-evidence.md">Engine evidence</a>.</p>
+<p>At merged revision <code>257b35373e04f1d3bd4fce57ceaeac2302c159cf</code>, <code>cargo fmt --check</code>, <code>cargo build --locked</code>, both CLI example validations, and <code>cargo test --locked -- --test-threads=1</code> passed on macOS: <strong>58 passed, 0 failed, 0 ignored</strong> in 36m1s.</p>
+<p>Earlier Phase 1 verification passed 39 tests on macOS (25m18s, <a href="baseline-macos.md">baseline evidence</a>) and 39 tests on Linux (<a href="merged-verification/REPORT.md">Linux report</a>). Linux Phase 2 re-verification remains pending.</p>
 <h2>Scope limits</h2>
-<p>AI interaction is a local JSON exchange; there is no hosted model provider. Conventional tools are report imports, not automatic PIT/Stryker launchers. The initial executable target supports the documented three-integer Java and TypeScript functions. Temporary project copies are not security sandboxes. Production pilot repositories and held-out historical defects were not supplied, so these results establish implementation behavior, not comparative product benefit.</p>
+<p>Non-loopback HTTP AI endpoints require <code>--allow-external-send</code>. Temporary copies are not security sandboxes. Conventional comparison imports PIT XML or Stryker JSON reports without launching PIT or Stryker directly.</p>
 <footer><a href="delivery.md">View Markdown source</a></footer></main></body></html>
