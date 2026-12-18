@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rulemut | Three function benchmarks</title>
+<style>body{margin:4% auto;padding:0 5%;max-width:970px;font:17px/1.6 system-ui;color:#193943;background:#f8faf8}h1,h2{line-height:1.2;letter-spacing:-.03em}h1{font-size:clamp(34px,5vw,54px)}h2{margin-top:2em}a{color:#006955}aside{padding:18px;background:#dff3eb;border-left:4px solid #007860}div{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:left;padding:12px;border-bottom:1px solid #ccdcd8}th{background:#153943;color:white}small{letter-spacing:.1em}code{font-size:.9em}p{max-width:85ch}</style>
+<small>RULEMUT 0.2.0 / EXTERNAL VALIDATION</small>
+<h1>Three functions, two kinds of mutation testing</h1>
+<aside>Measured results for selected functions. The tests caught all four planned Rulemut faults. PIT found four surviving Java mutants and three more without coverage.</aside>
+<p>Each row uses the same source and tests for both tools. Counts show detected mutants divided by total mutants. Project links open the pinned source.</p>
+<div><table><tr><th>Function</th><th>Tests</th><th>Rulemut</th><th>Conventional tool</th><th>Reports</th></tr>
+<tr><td><a href="https://github.com/MenoData/Time4J/blob/35120a13740de327c2779fb3e3ed4640dac6ca03/base/src/main/java/net/time4j/base/GregorianMath.java#L244">Time4J · getDayOfWeek</a></td><td>8</td><td>1/1 · 100%</td><td>PIT 22/28 · 78.57%</td><td><a href="date/comparison.json">Comparison</a> · <a href="date/mutations.xml">PIT</a></td></tr>
+<tr><td><a href="https://github.com/TheAlgorithms/Java/blob/c7d5c35745ecc90a37bd6f1513f04550fa6dc1f5/src/main/java/com/thealgorithms/bitmanipulation/BitSwap.java#L21">TheAlgorithms · bitSwap</a></td><td>14</td><td>1/1 · 100%</td><td>PIT 19/20 · 95%</td><td><a href="bits/comparison.json">Comparison</a> · <a href="bits/mutations.xml">PIT</a></td></tr>
+<tr><td><a href="https://github.com/toss/es-toolkit/blob/4659997c15ac9cff59be1b3fcc0be8381a6ea2b0/src/math/lerp.ts#L23">es-toolkit · lerp</a></td><td>8</td><td>2/2 · 100%</td><td>Stryker 8/8 · 100%</td><td><a href="math/comparison.json">Comparison</a> · <a href="math/mutation.json">Stryker</a></td></tr></table></div>
+<h2>What the tests caught</h2>
+<p><b>Time4J.</b> Three tests failed when the function returned the day of the month instead of the weekday. PIT found surviving boundary mutations on lines 263, 269 and 279. Three other mutations lacked coverage. The <a href="date/class.xml">full class report</a> contains 89 kills among 189 mutants using the same eight tests. Only entries for <code>getDayOfWeek</code> count above. <a href="date/rules.json">Plan</a> · <a href="date/report.json">Run</a></p>
+<p><b>TheAlgorithms.</b> Nine tests failed when the function returned the first bit position instead of the modified integer. A PIT boundary mutation on line 22 survived. <a href="bits/rules.json">Plan</a> · <a href="bits/report.json">Run</a></p>
+<p><b>es-toolkit.</b> Two tests caught the wrong endpoint at fraction 1. Five caught the missing subtraction in the interpolation formula. Stryker recorded eight kills. <a href="math/rules.json">Plan</a> · <a href="math/report.json">Run</a></p>
+<h2>How to interpret the scores</h2>
+<p>Each Rulemut baseline passed twice with identical test identities. The comparisons used <code>rulemut compare</code>. Independent counts from the XML and JSON matched all three imports. Every detected mutant was killed by a test. No timeout contributed to these scores.</p>
+<p>The small plans use selected examples. I marked them approved for this experiment. No independent business owner reviewed them. The percentage difference cannot establish tool superiority or repository-wide test quality.</p>
+<h2>Compatibility and scope</h2>
+<p>Both Java trials used Maven, Java 17, JUnit Jupiter 5.11.4 and PIT 1.17.4 with the JUnit 5 plugin 1.2.2. These were isolated builds. The upstream projects use different configurations.</p>
+<p>Time4J used the base module with its resources. I selected eight plain <code>@Test</code> methods containing DayOfWeek from <a href="https://github.com/MenoData/Time4J/blob/35120a13740de327c2779fb3e3ed4640dac6ca03/base/src/test/java/net/time4j/DatePropertiesTest.java#L769">DatePropertiesTest</a>. I replaced JUnit 4 registration with Jupiter and preserved the assertions. The first baseline lacked calendar resources. Only the corrected baseline counts.</p>
+<p>TheAlgorithms used the complete BitSwapTest. I removed two <code>final</code> parameter modifiers in the scratch copy because Rulemut rejects them. <a href="bits/harness.diff">Source diff</a></p>
+<p>es-toolkit used the original lerp.ts and lerp.spec.ts with Vitest 2.1.9 and Stryker 10.1.1. The harness used a different Vitest version from upstream. <a href="math/stryker.config.json">Configuration</a></p>
+<p>Native logs for <a href="date/native.log">Time4J</a>, <a href="bits/native.log">TheAlgorithms</a> and <a href="math/native.log">es-toolkit</a> record the baselines and mutation runs.</p>
+</html>

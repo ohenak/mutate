@@ -1,0 +1,29 @@
+{
+  "language": "java",
+  "rules": [
+    {
+      "id": "BITS-01",
+      "severity": "critical",
+      "before": "return data;",
+      "after": "return posA;",
+      "args": [
+        1,
+        0,
+        1
+      ],
+      "expected": 2,
+      "approved": true,
+      "operator": "replace_return"
+    }
+  ],
+  "version": 1,
+  "module": "src/main/java/com/thealgorithms/bitmanipulation/BitSwap.java",
+  "function": "com.thealgorithms.bitmanipulation.BitSwap.bitSwap",
+  "runner": "maven-junit",
+  "timeout_seconds": 180,
+  "policy": {
+    "critical": 100,
+    "high": 100,
+    "normal": 80
+  }
+}

@@ -1,0 +1,404 @@
+{
+  "business_rules": {
+    "baseline": [
+      {
+        "complete": true,
+        "reasons": {},
+        "tests": {
+          "src/math/lerp.spec.ts::lerp continues past start or stop when fraction is outside [0, 1]": "PASS",
+          "src/math/lerp.spec.ts::lerp returns exactly stop when fraction is 1 even if start + (stop - start) would round": "PASS",
+          "src/math/lerp.spec.ts::lerp returns start when fraction is 0": "PASS",
+          "src/math/lerp.spec.ts::lerp returns start when start and stop are equal": "PASS",
+          "src/math/lerp.spec.ts::lerp returns stop when fraction is 1": "PASS",
+          "src/math/lerp.spec.ts::lerp returns the number at fraction of the way between start and stop": "PASS",
+          "src/math/lerp.spec.ts::lerp works when start is greater than stop": "PASS",
+          "src/math/lerp.spec.ts::lerp works with decimal inputs": "PASS"
+        }
+      },
+      {
+        "complete": true,
+        "reasons": {},
+        "tests": {
+          "src/math/lerp.spec.ts::lerp continues past start or stop when fraction is outside [0, 1]": "PASS",
+          "src/math/lerp.spec.ts::lerp returns exactly stop when fraction is 1 even if start + (stop - start) would round": "PASS",
+          "src/math/lerp.spec.ts::lerp returns start when fraction is 0": "PASS",
+          "src/math/lerp.spec.ts::lerp returns start when start and stop are equal": "PASS",
+          "src/math/lerp.spec.ts::lerp returns stop when fraction is 1": "PASS",
+          "src/math/lerp.spec.ts::lerp returns the number at fraction of the way between start and stop": "PASS",
+          "src/math/lerp.spec.ts::lerp works when start is greater than stop": "PASS",
+          "src/math/lerp.spec.ts::lerp works with decimal inputs": "PASS"
+        }
+      }
+    ],
+    "counts": {
+      "incomplete_links": 0,
+      "killed": 2,
+      "survived": 0
+    },
+    "errors": [],
+    "exit_code": 0,
+    "inputs": {
+      "adapter": "vitest",
+      "plan_digest": "c8c34fe09b9cff7cfda966d161d8050bd4c4254537a9d569e1e826b2e25de392",
+      "platform": "macos",
+      "snapshot_after": {
+        "package-lock.json": "652410d9cc4b04d5810069e11a6216e3981d74f3cd81c00b272310224160cdd8",
+        "package.json": "20a3eea4a4981f58ca11285dd9c8f530ee356a8d06782435c22e6c7333582568",
+        "reports/mutation.json": "afcdfa27a5b302a45765d7ce03dcdb7a0cd16438472c96ed3d2b482775b64d51",
+        "rules.json": "c8c34fe09b9cff7cfda966d161d8050bd4c4254537a9d569e1e826b2e25de392",
+        "src/math/lerp.spec.ts": "7360c7be41d0b968069804c45a08d4dfb4d1bf7d520dc8dd4ac724cfc8017187",
+        "src/math/lerp.ts": "cff5090bbd24fa1d5cbcc93e79db8577edd89d6e345f1b56c369d7ee4a007650",
+        "stryker.config.json": "9a07e3f987f29e313e2445a151689907e44b412f660e17a6cfd9ffc902d7c9f5",
+        "tsconfig.json": "95d5937381dffd8409eae7191d92c2776a7fca2eab8f5c6221a8810bfb20d57b"
+      },
+      "snapshot_before": {
+        "package-lock.json": "652410d9cc4b04d5810069e11a6216e3981d74f3cd81c00b272310224160cdd8",
+        "package.json": "20a3eea4a4981f58ca11285dd9c8f530ee356a8d06782435c22e6c7333582568",
+        "reports/mutation.json": "afcdfa27a5b302a45765d7ce03dcdb7a0cd16438472c96ed3d2b482775b64d51",
+        "rules.json": "c8c34fe09b9cff7cfda966d161d8050bd4c4254537a9d569e1e826b2e25de392",
+        "src/math/lerp.spec.ts": "7360c7be41d0b968069804c45a08d4dfb4d1bf7d520dc8dd4ac724cfc8017187",
+        "src/math/lerp.ts": "cff5090bbd24fa1d5cbcc93e79db8577edd89d6e345f1b56c369d7ee4a007650",
+        "stryker.config.json": "9a07e3f987f29e313e2445a151689907e44b412f660e17a6cfd9ffc902d7c9f5",
+        "tsconfig.json": "95d5937381dffd8409eae7191d92c2776a7fca2eab8f5c6221a8810bfb20d57b"
+      },
+      "snapshot_digest": "ce9fe8f98bb96aed834c1f782f36da2f975311eecbd78e241070020edeedec72",
+      "source_digest": "cff5090bbd24fa1d5cbcc93e79db8577edd89d6e345f1b56c369d7ee4a007650",
+      "test_digest": "0b7c7e9784564f009831597d5309b45006b2eae1e3e946472f4c0620449446c1",
+      "versions": {
+        "adapter": "vitest:0.2.0",
+        "java": "openjdk version \"17.0.19\" 2026-04-21\nOpenJDK Runtime Environment Homebrew (build 17.0.19+0)\nOpenJDK 64-Bit Server VM Homebrew (build 17.0.19+0, mixed mode, sharing)",
+        "javac": "javac 17.0.19",
+        "mvn": "",
+        "node": "v24.20.0",
+        "rulemut": "0.2.0",
+        "rustc": "unavailable",
+        "typescript": "Version 5.7.3",
+        "vitest": "vitest/2.1.9 darwin-arm64 node-v24.20.0"
+      }
+    },
+    "mode": "run",
+    "mutants": [
+      {
+        "byte_range": [
+          993,
+          1005
+        ],
+        "diff_path": "diffs/46507efb65ed580b278b1aabe653440fd1f2c89ba5175511f8436c1db786a13f.diff",
+        "failing_test_ids": [
+          "src/math/lerp.spec.ts::lerp returns exactly stop when fraction is 1 even if start + (stop - start) would round",
+          "src/math/lerp.spec.ts::lerp returns stop when fraction is 1"
+        ],
+        "file": "src/math/lerp.ts",
+        "id": "46507efb65ed580b278b1aabe653440fd1f2c89ba5175511f8436c1db786a13f",
+        "linked_rules": [
+          "MATH-01"
+        ],
+        "operator": "replace_return",
+        "verdict": "KILLED",
+        "witness_results": [
+          {
+            "confirmed": true,
+            "mutant": 10,
+            "original": 20,
+            "rule_id": "MATH-01"
+          }
+        ]
+      },
+      {
+        "byte_range": [
+          1029,
+          1041
+        ],
+        "diff_path": "diffs/6c42f9c615fcb77c35e761049f8a290fe38bbb98c9ad1fc3d17cb75673187def.diff",
+        "failing_test_ids": [
+          "src/math/lerp.spec.ts::lerp continues past start or stop when fraction is outside [0, 1]",
+          "src/math/lerp.spec.ts::lerp returns start when start and stop are equal",
+          "src/math/lerp.spec.ts::lerp returns the number at fraction of the way between start and stop",
+          "src/math/lerp.spec.ts::lerp works when start is greater than stop",
+          "src/math/lerp.spec.ts::lerp works with decimal inputs"
+        ],
+        "file": "src/math/lerp.ts",
+        "id": "6c42f9c615fcb77c35e761049f8a290fe38bbb98c9ad1fc3d17cb75673187def",
+        "linked_rules": [
+          "MATH-02"
+        ],
+        "operator": "omit_term",
+        "verdict": "KILLED",
+        "witness_results": [
+          {
+            "confirmed": true,
+            "mutant": 50,
+            "original": 30,
+            "rule_id": "MATH-02"
+          }
+        ]
+      }
+    ],
+    "policy": {
+      "decision_reason": "All severity thresholds pass with complete evidence",
+      "groups": [
+        {
+          "killed": 2,
+          "pass": true,
+          "score": 100.0,
+          "severity": "critical",
+          "total": 2
+        },
+        {
+          "killed": 0,
+          "pass": true,
+          "score": null,
+          "severity": "high",
+          "total": 0
+        },
+        {
+          "killed": 0,
+          "pass": true,
+          "score": null,
+          "severity": "normal",
+          "total": 0
+        }
+      ],
+      "incomplete_links": 0,
+      "thresholds": {
+        "critical": 100,
+        "high": 100,
+        "normal": 80
+      }
+    },
+    "rules": [
+      {
+        "id": "MATH-01",
+        "mutant_id": "46507efb65ed580b278b1aabe653440fd1f2c89ba5175511f8436c1db786a13f",
+        "severity": "critical",
+        "status": "PASS"
+      },
+      {
+        "id": "MATH-02",
+        "mutant_id": "6c42f9c615fcb77c35e761049f8a290fe38bbb98c9ad1fc3d17cb75673187def",
+        "severity": "critical",
+        "status": "PASS"
+      }
+    ],
+    "runs": [
+      {
+        "id": 0,
+        "process": {
+          "duration_ms": 392,
+          "status": 0,
+          "timed_out": false
+        },
+        "stage": "baseline-build",
+        "stderr_path": "logs/0-stderr.txt",
+        "stdout_path": "logs/0-stdout.txt"
+      },
+      {
+        "id": 1,
+        "process": {
+          "duration_ms": 13297,
+          "status": 0,
+          "timed_out": false
+        },
+        "stage": "baseline-1",
+        "stderr_path": "logs/1-stderr.txt",
+        "stdout_path": "logs/1-stdout.txt"
+      },
+      {
+        "id": 2,
+        "process": {
+          "duration_ms": 19775,
+          "status": 0,
+          "timed_out": false
+        },
+        "stage": "baseline-2",
+        "stderr_path": "logs/2-stderr.txt",
+        "stdout_path": "logs/2-stdout.txt"
+      },
+      {
+        "id": 3,
+        "process": {
+          "duration_ms": 71,
+          "status": 0,
+          "timed_out": false
+        },
+        "rule": "MATH-01",
+        "stage": "original-witness",
+        "stderr_path": "logs/3-stderr.txt",
+        "stdout_path": "logs/3-stdout.txt"
+      },
+      {
+        "id": 4,
+        "process": {
+          "duration_ms": 70,
+          "status": 0,
+          "timed_out": false
+        },
+        "rule": "MATH-01",
+        "stage": "original-witness",
+        "stderr_path": "logs/4-stderr.txt",
+        "stdout_path": "logs/4-stdout.txt"
+      },
+      {
+        "id": 5,
+        "process": {
+          "duration_ms": 70,
+          "status": 0,
+          "timed_out": false
+        },
+        "rule": "MATH-02",
+        "stage": "original-witness",
+        "stderr_path": "logs/5-stderr.txt",
+        "stdout_path": "logs/5-stdout.txt"
+      },
+      {
+        "id": 6,
+        "process": {
+          "duration_ms": 71,
+          "status": 0,
+          "timed_out": false
+        },
+        "rule": "MATH-02",
+        "stage": "original-witness",
+        "stderr_path": "logs/6-stderr.txt",
+        "stdout_path": "logs/6-stdout.txt"
+      },
+      {
+        "id": 7,
+        "mutant": "46507efb65ed580b278b1aabe653440fd1f2c89ba5175511f8436c1db786a13f",
+        "process": {
+          "duration_ms": 504,
+          "status": 0,
+          "timed_out": false
+        },
+        "stage": "mutant-build",
+        "stderr_path": "logs/7-stderr.txt",
+        "stdout_path": "logs/7-stdout.txt"
+      },
+      {
+        "id": 8,
+        "mutant": "46507efb65ed580b278b1aabe653440fd1f2c89ba5175511f8436c1db786a13f",
+        "process": {
+          "duration_ms": 75,
+          "status": 0,
+          "timed_out": false
+        },
+        "rule": "MATH-01",
+        "stage": "mutant-witness",
+        "stderr_path": "logs/8-stderr.txt",
+        "stdout_path": "logs/8-stdout.txt"
+      },
+      {
+        "id": 9,
+        "mutant": "46507efb65ed580b278b1aabe653440fd1f2c89ba5175511f8436c1db786a13f",
+        "process": {
+          "duration_ms": 49,
+          "status": 0,
+          "timed_out": false
+        },
+        "rule": "MATH-01",
+        "stage": "mutant-witness",
+        "stderr_path": "logs/9-stderr.txt",
+        "stdout_path": "logs/9-stdout.txt"
+      },
+      {
+        "id": 10,
+        "mutant": "46507efb65ed580b278b1aabe653440fd1f2c89ba5175511f8436c1db786a13f",
+        "process": {
+          "duration_ms": 5768,
+          "status": 1,
+          "timed_out": false
+        },
+        "stage": "mutant-suite-1",
+        "stderr_path": "logs/10-stderr.txt",
+        "stdout_path": "logs/10-stdout.txt"
+      },
+      {
+        "id": 11,
+        "mutant": "46507efb65ed580b278b1aabe653440fd1f2c89ba5175511f8436c1db786a13f",
+        "process": {
+          "duration_ms": 9518,
+          "status": 1,
+          "timed_out": false
+        },
+        "stage": "mutant-suite-2",
+        "stderr_path": "logs/11-stderr.txt",
+        "stdout_path": "logs/11-stdout.txt"
+      },
+      {
+        "id": 12,
+        "mutant": "6c42f9c615fcb77c35e761049f8a290fe38bbb98c9ad1fc3d17cb75673187def",
+        "process": {
+          "duration_ms": 399,
+          "status": 0,
+          "timed_out": false
+        },
+        "stage": "mutant-build",
+        "stderr_path": "logs/12-stderr.txt",
+        "stdout_path": "logs/12-stdout.txt"
+      },
+      {
+        "id": 13,
+        "mutant": "6c42f9c615fcb77c35e761049f8a290fe38bbb98c9ad1fc3d17cb75673187def",
+        "process": {
+          "duration_ms": 48,
+          "status": 0,
+          "timed_out": false
+        },
+        "rule": "MATH-02",
+        "stage": "mutant-witness",
+        "stderr_path": "logs/13-stderr.txt",
+        "stdout_path": "logs/13-stdout.txt"
+      },
+      {
+        "id": 14,
+        "mutant": "6c42f9c615fcb77c35e761049f8a290fe38bbb98c9ad1fc3d17cb75673187def",
+        "process": {
+          "duration_ms": 72,
+          "status": 0,
+          "timed_out": false
+        },
+        "rule": "MATH-02",
+        "stage": "mutant-witness",
+        "stderr_path": "logs/14-stderr.txt",
+        "stdout_path": "logs/14-stdout.txt"
+      },
+      {
+        "id": 15,
+        "mutant": "6c42f9c615fcb77c35e761049f8a290fe38bbb98c9ad1fc3d17cb75673187def",
+        "process": {
+          "duration_ms": 3035,
+          "status": 1,
+          "timed_out": false
+        },
+        "stage": "mutant-suite-1",
+        "stderr_path": "logs/15-stderr.txt",
+        "stdout_path": "logs/15-stdout.txt"
+      },
+      {
+        "id": 16,
+        "mutant": "6c42f9c615fcb77c35e761049f8a290fe38bbb98c9ad1fc3d17cb75673187def",
+        "process": {
+          "duration_ms": 1299,
+          "status": 1,
+          "timed_out": false
+        },
+        "stage": "mutant-suite-2",
+        "stderr_path": "logs/16-stderr.txt",
+        "stdout_path": "logs/16-stdout.txt"
+      }
+    ],
+    "schema_version": 1,
+    "score": 100.0,
+    "verdict": "PASS"
+  },
+  "counts": {
+    "Killed": 8
+  },
+  "denominator": 8,
+  "denominator_definition": "killed + timeout + survived + no coverage",
+  "detected": 8,
+  "schema_version": 1,
+  "score": 100.0,
+  "snapshot_binding": "unverified: imported reports may describe different source revisions",
+  "tool": "Stryker"
+}

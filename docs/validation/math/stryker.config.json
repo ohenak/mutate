@@ -1,0 +1,1 @@
+{"$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json", "testRunner": "vitest", "mutate": ["src/math/lerp.ts"], "reporters": ["json", "clear-text"], "jsonReporter": {"fileName": "reports/mutation.json"}, "concurrency": 1, "coverageAnalysis": "off"}

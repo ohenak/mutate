@@ -1,0 +1,29 @@
+{
+  "language": "java",
+  "rules": [
+    {
+      "id": "DATE-01",
+      "severity": "critical",
+      "before": "return w;",
+      "after": "return dayOfMonth;",
+      "args": [
+        2024,
+        2,
+        29
+      ],
+      "expected": 4,
+      "approved": true,
+      "operator": "replace_return"
+    }
+  ],
+  "version": 1,
+  "module": "src/main/java/net/time4j/base/GregorianMath.java",
+  "function": "net.time4j.base.GregorianMath.getDayOfWeek",
+  "runner": "maven-junit",
+  "timeout_seconds": 180,
+  "policy": {
+    "critical": 100,
+    "high": 100,
+    "normal": 80
+  }
+}

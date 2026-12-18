@@ -1,0 +1,36 @@
+
+ RUN  v2.1.9 /private/tmp/rulemut-bench-1797553648907/math
+
+ ✓ src/math/lerp.spec.ts (8 tests) 1ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  16:28:31
+   Duration  748ms (transform 425ms, setup 0ms, collect 422ms, tests 1ms, environment 0ms, prepare 91ms)
+
+[32m16:28:33 (31835) INFO ProjectReader[39m Found 1 of 7 file(s) to be mutated.
+[32m16:28:33 (31835) INFO Instrumenter[39m Instrumented 1 source file(s) with 8 mutant(s)
+[32m16:28:33 (31835) INFO ConcurrencyTokenProvider[39m Creating 1 test runner process(es).
+[32m16:28:33 (31835) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "off" coverage analysis). This may take a while.
+[32m16:28:34 (31835) INFO DryRunExecutor[39m Initial test run succeeded. Ran 8 tests in 0 seconds (net 1.0559570000000917 ms, overhead 123.94404299999991 ms).
+
+All tests/lerp.spec.ts
+  ✓ lerp returns start when fraction is 0 [line 5] (killed 4)
+  ~ lerp returns stop when fraction is 1 [line 11] (covered 5)
+  ✓ lerp returns exactly stop when fraction is 1 even if start + (stop - start) would round [line 17] (killed 2)
+  ✓ lerp returns the number at fraction of the way between start and stop [line 22] (killed 2)
+  ~ lerp works when start is greater than stop [line 29] (covered 7)
+  ~ lerp continues past start or stop when fraction is outside [0, 1] [line 34] (covered 7)
+  ~ lerp returns start when start and stop are equal [line 40] (covered 8)
+  ~ lerp works with decimal inputs [line 47] (covered 7)
+
+Ran 1.63 tests per mutant on average.
+----------|------------------|----------|-----------|------------|----------|----------|
+          | % Mutation score |          |           |            |          |          |
+File      |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+----------|--------|---------|----------|-----------|------------|----------|----------|
+All files | 100.00 |  100.00 |        8 |         0 |          0 |        0 |        0 |
+ lerp.ts  | 100.00 |  100.00 |        8 |         0 |          0 |        0 |        0 |
+----------|--------|---------|----------|-----------|------------|----------|----------|
+[32m16:28:34 (31835) INFO JsonReporter[39m Your report can be found at: file:///private/tmp/rulemut-bench-1797553648907/math/reports/mutation.json
+[32m16:28:34 (31835) INFO MutationTestExecutor[39m Done in 1 second.

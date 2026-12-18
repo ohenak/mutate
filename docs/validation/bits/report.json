@@ -1,0 +1,338 @@
+{
+  "baseline": [
+    {
+      "complete": true,
+      "reasons": {},
+      "tests": {
+        "invalidPositionThrowsException(int, int, int)[1]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "invalidPositionThrowsException(int, int, int)[2]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "invalidPositionThrowsException(int, int, int)[3]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "invalidPositionThrowsException(int, int, int)[4]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "swapDifferentBits(int, int, int, int)[1]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "swapSameBits(int, int, int)[1]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "swapSameBits(int, int, int)[2]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "swapSameBits(int, int, int)[3]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "swapSameBits(int, int, int)[4]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "testAdditionalCases(int, int, int, int)[1]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "testAdditionalCases(int, int, int, int)[2]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "testAdditionalCases(int, int, int, int)[3]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "testEdgeCases(int, int, int, int)[1]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "testEdgeCases(int, int, int, int)[2]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS"
+      }
+    },
+    {
+      "complete": true,
+      "reasons": {},
+      "tests": {
+        "invalidPositionThrowsException(int, int, int)[1]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "invalidPositionThrowsException(int, int, int)[2]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "invalidPositionThrowsException(int, int, int)[3]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "invalidPositionThrowsException(int, int, int)[4]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "swapDifferentBits(int, int, int, int)[1]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "swapSameBits(int, int, int)[1]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "swapSameBits(int, int, int)[2]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "swapSameBits(int, int, int)[3]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "swapSameBits(int, int, int)[4]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "testAdditionalCases(int, int, int, int)[1]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "testAdditionalCases(int, int, int, int)[2]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "testAdditionalCases(int, int, int, int)[3]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "testEdgeCases(int, int, int, int)[1]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS",
+        "testEdgeCases(int, int, int, int)[2]:com.thealgorithms.bitmanipulation.BitSwapTest:": "PASS"
+      }
+    }
+  ],
+  "counts": {
+    "incomplete_links": 0,
+    "killed": 1,
+    "survived": 0
+  },
+  "errors": [],
+  "exit_code": 0,
+  "inputs": {
+    "adapter": "maven-junit",
+    "plan_digest": "bee1a6498adf07e2b926abbf2654984516d322d274419614d689dffa5220c00d",
+    "platform": "macos",
+    "snapshot_after": {
+      "pom.xml": "c7ba6cfbaa8d0b627cf5d669832a808479d112e8bc380a263e3ffaa5cd5e6def",
+      "rules.json": "bee1a6498adf07e2b926abbf2654984516d322d274419614d689dffa5220c00d",
+      "src/main/java/com/thealgorithms/bitmanipulation/BitSwap.java": "91756fbbd81f8c6ebbd88621c5d670c2332db5e323c36ab407d6622b27c504dd",
+      "src/test/java/com/thealgorithms/bitmanipulation/BitSwapTest.java": "951e0d60eae001fc600ff34b049d6255d26611421a71988e15c252309e53413a"
+    },
+    "snapshot_before": {
+      "pom.xml": "c7ba6cfbaa8d0b627cf5d669832a808479d112e8bc380a263e3ffaa5cd5e6def",
+      "rules.json": "bee1a6498adf07e2b926abbf2654984516d322d274419614d689dffa5220c00d",
+      "src/main/java/com/thealgorithms/bitmanipulation/BitSwap.java": "91756fbbd81f8c6ebbd88621c5d670c2332db5e323c36ab407d6622b27c504dd",
+      "src/test/java/com/thealgorithms/bitmanipulation/BitSwapTest.java": "951e0d60eae001fc600ff34b049d6255d26611421a71988e15c252309e53413a"
+    },
+    "snapshot_digest": "5c02b699b41a39c0bfb85205fa8b91aa6ac180c9b9b6d6f41d034bc0fcd0ab20",
+    "source_digest": "91756fbbd81f8c6ebbd88621c5d670c2332db5e323c36ab407d6622b27c504dd",
+    "test_digest": "4c69b91b68db01f2862743500e059a1b8cdf52891eeca981c559dcf6cb438602",
+    "versions": {
+      "adapter": "maven-junit:0.2.0",
+      "java": "openjdk version \"17.0.19\" 2026-04-21\nOpenJDK Runtime Environment Homebrew (build 17.0.19+0)\nOpenJDK 64-Bit Server VM Homebrew (build 17.0.19+0, mixed mode, sharing)",
+      "javac": "javac 17.0.19",
+      "junit_surefire": {
+        "declared": {
+          "junit-jupiter": "5.11.4",
+          "maven-surefire-plugin": "3.5.2"
+        },
+        "observed_junit_jars": [],
+        "runtime_version_known": false
+      },
+      "mvn": "",
+      "node": "v24.20.0",
+      "rulemut": "0.2.0",
+      "rustc": "unavailable"
+    }
+  },
+  "mode": "run",
+  "mutants": [
+    {
+      "byte_range": [
+        1110,
+        1122
+      ],
+      "diff_path": "diffs/5049c33a7a8fc5115614a0111540fa0b9a37faf984e6f7fed6e7cf3e2c9ed894.diff",
+      "failing_test_ids": [
+        "swapDifferentBits(int, int, int, int)[1]:com.thealgorithms.bitmanipulation.BitSwapTest:",
+        "swapSameBits(int, int, int)[1]:com.thealgorithms.bitmanipulation.BitSwapTest:",
+        "swapSameBits(int, int, int)[2]:com.thealgorithms.bitmanipulation.BitSwapTest:",
+        "swapSameBits(int, int, int)[3]:com.thealgorithms.bitmanipulation.BitSwapTest:",
+        "swapSameBits(int, int, int)[4]:com.thealgorithms.bitmanipulation.BitSwapTest:",
+        "testAdditionalCases(int, int, int, int)[1]:com.thealgorithms.bitmanipulation.BitSwapTest:",
+        "testAdditionalCases(int, int, int, int)[2]:com.thealgorithms.bitmanipulation.BitSwapTest:",
+        "testAdditionalCases(int, int, int, int)[3]:com.thealgorithms.bitmanipulation.BitSwapTest:",
+        "testEdgeCases(int, int, int, int)[1]:com.thealgorithms.bitmanipulation.BitSwapTest:"
+      ],
+      "file": "src/main/java/com/thealgorithms/bitmanipulation/BitSwap.java",
+      "id": "5049c33a7a8fc5115614a0111540fa0b9a37faf984e6f7fed6e7cf3e2c9ed894",
+      "linked_rules": [
+        "BITS-01"
+      ],
+      "operator": "replace_return",
+      "verdict": "KILLED",
+      "witness_results": [
+        {
+          "confirmed": true,
+          "mutant": 0,
+          "original": 2,
+          "rule_id": "BITS-01"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "decision_reason": "All severity thresholds pass with complete evidence",
+    "groups": [
+      {
+        "killed": 1,
+        "pass": true,
+        "score": 100.0,
+        "severity": "critical",
+        "total": 1
+      },
+      {
+        "killed": 0,
+        "pass": true,
+        "score": null,
+        "severity": "high",
+        "total": 0
+      },
+      {
+        "killed": 0,
+        "pass": true,
+        "score": null,
+        "severity": "normal",
+        "total": 0
+      }
+    ],
+    "incomplete_links": 0,
+    "thresholds": {
+      "critical": 100,
+      "high": 100,
+      "normal": 80
+    }
+  },
+  "rules": [
+    {
+      "id": "BITS-01",
+      "mutant_id": "5049c33a7a8fc5115614a0111540fa0b9a37faf984e6f7fed6e7cf3e2c9ed894",
+      "severity": "critical",
+      "status": "PASS"
+    }
+  ],
+  "runs": [
+    {
+      "id": 0,
+      "process": {
+        "duration_ms": 15964,
+        "status": 0,
+        "timed_out": false
+      },
+      "stage": "baseline-build",
+      "stderr_path": "logs/0-stderr.txt",
+      "stdout_path": "logs/0-stdout.txt"
+    },
+    {
+      "id": 1,
+      "process": {
+        "duration_ms": 6770,
+        "status": 0,
+        "timed_out": false
+      },
+      "stage": "baseline-1",
+      "stderr_path": "logs/1-stderr.txt",
+      "stdout_path": "logs/1-stdout.txt"
+    },
+    {
+      "id": 2,
+      "process": {
+        "duration_ms": 11319,
+        "status": 0,
+        "timed_out": false
+      },
+      "stage": "baseline-2",
+      "stderr_path": "logs/2-stderr.txt",
+      "stdout_path": "logs/2-stdout.txt"
+    },
+    {
+      "id": 3,
+      "process": {
+        "duration_ms": 207,
+        "status": 0,
+        "timed_out": false
+      },
+      "rule": "BITS-01",
+      "stage": "original-witness",
+      "stderr_path": "logs/3-stderr.txt",
+      "stdout_path": "logs/3-stdout.txt"
+    },
+    {
+      "id": 4,
+      "process": {
+        "duration_ms": 45,
+        "status": 0,
+        "timed_out": false
+      },
+      "rule": "BITS-01",
+      "stage": "original-witness",
+      "stderr_path": "logs/4-stderr.txt",
+      "stdout_path": "logs/4-stdout.txt"
+    },
+    {
+      "id": 5,
+      "process": {
+        "duration_ms": 213,
+        "status": 0,
+        "timed_out": false
+      },
+      "rule": "BITS-01",
+      "stage": "original-witness",
+      "stderr_path": "logs/5-stderr.txt",
+      "stdout_path": "logs/5-stdout.txt"
+    },
+    {
+      "id": 6,
+      "process": {
+        "duration_ms": 44,
+        "status": 0,
+        "timed_out": false
+      },
+      "rule": "BITS-01",
+      "stage": "original-witness",
+      "stderr_path": "logs/6-stderr.txt",
+      "stdout_path": "logs/6-stdout.txt"
+    },
+    {
+      "id": 7,
+      "mutant": "5049c33a7a8fc5115614a0111540fa0b9a37faf984e6f7fed6e7cf3e2c9ed894",
+      "process": {
+        "duration_ms": 10038,
+        "status": 0,
+        "timed_out": false
+      },
+      "stage": "mutant-build",
+      "stderr_path": "logs/7-stderr.txt",
+      "stdout_path": "logs/7-stdout.txt"
+    },
+    {
+      "id": 8,
+      "mutant": "5049c33a7a8fc5115614a0111540fa0b9a37faf984e6f7fed6e7cf3e2c9ed894",
+      "process": {
+        "duration_ms": 278,
+        "status": 0,
+        "timed_out": false
+      },
+      "rule": "BITS-01",
+      "stage": "mutant-witness",
+      "stderr_path": "logs/8-stderr.txt",
+      "stdout_path": "logs/8-stdout.txt"
+    },
+    {
+      "id": 9,
+      "mutant": "5049c33a7a8fc5115614a0111540fa0b9a37faf984e6f7fed6e7cf3e2c9ed894",
+      "process": {
+        "duration_ms": 48,
+        "status": 0,
+        "timed_out": false
+      },
+      "rule": "BITS-01",
+      "stage": "mutant-witness",
+      "stderr_path": "logs/9-stderr.txt",
+      "stdout_path": "logs/9-stdout.txt"
+    },
+    {
+      "id": 10,
+      "mutant": "5049c33a7a8fc5115614a0111540fa0b9a37faf984e6f7fed6e7cf3e2c9ed894",
+      "process": {
+        "duration_ms": 265,
+        "status": 0,
+        "timed_out": false
+      },
+      "rule": "BITS-01",
+      "stage": "mutant-witness",
+      "stderr_path": "logs/10-stderr.txt",
+      "stdout_path": "logs/10-stdout.txt"
+    },
+    {
+      "id": 11,
+      "mutant": "5049c33a7a8fc5115614a0111540fa0b9a37faf984e6f7fed6e7cf3e2c9ed894",
+      "process": {
+        "duration_ms": 49,
+        "status": 0,
+        "timed_out": false
+      },
+      "rule": "BITS-01",
+      "stage": "mutant-witness",
+      "stderr_path": "logs/11-stderr.txt",
+      "stdout_path": "logs/11-stdout.txt"
+    },
+    {
+      "id": 12,
+      "mutant": "5049c33a7a8fc5115614a0111540fa0b9a37faf984e6f7fed6e7cf3e2c9ed894",
+      "process": {
+        "duration_ms": 11567,
+        "status": 1,
+        "timed_out": false
+      },
+      "stage": "mutant-suite-1",
+      "stderr_path": "logs/12-stderr.txt",
+      "stdout_path": "logs/12-stdout.txt"
+    },
+    {
+      "id": 13,
+      "mutant": "5049c33a7a8fc5115614a0111540fa0b9a37faf984e6f7fed6e7cf3e2c9ed894",
+      "process": {
+        "duration_ms": 11226,
+        "status": 1,
+        "timed_out": false
+      },
+      "stage": "mutant-suite-2",
+      "stderr_path": "logs/13-stderr.txt",
+      "stdout_path": "logs/13-stdout.txt"
+    }
+  ],
+  "schema_version": 1,
+  "score": 100.0,
+  "verdict": "PASS"
+}

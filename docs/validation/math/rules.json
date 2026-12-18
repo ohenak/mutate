@@ -1,0 +1,43 @@
+{
+  "language": "typescript",
+  "rules": [
+    {
+      "id": "MATH-01",
+      "severity": "critical",
+      "before": "return stop;",
+      "after": "return start;",
+      "args": [
+        10,
+        20,
+        1
+      ],
+      "expected": 20,
+      "approved": true,
+      "operator": "replace_return"
+    },
+    {
+      "id": "MATH-02",
+      "severity": "critical",
+      "before": "stop - start",
+      "after": "stop",
+      "args": [
+        10,
+        20,
+        2
+      ],
+      "expected": 30,
+      "approved": true,
+      "operator": "omit_term"
+    }
+  ],
+  "version": 1,
+  "module": "src/math/lerp.ts",
+  "function": "lerp",
+  "runner": "vitest",
+  "timeout_seconds": 180,
+  "policy": {
+    "critical": 100,
+    "high": 100,
+    "normal": 80
+  }
+}
