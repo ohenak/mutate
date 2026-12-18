@@ -364,3 +364,217 @@ fn malformed_suite_is_incomplete_both_languages() {
         assert!(r["counts"].is_null());
     }
 }
+
+#[test]
+fn java_typed_signatures_exceptions_and_operators_run_and_improve() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("project");
+    fs::create_dir_all(root.join("src/main/java/shop")).unwrap();
+    fs::create_dir_all(root.join("src/test/java/shop")).unwrap();
+    fs::copy(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/engine/fixtures/java/pom.xml"),
+        root.join("pom.xml"),
+    )
+    .unwrap();
+    fs::write(
+        root.join("src/main/java/shop/Pricing.java"),
+        r#"package shop;
+public class Pricing {
+    public static String quote(long units, final double price, boolean vip, String code) {
+        if (units <= 0) {
+            throw new IllegalStateException("bad units");
+        }
+        double total = units * price;
+        if (vip && code == "VIP") {
+            return " " + total + " ";
+        }
+        return " " + (total + 10.0) + " ";
+    }
+}
+"#,
+    )
+    .unwrap();
+    fs::write(
+        root.join("src/test/java/shop/PricingTest.java"),
+        r#"package shop;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+class PricingTest {
+    @Test
+    void smoke() {
+        assertEquals(" 11.0 ", Pricing.quote(1L, 1.0, false, "STD"));
+    }
+}
+"#,
+    )
+    .unwrap();
+    let plan = json!({
+        "version": 1,
+        "language": "java",
+        "module": "src/main/java/shop/Pricing.java",
+        "function": "shop.Pricing.quote",
+        "runner": "maven-junit",
+        "timeout_seconds": 60,
+        "policy": { "critical": 100, "high": 100, "normal": 80 },
+        "rules": [
+            {
+                "id": "PR-01",
+                "severity": "critical",
+                "before": "units <= 0",
+                "after": "units < 0",
+                "args": [0, 10.0, false, "STD"],
+                "expected": { "exception": "IllegalStateException", "message": "bad units" },
+                "approved": true,
+                "operator": "boundary"
+            },
+            {
+                "id": "PR-02",
+                "severity": "critical",
+                "before": "units * price",
+                "after": "units / price",
+                "args": [4, 5.0, false, "STD"],
+                "expected": " 30.0 ",
+                "approved": true,
+                "operator": "swap_arithmetic"
+            },
+            {
+                "id": "PR-03",
+                "severity": "high",
+                "before": "vip && code == \"VIP\"",
+                "after": "true",
+                "args": [2, 10.0, false, "STD"],
+                "expected": " 30.0 ",
+                "approved": true,
+                "operator": "remove_conditional"
+            }
+        ]
+    });
+    let plan_path = root.join("rules.json");
+    fs::write(&plan_path, serde_json::to_vec_pretty(&plan).unwrap()).unwrap();
+    let out_run = dir.path().join("run");
+    let run_report = rulemut::run(&plan_path, &out_run).unwrap();
+    assert_eq!(run_report["exit_code"], 1, "{run_report}");
+    counts(&run_report, 1, 2, 0);
+    let out_improve = dir.path().join("improve");
+    let imp_report = rulemut::improve(&plan_path, &out_improve).unwrap();
+    assert_eq!(imp_report["exit_code"], 0, "{imp_report}");
+    counts(&imp_report, 3, 0, 0);
+    let patch = fs::read_to_string(out_improve.join("tests.patch")).unwrap();
+    assert!(patch.contains("IllegalStateException.class"));
+    assert!(patch.contains("\" 30.0 \""));
+}
+
+#[test]
+fn typescript_typed_signatures_exceptions_and_operators_run_and_improve() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("project");
+    fs::create_dir_all(root.join("src")).unwrap();
+    let fixture_root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/engine/fixtures/typescript");
+    for file in ["package.json", "package-lock.json", "tsconfig.json"] {
+        fs::copy(fixture_root.join(file), root.join(file)).unwrap();
+    }
+    let deps = std::env::var_os("RULEMUT_TEST_NODE_MODULES")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/typescript/node_modules")
+        });
+    assert!(
+        deps.is_dir(),
+        "Install locked TypeScript dependencies before acceptance"
+    );
+    assert!(Command::new("cp")
+        .arg("-R")
+        .arg(deps)
+        .arg(root.join("node_modules"))
+        .status()
+        .unwrap()
+        .success());
+    fs::write(
+        root.join("src/pricing.ts"),
+        r#"export class PricingError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "PricingError";
+    }
+}
+
+export function quote(units: number, price: number, vip: boolean, code: string): string {
+    if (units <= 0) {
+        throw new PricingError("bad units");
+    }
+    const total = units * price;
+    if (vip && code === "VIP") {
+        return " " + total + " ";
+    }
+    return " " + (total + 10) + " ";
+}
+"#,
+    )
+    .unwrap();
+    fs::write(
+        root.join("src/pricing.test.ts"),
+        r#"import { test, expect } from "vitest";
+import { quote } from "./pricing";
+
+test("smoke", () => {
+    expect(quote(2, 3, false, "STD")).toBe(" 16 ");
+});
+"#,
+    )
+    .unwrap();
+    let plan = json!({
+        "version": 1,
+        "language": "typescript",
+        "module": "src/pricing.ts",
+        "function": "quote",
+        "runner": "vitest",
+        "timeout_seconds": 60,
+        "policy": { "critical": 100, "high": 100, "normal": 80 },
+        "rules": [
+            {
+                "id": "TS-01",
+                "severity": "critical",
+                "before": "units <= 0",
+                "after": "units < 0",
+                "args": [0, 10, false, "STD"],
+                "expected": { "exception": "PricingError", "message": "bad units" },
+                "approved": true,
+                "operator": "boundary"
+            },
+            {
+                "id": "TS-02",
+                "severity": "critical",
+                "before": "units * price",
+                "after": "units / price",
+                "args": [4, 5, false, "STD"],
+                "expected": " 30 ",
+                "approved": true,
+                "operator": "swap_arithmetic"
+            },
+            {
+                "id": "TS-03",
+                "severity": "high",
+                "before": "vip && code === \"VIP\"",
+                "after": "vip || code === \"VIP\"",
+                "args": [2, 10, false, "VIP"],
+                "expected": " 30 ",
+                "approved": true,
+                "operator": "swap_logical"
+            }
+        ]
+    });
+    let plan_path = root.join("rules.json");
+    fs::write(&plan_path, serde_json::to_vec_pretty(&plan).unwrap()).unwrap();
+    let out_run = dir.path().join("run");
+    let run_report = rulemut::run(&plan_path, &out_run).unwrap();
+    assert_eq!(run_report["exit_code"], 1, "{run_report}");
+    counts(&run_report, 1, 2, 0);
+    let out_improve = dir.path().join("improve");
+    let imp_report = rulemut::improve(&plan_path, &out_improve).unwrap();
+    assert_eq!(imp_report["exit_code"], 0, "{imp_report}");
+    counts(&imp_report, 3, 0, 0);
+    let patch = fs::read_to_string(out_improve.join("tests.patch")).unwrap();
+    assert!(patch.contains("\"PricingError\""));
+    assert!(patch.contains("\" 30 \""));
+}

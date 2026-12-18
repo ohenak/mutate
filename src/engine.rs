@@ -8,6 +8,61 @@ use std::{
 fn io(e: impl std::fmt::Display) -> EngineError {
     EngineError::new("EVIDENCE_ERROR", e.to_string(), 3)
 }
+
+fn float_equals_i64(f: f64, i: i64) -> bool {
+    f.is_finite()
+        && f.fract() == 0.0
+        && f >= (i64::MIN as f64)
+        && f < 9223372036854775808.0_f64
+        && (f as i64) == i
+}
+
+fn float_equals_u64(f: f64, u: u64) -> bool {
+    f.is_finite()
+        && f.fract() == 0.0
+        && f >= 0.0
+        && f < 18446744073709551616.0_f64
+        && (f as u64) == u
+}
+
+pub(crate) fn values_equal(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Number(na), Value::Number(nb)) => {
+            if let (Some(ia), Some(ib)) = (na.as_i64(), nb.as_i64()) {
+                ia == ib
+            } else if let (Some(ua), Some(ub)) = (na.as_u64(), nb.as_u64()) {
+                ua == ub
+            } else if let (Some(ia), Some(ub)) = (na.as_i64(), nb.as_u64()) {
+                i128::from(ia) == i128::from(ub)
+            } else if let (Some(ua), Some(ib)) = (na.as_u64(), nb.as_i64()) {
+                i128::from(ua) == i128::from(ib)
+            } else if let (Some(ia), Some(fb)) = (na.as_i64(), nb.as_f64()) {
+                float_equals_i64(fb, ia)
+            } else if let (Some(fa), Some(ib)) = (na.as_f64(), nb.as_i64()) {
+                float_equals_i64(fa, ib)
+            } else if let (Some(ua), Some(fb)) = (na.as_u64(), nb.as_f64()) {
+                float_equals_u64(fb, ua)
+            } else if let (Some(fa), Some(ub)) = (na.as_f64(), nb.as_u64()) {
+                float_equals_u64(fa, ub)
+            } else {
+                match (na.as_f64(), nb.as_f64()) {
+                    (Some(fa), Some(fb)) => fa == fb,
+                    _ => false,
+                }
+            }
+        }
+        (Value::Array(aa), Value::Array(ab)) => {
+            aa.len() == ab.len() && aa.iter().zip(ab).all(|(x, y)| values_equal(x, y))
+        }
+        (Value::Object(oa), Value::Object(ob)) => {
+            oa.len() == ob.len()
+                && oa
+                    .iter()
+                    .all(|(k, va)| ob.get(k).is_some_and(|vb| values_equal(va, vb)))
+        }
+        _ => a == b,
+    }
+}
 pub fn run(path: &Path, out: &Path) -> Result<Value, EngineError> {
     let out = absolute_output(out)?;
     run_excluding(path, &out, &out)
@@ -161,14 +216,14 @@ fn run_excluding(path: &Path, out: &Path, excluded: &Path) -> Result<Value, Engi
     let mut mismatch = false;
     if !early {
         for rule in &p.rules {
-            let (a, ra) = adapters::witness(root, p, rule)?;
-            let (b, rb) = adapters::witness(root, p, rule)?;
+            let (a, ra) = adapters::witness_typed(root, p, rule, &v.param_types, v.return_type)?;
+            let (b, rb) = adapters::witness_typed(root, p, rule, &v.param_types, v.return_type)?;
             for process in ra.into_iter().chain(rb) {
                 runs.push(json!({"stage":"original-witness","rule":rule.id,"process":process}));
             }
-            if a.is_null() || a != b {
+            if a.is_null() || !values_equal(&a, &b) {
                 early = true
-            } else if a != rule.expected {
+            } else if !values_equal(&a, &rule.expected) {
                 mismatch = true
             }
             witness_original.insert(rule.id.clone(), a);
@@ -194,9 +249,12 @@ fn run_excluding(path: &Path, out: &Path, excluded: &Path) -> Result<Value, Engi
                 let mut good = false;
                 let mut observed = Value::Null;
                 if built {
-                    let (a, ra) = adapters::witness(root, p, rule)?;
-                    let (b, rb) = adapters::witness(root, p, rule)?;
-                    good = !a.is_null() && a == b && a != rule.expected;
+                    let (a, ra) =
+                        adapters::witness_typed(root, p, rule, &v.param_types, v.return_type)?;
+                    let (b, rb) =
+                        adapters::witness_typed(root, p, rule, &v.param_types, v.return_type)?;
+                    good =
+                        !a.is_null() && values_equal(&a, &b) && !values_equal(&a, &rule.expected);
                     observed = a;
                     for process in ra.into_iter().chain(rb) {
                         runs.push(json!({"stage":"mutant-witness","mutant":id,"rule":rule.id,"process":process}));
@@ -429,10 +487,12 @@ pub fn improve(path: &Path, out: &Path) -> Result<Value, EngineError> {
     let filename = if java {
         "src/test/java/RulemutGeneratedTest.java".to_string()
     } else {
-        format!(
-            "{}/rulemut.generated.test.ts",
-            Path::new(&v.plan.module).parent().unwrap().display()
-        )
+        match Path::new(&v.plan.module).parent() {
+            Some(parent) if !parent.as_os_str().is_empty() => {
+                format!("{}/rulemut.generated.test.ts", parent.display())
+            }
+            _ => "rulemut.generated.test.ts".to_string(),
+        }
     };
     if root.join(&filename).exists() {
         let mut result = before;
@@ -493,33 +553,13 @@ pub fn improve(path: &Path, out: &Path) -> Result<Value, EngineError> {
             continue;
         }
         let previous_code = code.clone();
-        let args = rule
-            .args
-            .iter()
-            .map(|a| a.to_string())
-            .collect::<Vec<_>>()
-            .join(",");
-        let id = rule.id.replace('-', "_");
-        if java {
-            let call = format!("{}({})", v.plan.function, args);
-            let body = if rule.expected == "limit" {
-                format!("assertEquals(\"limit\", assertThrows(IllegalArgumentException.class, () -> {}).getMessage());",call)
-            } else {
-                format!("assertEquals({}, {});", rule.expected, call)
-            };
-            code.push_str(&format!(" @Test void {}() {{ {} }}\n", id, body));
-        } else {
-            let call = format!("target({})", args);
-            let body = if rule.expected == "limit" {
-                format!(
-                    "let caught: unknown; try {{ {}; }} catch(e) {{ caught=e; }} expect(caught).toBeInstanceOf(RangeError); expect((caught as Error).message).toBe('limit');",
-                    call
-                )
-            } else {
-                format!("const value = {}; expect(typeof value).toBe('number'); expect(value).toBe({});",call,rule.expected)
-            };
-            code.push_str(&format!("test('{}', () => {{ {} }});\n", rule.id, body));
-        }
+        code.push_str(&render_generated_test(
+            rule,
+            &v.plan.function,
+            &v.param_types,
+            v.return_type,
+            java,
+        )?);
         let candidate = if java {
             format!("{}}}\n", code)
         } else {
@@ -607,5 +647,135 @@ fn prefix_artifacts(report: &mut Value, prefix: &str) {
         if let Some(path) = mutant["diff_path"].as_str() {
             mutant["diff_path"] = json!(format!("{prefix}/{path}"));
         }
+    }
+}
+
+pub(crate) fn render_generated_test(
+    rule: &plan::Rule,
+    function: &str,
+    param_types: &[plan::ValueType],
+    return_type: plan::ValueType,
+    java: bool,
+) -> Result<String, EngineError> {
+    let args = adapters::render_typed_args(&rule.args, param_types, java)
+        .ok_or_else(|| io("Cannot render rule arguments"))?;
+    let exc_expected = plan::parse_exception_expected(&rule.expected, java);
+    if java {
+        let id = rule.id.replace('-', "_");
+        let call = format!("{function}({args})");
+        let body = if rule.expected == "limit" {
+            format!("assertEquals(\"limit\", assertThrows(IllegalArgumentException.class, () -> {call}).getMessage());")
+        } else if let Some((exc_type, exc_msg)) = exc_expected {
+            let msg = adapters::escape_string_literal(exc_msg, true);
+            format!(
+                "assertEquals({msg}, assertThrows({exc_type}.class, () -> {call}).getMessage());"
+            )
+        } else {
+            let expected = adapters::render_typed_literal(&rule.expected, return_type, true)
+                .ok_or_else(|| io("Cannot render expected value"))?;
+            format!("assertEquals({expected}, {call});")
+        };
+        Ok(format!(" @Test void {id}() {{ {body} }}\n"))
+    } else {
+        let call = format!("target({args})");
+        let body = if rule.expected == "limit" {
+            format!(
+                "let caught: unknown; try {{ {call}; }} catch(e) {{ caught=e; }} expect(caught).toBeInstanceOf(RangeError); expect((caught as Error).message).toBe('limit');"
+            )
+        } else if let Some((exc_type, exc_msg)) = exc_expected {
+            let ty = adapters::escape_string_literal(exc_type, false);
+            let msg = adapters::escape_string_literal(exc_msg, false);
+            format!(
+                "let caught: unknown; try {{ {call}; }} catch(e) {{ caught=e; }} expect(caught).toBeTruthy(); expect((caught as {{ constructor?: {{ name?: string }}; name?: string }})?.constructor?.name ?? (caught as Error)?.name).toBe({ty}); expect((caught as Error)?.message).toBe({msg});"
+            )
+        } else {
+            let ts_typeof = match return_type {
+                plan::ValueType::Number => "number",
+                plan::ValueType::Boolean => "boolean",
+                plan::ValueType::String => "string",
+                _ => return Err(io("Unsupported TypeScript return type")),
+            };
+            let expected = adapters::render_typed_literal(&rule.expected, return_type, false)
+                .ok_or_else(|| io("Cannot render expected value"))?;
+            format!("const value = {call}; expect(typeof value).toBe('{ts_typeof}'); expect(value).toBe({expected});")
+        };
+        Ok(format!("test('{}', () => {{ {body} }});\n", rule.id))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::plan::{Rule, ValueType};
+
+    #[test]
+    fn numeric_equality_handles_int_float_and_large_i64_precision() {
+        assert!(values_equal(&json!(10), &json!(10.0)));
+        assert!(values_equal(&json!(10.0), &json!(10)));
+        assert!(values_equal(&json!(0), &json!(-0.0)));
+        assert!(!values_equal(&json!(10), &json!(10.5)));
+        assert!(!values_equal(
+            &json!(9007199254740992i64),
+            &json!(9007199254740993i64)
+        ));
+        assert!(!values_equal(
+            &json!(9007199254740992.0),
+            &json!(9007199254740993i64)
+        ));
+        assert!(values_equal(
+            &json!({"exception": "IllegalStateException", "message": "bad"}),
+            &json!({"exception": "IllegalStateException", "message": "bad"})
+        ));
+    }
+
+    #[test]
+    fn generates_typed_and_exception_tests_for_java_and_typescript() {
+        let java_rule = Rule {
+            id: "J-01".into(),
+            severity: "critical".into(),
+            before: "a < b".into(),
+            after: "a <= b".into(),
+            args: vec![json!(5000000000i64), json!(10), json!(true), json!("hi")],
+            expected: json!(10),
+            approved: true,
+            operator: "boundary".into(),
+        };
+        let java_test = render_generated_test(
+            &java_rule,
+            "shop.App.eval",
+            &[
+                ValueType::Long,
+                ValueType::Double,
+                ValueType::Boolean,
+                ValueType::String,
+            ],
+            ValueType::Double,
+            true,
+        )
+        .unwrap();
+        assert!(
+            java_test.contains("assertEquals(10.0, shop.App.eval(5000000000L,10.0,true,\"hi\"));")
+        );
+
+        let ts_exc = Rule {
+            id: "T-02".into(),
+            severity: "critical".into(),
+            before: "a < 0".into(),
+            after: "a <= 0".into(),
+            args: vec![json!(-1), json!("ok")],
+            expected: json!({"exception": "CustomError", "message": "bad 'msg'"}),
+            approved: true,
+            operator: "boundary".into(),
+        };
+        let ts_test = render_generated_test(
+            &ts_exc,
+            "eval",
+            &[ValueType::Number, ValueType::String],
+            ValueType::String,
+            false,
+        )
+        .unwrap();
+        assert!(ts_test.contains("toBe(\"CustomError\")"));
+        assert!(ts_test.contains("toBe(\"bad 'msg'\")"));
     }
 }

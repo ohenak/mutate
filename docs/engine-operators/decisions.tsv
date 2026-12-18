@@ -1,0 +1,7 @@
+id	decision	reason
+EO01	Expose param_types and return_type via ValueType on Validated	Witness execution and test generation require exact signature types from plan validation
+EO02	Validate rule shapes with Tree-sitter AST wrappers in validate_rule_json	Standalone rule validation must accept approved and unapproved rules without source context
+EO03	Skip declaration, property, and callee names when matching negate_condition nodes	Only expression sites qualify for logical negation without false stale-target conflicts
+EO04	Frame witness stdout as single-line JSON with RULEMUT_RESULT prefix	JSON framing preserves spaces inside returned strings and separates limit errors from typed exceptions
+EO05	Compare JSON numbers with exact integer precision before float fallback	Numeric equality must treat 10 and 10.0 as equal without losing 64-bit integer precision
+EO06	Check Java exception names by simple or qualified name and TS errors by constructor name	Typed exception assertions must support both built-in and custom error classes across targets
