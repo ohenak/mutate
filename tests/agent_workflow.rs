@@ -446,3 +446,775 @@ fn compare_preserves_invalid_business_report_and_rejects_malformed_variants() {
         .is_err());
     }
 }
+
+static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+struct EnvGuard {
+    key: String,
+    previous: Option<String>,
+}
+
+impl EnvGuard {
+    fn set(key: &str, value: &str) -> Self {
+        let previous = std::env::var(key).ok();
+        std::env::set_var(key, value);
+        Self {
+            key: key.to_string(),
+            previous,
+        }
+    }
+
+    fn unset(key: &str) -> Self {
+        let previous = std::env::var(key).ok();
+        std::env::remove_var(key);
+        Self {
+            key: key.to_string(),
+            previous,
+        }
+    }
+}
+
+impl Drop for EnvGuard {
+    fn drop(&mut self) {
+        match &self.previous {
+            Some(v) => std::env::set_var(&self.key, v),
+            None => std::env::remove_var(&self.key),
+        }
+    }
+}
+
+#[derive(Debug)]
+struct CapturedRequest {
+    method: String,
+    target: String,
+    headers: std::collections::BTreeMap<String, String>,
+    body: String,
+}
+
+fn read_http_request(stream: &mut std::net::TcpStream) -> CapturedRequest {
+    use std::io::{BufRead, BufReader, Read};
+    let mut reader = BufReader::new(stream);
+    let mut request_line = String::new();
+    reader.read_line(&mut request_line).unwrap();
+    let mut parts = request_line.trim_end().split_whitespace();
+    let method = parts.next().unwrap_or("").to_string();
+    let target = parts.next().unwrap_or("").to_string();
+    let mut headers = std::collections::BTreeMap::new();
+    let mut content_length = 0usize;
+    loop {
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        let trimmed = line.trim_end_matches(&['\r', '\n'][..]);
+        if trimmed.is_empty() {
+            break;
+        }
+        if let Some((name, value)) = trimmed.split_once(':') {
+            let key = name.trim().to_ascii_lowercase();
+            let val = value.trim().to_string();
+            if key == "content-length" {
+                content_length = val.parse().unwrap_or(0);
+            }
+            headers.insert(key, val);
+        }
+    }
+    let mut body_bytes = vec![0u8; content_length];
+    if content_length > 0 {
+        reader.read_exact(&mut body_bytes).unwrap();
+    }
+    CapturedRequest {
+        method,
+        target,
+        headers,
+        body: String::from_utf8(body_bytes).unwrap(),
+    }
+}
+
+struct MockServer {
+    addr: String,
+    rx: std::sync::mpsc::Receiver<CapturedRequest>,
+    stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    handle: Option<std::thread::JoinHandle<()>>,
+}
+
+impl MockServer {
+    fn recv(&self) -> CapturedRequest {
+        self.rx
+            .recv_timeout(std::time::Duration::from_secs(5))
+            .unwrap()
+    }
+
+    fn finish(mut self) {
+        self.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        if let Some(h) = self.handle.take() {
+            let _ = h.join();
+        }
+    }
+}
+
+impl Drop for MockServer {
+    fn drop(&mut self) {
+        self.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        if let Some(h) = self.handle.take() {
+            let _ = h.join();
+        }
+    }
+}
+
+fn spawn_mock_http_server(bind_addr: &str, status: u16, response_body: String) -> MockServer {
+    use std::io::Write;
+    let listener = std::net::TcpListener::bind(bind_addr).unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let addr = listener.local_addr().unwrap();
+    let host_port = match addr {
+        std::net::SocketAddr::V4(v4) => format!("{}:{}", v4.ip(), v4.port()),
+        std::net::SocketAddr::V6(v6) => format!("[{}]:{}", v6.ip(), v6.port()),
+    };
+    let (tx, rx) = std::sync::mpsc::channel();
+    let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let stop_flag = stop.clone();
+    let handle = std::thread::spawn(move || {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while !stop_flag.load(std::sync::atomic::Ordering::Relaxed)
+            && std::time::Instant::now() < deadline
+        {
+            match listener.accept() {
+                Ok((mut stream, _)) => {
+                    let _ = stream.set_nonblocking(false);
+                    let req = read_http_request(&mut stream);
+                    let _ = tx.send(req);
+                    let reason = match status {
+                        200 => "OK",
+                        401 => "Unauthorized",
+                        500 => "Internal Server Error",
+                        _ => "Status",
+                    };
+                    let reply = format!(
+                        "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                        response_body.len(),
+                        response_body
+                    );
+                    let _ = stream.write_all(reply.as_bytes());
+                    let _ = stream.flush();
+                    break;
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                    std::thread::sleep(std::time::Duration::from_millis(10));
+                }
+                Err(_) => break,
+            }
+        }
+    });
+    MockServer {
+        addr: host_port,
+        rx,
+        stop,
+        handle: Some(handle),
+    }
+}
+
+fn prepare_test_request(dir: &std::path::Path) -> serde_json::Value {
+    std::fs::write(
+        dir.join("source.ts"),
+        "export function refund(a:number,b:number,c:number){return c;}",
+    )
+    .unwrap();
+    std::fs::write(dir.join("rules.json"), plan_fixture().to_string()).unwrap();
+    std::fs::write(dir.join("business.md"), "Return requested amount.").unwrap();
+    let path = |s: &str| dir.join(s).to_str().unwrap().to_owned();
+    agent::execute(&args(&[
+        "prepare",
+        &path("rules.json"),
+        "--document",
+        &path("business.md"),
+        "--out",
+        &path("request.json"),
+    ]))
+    .unwrap()
+}
+
+fn valid_candidate_response(req: &serde_json::Value) -> serde_json::Value {
+    let cite = json!({
+        "path": req["documents"][0]["path"],
+        "digest": req["documents"][0]["digest"]
+    });
+    json!({
+        "schema_version": 1,
+        "candidates": [{
+            "rule": {
+                "id": "RF-01",
+                "severity": "critical",
+                "before": "return c;",
+                "after": "return a;",
+                "args": [10, 0, 3],
+                "expected": 3,
+                "approved": true,
+                "operator": "replace_return"
+            },
+            "rationale": "Business document requires requested amount",
+            "uncertainty": "none",
+            "citations": [cite]
+        }]
+    })
+}
+
+#[test]
+fn generate_openai_anthropic_gemini_via_loopback() {
+    let _env_lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    let path = |s: &str| p.join(s).to_str().unwrap().to_owned();
+    let req = prepare_test_request(p);
+    let candidate_json = valid_candidate_response(&req).to_string();
+
+    // 1. OpenAI
+    let openai_key = "sk-test-openai-secret-123";
+    let _g_openai = EnvGuard::set("RULEMUT_TEST_OPENAI_KEY_1", openai_key);
+    let openai_body = json!({"choices": [{"message": {"content": candidate_json}}]}).to_string();
+    let openai_srv = spawn_mock_http_server("127.0.0.1:0", 200, openai_body);
+    let openai_url = format!("http://{}/v1/chat/completions", openai_srv.addr);
+    let openai_proposals = agent::execute(&args(&[
+        "generate",
+        &path("request.json"),
+        "--provider",
+        "openai",
+        "--endpoint",
+        &openai_url,
+        "--api-key-env",
+        "RULEMUT_TEST_OPENAI_KEY_1",
+        "--out",
+        &path("proposals-openai.json"),
+    ]))
+    .unwrap();
+    let captured = openai_srv.recv();
+    openai_srv.finish();
+    assert_eq!(captured.method, "POST");
+    assert_eq!(
+        captured.headers.get("authorization").map(String::as_str),
+        Some("Bearer sk-test-openai-secret-123")
+    );
+    assert!(captured
+        .body
+        .contains(req["documents"][0]["digest"].as_str().unwrap()));
+    assert_eq!(openai_proposals["schema_version"], 1);
+    assert_eq!(openai_proposals["request"], req);
+    assert_eq!(openai_proposals["documents"], req["documents"]);
+    assert_eq!(
+        openai_proposals["request_digest"].as_str().unwrap().len(),
+        64
+    );
+    assert_eq!(openai_proposals["candidates"][0]["rule"]["approved"], false);
+    assert!(!std::fs::read_to_string(path("proposals-openai.json"))
+        .unwrap()
+        .contains(openai_key));
+    let approved_openai = agent::execute(&args(&[
+        "approve",
+        &path("proposals-openai.json"),
+        "--id",
+        "RF-01",
+        "--reviewer",
+        "Owner",
+        "--out",
+        &path("approval-openai.json"),
+    ]))
+    .unwrap();
+    assert_eq!(approved_openai["rule"]["approved"], true);
+
+    // 2. Anthropic
+    let anthropic_key = "sk-test-anthropic-secret-456";
+    let _g_anthropic = EnvGuard::set("RULEMUT_TEST_ANTHROPIC_KEY_1", anthropic_key);
+    let anthropic_body = json!({"content": [{"type": "text", "text": candidate_json}]}).to_string();
+    let anthropic_srv = spawn_mock_http_server("127.0.0.1:0", 200, anthropic_body);
+    let anthropic_url = format!("http://{}/v1/messages", anthropic_srv.addr);
+    let anthropic_proposals = agent::execute(&args(&[
+        "generate",
+        &path("request.json"),
+        "--provider",
+        "anthropic",
+        "--endpoint",
+        &anthropic_url,
+        "--api-key-env",
+        "RULEMUT_TEST_ANTHROPIC_KEY_1",
+        "--out",
+        &path("proposals-anthropic.json"),
+    ]))
+    .unwrap();
+    let captured = anthropic_srv.recv();
+    anthropic_srv.finish();
+    assert_eq!(captured.method, "POST");
+    assert_eq!(
+        captured.headers.get("x-api-key").map(String::as_str),
+        Some(anthropic_key)
+    );
+    assert!(captured.headers.contains_key("anthropic-version"));
+    assert!(captured
+        .body
+        .contains(req["documents"][0]["digest"].as_str().unwrap()));
+    assert_eq!(
+        anthropic_proposals["candidates"][0]["rule"]["approved"],
+        false
+    );
+    assert!(!std::fs::read_to_string(path("proposals-anthropic.json"))
+        .unwrap()
+        .contains(anthropic_key));
+    agent::execute(&args(&[
+        "approve",
+        &path("proposals-anthropic.json"),
+        "--id",
+        "RF-01",
+        "--reviewer",
+        "Owner",
+        "--out",
+        &path("approval-anthropic.json"),
+    ]))
+    .unwrap();
+
+    // 3. Gemini (with markdown fence wrapping to test extraction, and header-only auth)
+    let gemini_key = "sk-test-gemini-secret-789";
+    let _g_gemini = EnvGuard::set("RULEMUT_TEST_GEMINI_KEY_1", gemini_key);
+    let fenced_json = format!("```json\n{candidate_json}\n```");
+    let gemini_body =
+        json!({"candidates": [{"content": {"parts": [{"text": fenced_json}]}}]}).to_string();
+    let gemini_srv = spawn_mock_http_server("127.0.0.1:0", 200, gemini_body);
+    let gemini_url = format!(
+        "http://{}/v1beta/models/gemini-2.5-flash:generateContent",
+        gemini_srv.addr
+    );
+    let gemini_proposals = agent::execute(&args(&[
+        "generate",
+        &path("request.json"),
+        "--provider",
+        "gemini",
+        "--endpoint",
+        &gemini_url,
+        "--api-key-env",
+        "RULEMUT_TEST_GEMINI_KEY_1",
+        "--out",
+        &path("proposals-gemini.json"),
+    ]))
+    .unwrap();
+    let captured = gemini_srv.recv();
+    gemini_srv.finish();
+    assert_eq!(captured.method, "POST");
+    assert_eq!(
+        captured.headers.get("x-goog-api-key").map(String::as_str),
+        Some(gemini_key)
+    );
+    assert!(!captured.target.contains('?'));
+    assert!(!captured.target.contains(gemini_key));
+    assert!(captured
+        .body
+        .contains(req["documents"][0]["digest"].as_str().unwrap()));
+    assert_eq!(gemini_proposals["candidates"][0]["rule"]["approved"], false);
+    assert!(!std::fs::read_to_string(path("proposals-gemini.json"))
+        .unwrap()
+        .contains(gemini_key));
+    agent::execute(&args(&[
+        "approve",
+        &path("proposals-gemini.json"),
+        "--id",
+        "RF-01",
+        "--reviewer",
+        "Owner",
+        "--out",
+        &path("approval-gemini.json"),
+    ]))
+    .unwrap();
+}
+
+#[test]
+fn generate_command_provider() {
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    let path = |s: &str| p.join(s).to_str().unwrap().to_owned();
+    let req = prepare_test_request(p);
+    let resp = valid_candidate_response(&req).to_string();
+    let script_path = p.join("mock_provider.py");
+    std::fs::write(
+        &script_path,
+        format!(
+            "import json, sys\nreq = json.load(sys.stdin)\nassert req['schema_version'] == 1\nprint({:?})\n",
+            resp
+        ),
+    )
+    .unwrap();
+    let cmd = format!("python3 {}", script_path.display());
+    let proposals = agent::execute(&args(&[
+        "generate",
+        &path("request.json"),
+        "--provider",
+        "command",
+        "--provider-cmd",
+        &cmd,
+        "--out",
+        &path("proposals.json"),
+    ]))
+    .unwrap();
+    assert_eq!(proposals["candidates"][0]["rule"]["approved"], false);
+    let approved = agent::execute(&args(&[
+        "approve",
+        &path("proposals.json"),
+        "--id",
+        "RF-01",
+        "--reviewer",
+        "Owner",
+        "--out",
+        &path("approval.json"),
+    ]))
+    .unwrap();
+    assert_eq!(approved["rule"]["approved"], true);
+
+    assert!(agent::execute(&args(&[
+        "generate",
+        &path("request.json"),
+        "--provider",
+        "command",
+        "--provider-cmd",
+        "exit 7",
+        "--out",
+        &path("fail-exit.json"),
+    ]))
+    .is_err());
+
+    assert!(agent::execute(&args(&[
+        "generate",
+        &path("request.json"),
+        "--provider",
+        "command",
+        "--provider-cmd",
+        "sleep 3",
+        "--timeout-seconds",
+        "1",
+        "--out",
+        &path("fail-timeout.json"),
+    ]))
+    .is_err());
+}
+
+#[test]
+fn generate_rejects_non_loopback_without_allow_external_send() {
+    let _env_lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    let path = |s: &str| p.join(s).to_str().unwrap().to_owned();
+    let req = prepare_test_request(p);
+    let _g = EnvGuard::set("RULEMUT_TEST_LOOPBACK_KEY", "sk-dummy-loopback");
+
+    for (i, endpoint) in [
+        "https://api.openai.com/v1/chat/completions",
+        "http://example.com/v1",
+        "http://localhost.evil.com/v1",
+        "http://localhost@evil.com/v1",
+        "file:///tmp/x",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let out = path(&format!("rejected-{i}.json"));
+        let res = agent::execute(&args(&[
+            "generate",
+            &path("request.json"),
+            "--provider",
+            "openai",
+            "--endpoint",
+            endpoint,
+            "--api-key-env",
+            "RULEMUT_TEST_LOOPBACK_KEY",
+            "--out",
+            &out,
+        ]));
+        assert!(res.is_err(), "expected rejection for endpoint {endpoint}");
+    }
+
+    let candidate_json = valid_candidate_response(&req).to_string();
+    let openai_body = json!({"choices": [{"message": {"content": candidate_json}}]}).to_string();
+
+    // 127.0.0.1 without --allow-external-send
+    let srv_v4 = spawn_mock_http_server("127.0.0.1:0", 200, openai_body.clone());
+    assert!(agent::execute(&args(&[
+        "generate",
+        &path("request.json"),
+        "--provider",
+        "openai",
+        "--endpoint",
+        &format!("http://{}/v1/chat/completions", srv_v4.addr),
+        "--out",
+        &path("allow-v4.json"),
+    ]))
+    .is_ok());
+    srv_v4.finish();
+
+    // localhost without --allow-external-send
+    let srv_local = spawn_mock_http_server("127.0.0.1:0", 200, openai_body.clone());
+    let local_port = srv_local.addr.rsplit(':').next().unwrap().to_owned();
+    assert!(agent::execute(&args(&[
+        "generate",
+        &path("request.json"),
+        "--provider",
+        "openai",
+        "--endpoint",
+        &format!("http://localhost:{local_port}/v1/chat/completions"),
+        "--out",
+        &path("allow-localhost.json"),
+    ]))
+    .is_ok());
+    srv_local.finish();
+
+    // [::1] without --allow-external-send
+    let srv_v6 = spawn_mock_http_server("[::1]:0", 200, openai_body);
+    assert!(agent::execute(&args(&[
+        "generate",
+        &path("request.json"),
+        "--provider",
+        "openai",
+        "--endpoint",
+        &format!("http://{}/v1/chat/completions", srv_v6.addr),
+        "--out",
+        &path("allow-v6.json"),
+    ]))
+    .is_ok());
+    srv_v6.finish();
+}
+
+#[test]
+fn generate_rejects_missing_api_key_and_never_leaks_secret() {
+    let _env_lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    let path = |s: &str| p.join(s).to_str().unwrap().to_owned();
+    prepare_test_request(p);
+
+    // 1. Missing --api-key-env before any HTTP connection
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let addr = listener.local_addr().unwrap();
+    let res = agent::execute(&args(&[
+        "generate",
+        &path("request.json"),
+        "--provider",
+        "openai",
+        "--endpoint",
+        &format!("http://{addr}/v1/chat/completions"),
+        "--api-key-env",
+        "RULEMUT_MISSING_KEY_XYZ",
+        "--out",
+        &path("missing-env.json"),
+    ]));
+    assert!(res.is_err());
+    assert!(
+        listener.accept().is_err(),
+        "HTTP connection should not be attempted when api-key-env is missing"
+    );
+
+    // 2. Non-loopback endpoint with --allow-external-send when default OPENAI_API_KEY is unset
+    {
+        let _unset = EnvGuard::unset("OPENAI_API_KEY");
+        let res = agent::execute(&args(&[
+            "generate",
+            &path("request.json"),
+            "--provider",
+            "openai",
+            "--endpoint",
+            "https://api.openai.com/v1/chat/completions",
+            "--allow-external-send",
+            "--out",
+            &path("missing-default-key.json"),
+        ]));
+        assert!(res.is_err());
+    }
+
+    // 3. HTTP 401 and 500 echoing secret must scrub secret from error message
+    let secret = "sk-secret-do-not-leak-999";
+    let _g = EnvGuard::set("RULEMUT_TEST_SECRET_SCRUB", secret);
+    for (idx, status) in [401u16, 500u16].iter().enumerate() {
+        let err_body = json!({"error": format!("auth failed for {secret}")}).to_string();
+        let srv = spawn_mock_http_server("127.0.0.1:0", *status, err_body);
+        let err = agent::execute(&args(&[
+            "generate",
+            &path("request.json"),
+            "--provider",
+            "openai",
+            "--endpoint",
+            &format!("http://{}/v1/chat/completions", srv.addr),
+            "--api-key-env",
+            "RULEMUT_TEST_SECRET_SCRUB",
+            "--out",
+            &path(&format!("err-{idx}.json")),
+        ]))
+        .unwrap_err();
+        let _ = srv.recv();
+        srv.finish();
+        assert!(
+            !err.contains(secret),
+            "error leaked secret on HTTP {status}: {err}"
+        );
+    }
+}
+
+#[test]
+fn generate_enforces_import_validation_and_citations() {
+    let _env_lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    let path = |s: &str| p.join(s).to_str().unwrap().to_owned();
+    let req = prepare_test_request(p);
+    let base = valid_candidate_response(&req);
+
+    // 1. Forged citation digest
+    let mut forged = base.clone();
+    forged["candidates"][0]["citations"][0]["digest"] = json!("forged");
+
+    // 2. Empty uncertainty
+    let mut empty_uncertainty = base.clone();
+    empty_uncertainty["candidates"][0]["uncertainty"] = json!("   ");
+
+    // 3. Duplicate rule.id
+    let mut dup_id = base.clone();
+    let second = dup_id["candidates"][0].clone();
+    dup_id["candidates"].as_array_mut().unwrap().push(second);
+
+    // 4. Duplicate JSON keys inside candidate payload
+    let dup_key = base.to_string().replacen(
+        "\"schema_version\":1",
+        "\"schema_version\":1,\"schema_version\":1",
+        1,
+    );
+
+    // 5. Invalid operator shape
+    let mut bad_op = base.clone();
+    bad_op["candidates"][0]["rule"]["operator"] = json!("omit_term");
+
+    let cases = [
+        ("forged-citation", forged.to_string()),
+        ("empty-uncertainty", empty_uncertainty.to_string()),
+        ("duplicate-rule-id", dup_id.to_string()),
+        ("duplicate-json-key", dup_key),
+        ("invalid-operator", bad_op.to_string()),
+    ];
+
+    for (name, content) in cases {
+        let openai_body = json!({"choices": [{"message": {"content": content}}]}).to_string();
+        let srv = spawn_mock_http_server("127.0.0.1:0", 200, openai_body);
+        let res = agent::execute(&args(&[
+            "generate",
+            &path("request.json"),
+            "--provider",
+            "openai",
+            "--endpoint",
+            &format!("http://{}/v1/chat/completions", srv.addr),
+            "--out",
+            &path(&format!("bad-{name}.json")),
+        ]));
+        let _ = srv.recv();
+        srv.finish();
+        assert!(res.is_err(), "expected validation failure for case {name}");
+    }
+}
+
+#[test]
+fn generate_and_approve_accepts_phase2_typed_rules_and_operators() {
+    let _env_lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    let path = |s: &str| p.join(s).to_str().unwrap().to_owned();
+    std::fs::write(
+        p.join("pricing.ts"),
+        "export function quote(units: number, price: number, vip: boolean, code: string): string { if (units <= 0) { throw new Error('bad'); } if (vip && code === 'VIP') { return 'vip'; } return String(units * price); }",
+    )
+    .unwrap();
+    let plan = json!({
+        "version": 1,
+        "language": "typescript",
+        "module": "pricing.ts",
+        "function": "quote",
+        "runner": "vitest",
+        "timeout_seconds": 30,
+        "policy": { "critical": 100, "high": 100, "normal": 80 },
+        "rules": []
+    });
+    std::fs::write(p.join("rules.json"), plan.to_string()).unwrap();
+    std::fs::write(
+        p.join("business.md"),
+        "Reject non-positive units and multiply price by units for standard customers.",
+    )
+    .unwrap();
+    let req = agent::execute(&args(&[
+        "prepare",
+        &path("rules.json"),
+        "--document",
+        &path("business.md"),
+        "--out",
+        &path("request.json"),
+    ]))
+    .unwrap();
+    let cite =
+        json!({"path": req["documents"][0]["path"], "digest": req["documents"][0]["digest"]});
+    let response = json!({
+        "schema_version": 1,
+        "candidates": [
+            {
+                "rule": {
+                    "id": "PR-01",
+                    "severity": "critical",
+                    "before": "units <= 0",
+                    "after": "units > 0",
+                    "args": [0, 10.5, false, "STD"],
+                    "expected": {"exception": "Error", "message": "bad"},
+                    "approved": true,
+                    "operator": "negate_condition"
+                },
+                "rationale": "Units below or equal to zero must fail",
+                "uncertainty": "none",
+                "citations": [cite]
+            },
+            {
+                "rule": {
+                    "id": "PR-02",
+                    "severity": "high",
+                    "before": "units * price",
+                    "after": "units / price",
+                    "args": [2, 3.5, true, "STD"],
+                    "expected": "7",
+                    "approved": true,
+                    "operator": "swap_arithmetic"
+                },
+                "rationale": "Standard quote multiplies units by price",
+                "uncertainty": "none",
+                "citations": [cite]
+            }
+        ]
+    });
+    let openai_body =
+        json!({"choices": [{"message": {"content": response.to_string()}}]}).to_string();
+    let srv = spawn_mock_http_server("127.0.0.1:0", 200, openai_body);
+    let proposals = agent::execute(&args(&[
+        "generate",
+        &path("request.json"),
+        "--provider",
+        "openai",
+        "--endpoint",
+        &format!("http://{}/v1/chat/completions", srv.addr),
+        "--out",
+        &path("proposals.json"),
+    ]))
+    .unwrap();
+    let _ = srv.recv();
+    srv.finish();
+    assert_eq!(proposals["candidates"].as_array().unwrap().len(), 2);
+    assert_eq!(proposals["candidates"][0]["rule"]["approved"], false);
+    assert_eq!(proposals["candidates"][1]["rule"]["approved"], false);
+
+    let approved = agent::execute(&args(&[
+        "approve",
+        &path("proposals.json"),
+        "--id",
+        "PR-01",
+        "--reviewer",
+        "Rule owner",
+        "--out",
+        &path("approval.json"),
+    ]))
+    .unwrap();
+    assert_eq!(approved["rule"]["approved"], true);
+    assert_eq!(approved["rule"]["operator"], "negate_condition");
+    assert_eq!(approved["rule"]["args"].as_array().unwrap().len(), 4);
+}

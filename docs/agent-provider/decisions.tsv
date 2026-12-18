@@ -1,0 +1,5 @@
+timestamp	decision	rationale	alternatives	owner
+2026-12-18T07:20:00Z	Use curl via -K - stdin config plus tempfile body for HTTP providers	Keeps API keys out of process argv and disk while avoiding external crates	Shell curl with -H in argv (leaks keys); adding reqwest crate (forbidden by Cargo.toml ownership)	agent-provider
+2026-12-18T07:20:00Z	Require explicit --api-key-env always and default env var on non-loopback HTTP; optional on loopback without --api-key-env	Supports local mock servers and local models without dummy keys while enforcing key presence for remote providers and explicit flags	Always require default env var even on loopback	agent-provider
+2026-12-18T07:20:00Z	Share build_proposals helper between agent import and agent generate	Guarantees identical schema, citation, rule-shape, uniqueness, and forced approved=false enforcement	Duplicate validation in provider.rs	agent-provider
+2026-12-18T07:20:00Z	Keep validate_rule as pub(crate) helper in src/agent/mod.rs	Compiles cleanly against base 870fa42 while staying ready for swap to rulemut::plan::validate_rule_json	Depend on unmerged phase2 plan API	agent-provider

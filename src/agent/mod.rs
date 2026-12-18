@@ -1,3 +1,4 @@
+mod provider;
 use serde::{Deserialize, Deserializer};
 struct Unique(Value);
 impl<'de> Deserialize<'de> for Unique {
@@ -55,12 +56,15 @@ fn digest(b: &[u8]) -> String {
 fn hash(v: &Value) -> String {
     digest(&serde_json::to_vec(v).unwrap())
 }
-fn read(p: &str) -> Result<Value, String> {
-    serde_json::from_slice::<Unique>(&fs::read(p).map_err(|e| e.to_string())?)
+pub(crate) fn parse_unique_bytes(bytes: &[u8]) -> Result<Value, String> {
+    serde_json::from_slice::<Unique>(bytes)
         .map(|v| v.0)
         .map_err(|e| e.to_string())
 }
-fn save(p: &str, v: &Value) -> Result<Value, String> {
+pub(crate) fn read(p: &str) -> Result<Value, String> {
+    parse_unique_bytes(&fs::read(p).map_err(|e| e.to_string())?)
+}
+pub(crate) fn save(p: &str, v: &Value) -> Result<Value, String> {
     let mut f = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -125,7 +129,7 @@ fn candidates(v: &Value, request: &Value) -> Result<(), String> {
     Ok(())
 }
 
-fn check_request(v: &Value) -> Result<(), String> {
+pub(crate) fn check_request(v: &Value) -> Result<(), String> {
     fields(
         v,
         &[
@@ -198,8 +202,34 @@ fn check_request(v: &Value) -> Result<(), String> {
     }
     Ok(())
 }
+pub(crate) fn build_proposals(request: &Value, response: &Value) -> Result<Value, String> {
+    check_request(request)?;
+    fields(response, &["schema_version", "candidates"])?;
+    if response["schema_version"] != 1 {
+        return Err("unsupported response version".into());
+    }
+    candidates(&response["candidates"], request)?;
+    let mut cs = response["candidates"]
+        .as_array()
+        .ok_or("missing candidates")?
+        .clone();
+    for c in &mut cs {
+        c["rule"]["approved"] = json!(false);
+    }
+    Ok(json!({
+        "schema_version": 1,
+        "request": request,
+        "request_digest": hash(request),
+        "documents": request["documents"],
+        "candidates": cs
+    }))
+}
+
 pub fn execute(a: &[String]) -> Result<Value, String> {
     let cmd = a.first().ok_or("missing agent command")?;
+    if cmd == "generate" {
+        return provider::generate(&a[1..]);
+    }
     let input = a.get(1).ok_or("missing input")?;
     let out = opt(a, "--out")?;
     let allowed = match cmd.as_str() {
@@ -249,50 +279,8 @@ pub fn execute(a: &[String]) -> Result<Value, String> {
         }
         "import" => {
             let request = read(&opt(a, "--request")?)?;
-            check_request(&request)?;
             let response = read(input)?;
-            fields(&response, &["schema_version", "candidates"])?;
-            candidates(&response["candidates"], &request)?;
-            if response["schema_version"] != 1 {
-                return Err("unsupported response version".into());
-            }
-            let mut cs = response["candidates"]
-                .as_array()
-                .ok_or("missing candidates")?
-                .clone();
-            if cs.is_empty() {
-                return Err("empty candidates".into());
-            }
-            let mut ids = std::collections::BTreeSet::new();
-            for c in &mut cs {
-                validate_rule(&c["rule"])?;
-                let id = c["rule"]["id"]
-                    .as_str()
-                    .ok_or("missing rule id")?
-                    .to_owned();
-                if !ids.insert(id) {
-                    return Err("duplicate rule id".into());
-                }
-                if c["rationale"].as_str().unwrap_or("").trim().is_empty() {
-                    return Err("missing rationale".into());
-                }
-                let cites = c["citations"].as_array().ok_or("missing citations")?;
-                if cites.is_empty() {
-                    return Err("empty citations".into());
-                }
-                for cite in cites {
-                    if !request["documents"]
-                        .as_array()
-                        .unwrap()
-                        .iter()
-                        .any(|d| d["path"] == cite["path"] && d["digest"] == cite["digest"])
-                    {
-                        return Err("citation not bound to request".into());
-                    }
-                }
-                c["rule"]["approved"] = json!(false);
-            }
-            let v = json!({"schema_version":1,"request":request,"request_digest":hash(&request),"documents":request["documents"],"candidates":cs});
+            let v = build_proposals(&request, &response)?;
             save(&out, &v)
         }
         "approve" => {
@@ -659,62 +647,8 @@ pub fn compare(a: &[String]) -> Result<Value, String> {
     )
 }
 
-fn validate_rule(v: &Value) -> Result<(), String> {
-    let r: rulemut::plan::Rule = serde_json::from_value(v.clone()).map_err(|e| e.to_string())?;
-    let parts: Vec<_> = r.id.split('-').collect();
-    if parts.len() != 2
-        || parts[0].is_empty()
-        || !parts[0].starts_with(|c: char| c.is_ascii_uppercase())
-        || !parts[0]
-            .chars()
-            .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
-        || parts[1].is_empty()
-        || !parts[1].chars().all(|c| c.is_ascii_digit())
-    {
-        return Err("invalid rule ID".into());
-    }
-    if !["critical", "high", "normal"].contains(&r.severity.as_str())
-        || !["omit_term", "boundary", "replace_return"].contains(&r.operator.as_str())
-        || r.before.is_empty()
-        || r.before == r.after
-        || !(r.expected == "limit"
-            || r.expected
-                .as_i64()
-                .is_some_and(|x| i32::try_from(x).is_ok()))
-    {
-        return Err("invalid rule fields".into());
-    }
-    fn ident(s: &str) -> bool {
-        let mut c = s.chars();
-        c.next()
-            .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
-            && c.all(|c| c.is_ascii_alphanumeric() || c == '_')
-    }
-    let before = r.before.trim();
-    let after = r.after.trim();
-    let valid = match r.operator.as_str() {
-        "replace_return" => [before, after].iter().all(|s| {
-            s.strip_prefix("return ")
-                .and_then(|s| s.strip_suffix(';'))
-                .is_some_and(|s| ident(s.trim()))
-        }),
-        "omit_term" => before
-            .split_once('-')
-            .is_some_and(|(a, b)| ident(a.trim()) && ident(b.trim()) && after == a.trim()),
-        "boundary" => ['<', '>'].iter().any(|op| {
-            before.split_once(*op).is_some_and(|(a, b)| {
-                ident(a.trim())
-                    && ident(b.trim())
-                    && after.split_whitespace().collect::<String>()
-                        == format!("{}{op}={}", a.trim(), b.trim())
-            })
-        }),
-        _ => false,
-    };
-    if !valid {
-        return Err("operator shape mismatch".into());
-    }
-    Ok(())
+pub(crate) fn validate_rule(v: &Value) -> Result<(), String> {
+    rulemut::validate_rule_json(v)
 }
 
 fn flags(a: &[String], allowed: &[&str]) -> Result<(), String> {
