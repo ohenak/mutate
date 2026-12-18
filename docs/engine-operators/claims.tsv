@@ -1,0 +1,20 @@
+kind	item	note
+path	docs/engine-operators/	Feature claims and logs
+path	Cargo.toml	Dependency owner
+path	Cargo.lock	Dependency owner
+path	src/lib.rs	Library exports owner
+path	src/plan.rs	Plan and AST operators owner
+path	src/engine.rs	Execution and patch generation owner
+path	src/policy.rs	Policy owner
+path	src/evidence.rs	Evidence owner
+path	src/workspace.rs	Workspace isolation owner
+path	src/adapters/	Language adapters owner
+path	tests/engine_validation.rs	Validation tests owner
+path	tests/engine_acceptance.rs	Acceptance tests owner
+path	tests/engine_execution.rs	Execution tests owner
+path	tests/engine_isolation.rs	Isolation tests owner
+path	tests/engine_phase_regressions.rs	Phase regression tests owner
+path	tests/engine_review_regressions.rs	Review regression tests owner
+path	docs/engine/	Engine evidence and schemas owner
+shared	crate-dependencies	Dependency owner
+shared	engine-api-and-rule-validator	Library API and rule validator owner
