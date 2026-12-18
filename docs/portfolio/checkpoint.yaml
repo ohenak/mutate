@@ -1,102 +1,79 @@
 {
   "base": {
     "branch": "main",
-    "revision": "6a29d59"
+    "revision": "3f1ed3d5eb59e6e6aa7be44839d2e2e1a41313d6"
   },
   "mode": {
-    "name": "flat",
-    "reason": "The second feature coordinator could not start a worker because the runtime reached its agent limit. The portfolio coordinator manages workers directly."
+    "name": "nested",
+    "reason": "Default nested delegation is available; switch to flat mode if a feature coordinator hits runtime delegation limits."
   },
   "features": [
     {
-      "name": "engine",
+      "name": "engine-operators",
       "route": "sd-delivery",
-      "branch": "feature/engine",
-      "worktree": "/Users/kaneho/workspace/mutate/.worktrees/engine",
-      "done_check": "T01-T15 for Java and TypeScript",
+      "branch": "feature/engine-operators",
+      "worktree": "/Users/kaneho/workspace/mutate/.worktrees/engine-operators",
+      "done_check": "All 39 existing tests plus new general-signature and operator tests pass on macOS for Java and TypeScript.",
       "machine": {
-        "port": 43101,
-        "data_file": "/private/tmp/mutate-engine/data.json",
-        "temporary_folder": "/private/tmp/mutate-engine"
+        "port": 43201,
+        "data_file": "/private/tmp/mutate-engine-operators/data.json",
+        "temporary_folder": "/private/tmp/mutate-engine-operators"
       },
-      "verdict": "VERIFIED",
-      "reviewed_revision": "3a34b9a431c5725bde653bc94b59d91dbd586a480",
-      "integrated_revision": "bd88f43aaf9309c3a514492c53e707d02142bc41",
-      "patch_id": "112cbc536ee395ed0568a43f0d84df1734e7ad27",
-      "rebase_patch_unchanged": true,
+      "verdict": "PENDING",
       "blockers": []
     },
     {
-      "name": "agent-integration",
+      "name": "agent-provider",
       "route": "sd-delivery",
-      "branch": "feature/agent-integration",
-      "worktree": "/Users/kaneho/workspace/mutate/.worktrees/agent-integration",
-      "done_check": "A01-A05 and CLI framework acceptance",
+      "branch": "feature/agent-provider",
+      "worktree": "/Users/kaneho/workspace/mutate/.worktrees/agent-provider",
+      "done_check": "All existing agent tests plus mock-HTTP, command-provider, external-send guard, and updated proposal/README checks pass.",
       "machine": {
-        "port": 43102,
-        "data_file": "/private/tmp/mutate-agent-integration/data.json",
-        "temporary_folder": "/private/tmp/mutate-agent-integration"
+        "port": 43202,
+        "data_file": "/private/tmp/mutate-agent-provider/data.json",
+        "temporary_folder": "/private/tmp/mutate-agent-provider"
       },
-      "verdict": "VERIFIED",
-      "reviewed_revision": "938897035081946d1153397b1bbc55173b22b252",
-      "integrated_revision": "541c8948d1483248fea09cb8ba83c38926597ccc",
-      "patch_id": "6a31dcec099f42ff36cf6dccc67a2bf8c259b583",
-      "rebase_patch_unchanged": true,
+      "verdict": "PENDING",
       "blockers": []
     }
   ],
   "shared_items": [
+    {
+      "item": "engine-api-and-rule-validator",
+      "files": [
+        "src/lib.rs",
+        "src/plan.rs"
+      ],
+      "owner": "engine-operators",
+      "others": [
+        "agent-provider"
+      ],
+      "rule": "engine-operators exports Rule with Vec<Value> args and validate_rule_json; agent-provider wires it after engine-operators merges."
+    },
     {
       "item": "crate-dependencies",
       "files": [
         "Cargo.toml",
         "Cargo.lock"
       ],
-      "owner": "engine",
+      "owner": "engine-operators",
       "others": [
-        "agent-integration"
+        "agent-provider"
       ],
-      "rule": "Agent coordinator requests dependency additions from engine owner."
-    },
-    {
-      "item": "engine-api",
-      "files": [
-        "src/lib.rs"
-      ],
-      "owner": "engine",
-      "others": [
-        "agent-integration"
-      ],
-      "rule": "Both features implement the committed foundation contract; changes require portfolio approval."
+      "rule": "engine-operators owns Cargo.toml and Cargo.lock; agent-provider adds no external crates."
     }
   ],
   "external": [],
   "merge_order": [
-    "engine",
-    "agent-integration"
+    "engine-operators",
+    "agent-provider"
   ],
-  "merge_reason": "The engine owns the library interface and dependencies used by the CLI.",
-  "blocking_first": [
-    "Commit and review docs/foundation contract before launch."
-  ],
-  "authorization": "The user requested implementation in this new local repository. Reversible local integration is within that scope. Remote push, publication, and deployment are not authorized.",
-  "integration": {
-    "revision": "74735dda176ac1a14cfd0d18c8b5198784cfc2cc",
-    "status": "complete; merged Linux verification passed",
-    "last_claim_check": "exit 0; conflicts: 0",
-    "remaining_features": [],
-    "post_merge_claim_check": "No unmerged features remain; checker requires at least one branch.",
-    "formatted_revision": "237064016768f419c702ac5d0a30030bb898a8af",
-    "format_review": "VERIFIED: independent rustfmt output matches all five modified files byte for byte",
-    "verification": {
-      "full_serial_tests": 39,
-      "full_revision": "74735dda176ac1a14cfd0d18c8b5198784cfc2cc",
-      "final_focused_tests": 14,
-      "final_revision": "237064016768f419c702ac5d0a30030bb898a8af",
-      "build": "passed",
-      "example_validations": "Java and TypeScript passed",
-      "macos_full_matrix": "unverified; incomplete serial log",
-      "evidence": "docs/portfolio/merged-verification/REPORT.md"
-    }
+  "merge_reason": "engine-operators owns src/lib.rs and src/plan.rs rule schema exports used by agent-provider.",
+  "authorization": "The user requested extending rulemut on main with general signatures, more operators, optional live AI providers, and macOS verification. Local branch integration is authorized; remote push and package publication are not authorized.",
+  "prior_phase": {
+    "base_revision": "6a29d59",
+    "merged_revision": "237064016768f419c702ac5d0a30030bb898a8af",
+    "macos_baseline_revision": "849650b",
+    "macos_baseline_result": "39 passed, 0 failed in 25m18s"
   }
 }
