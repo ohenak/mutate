@@ -1,0 +1,10 @@
+kind	item	note
+path	docs/agent-provider/	Feature claims and logs
+path	src/main.rs	CLI dispatch owner
+path	src/agent/	Agent provider and comparison owner
+path	tests/agent_workflow.rs	Agent workflow tests owner
+path	examples/	Example fixtures owner
+path	README.md	User guide owner
+path	README.html	HTML user guide owner
+path	docs/_plan/business_rule_mutation_testing_proposal.html	Proposal owner
+path	docs/agent-integration/	Agent evidence owner
