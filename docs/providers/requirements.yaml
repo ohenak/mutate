@@ -1,0 +1,220 @@
+feature: providers
+operating_mode: Local Linux or macOS command line, with trusted projects and the Java or TypeScript toolchain of the project.
+branch: cursor/rulemut-cli-providers-1a1c
+base_revision: d44841e
+artifacts:
+  requirements: docs/providers/requirements.yaml
+  specification: docs/providers/specification.yaml
+  plan: docs/providers/plan.yaml
+  properties: docs/providers/properties.yaml
+  provider_evidence: docs/providers/provider-evidence.md
+
+basis:
+  requester: Kane Ho
+  request_quote: >-
+    A ready local CLI that inspects a specified codebase, calls a user-named LLM provider through API or
+    subscription, generates business rules, keeps those rules unapproved until a person approves them, then
+    uses approved rules and built-in mutators to generate mutants and run mutation testing.
+  required_providers: [Claude (Anthropic), GPT (OpenAI), Grok (xAI), a documented way to add other providers]
+  foundation:
+    - docs/foundation/requirements.yaml
+    - docs/foundation/phase2-contract.md
+
+current_state:
+  - The agent prepare command fails with "missing documents" and exit 2 when the user gives no --document option.
+  - The agent generate command accepts openai, anthropic, gemini, and command.
+  - The CLI has no grok provider and no subscription path.
+  - A user copies each approved rule into an execution plan by hand.
+
+terms:
+  - term: provider
+    definition: A named service or command that returns candidate rules for one rule request.
+  - term: inspected source file
+    definition: The file that the module field of the template plan names.
+  - term: template plan
+    definition: The version 1 plan that the agent prepare command reads.
+  - term: business document
+    definition: A file that the user gives with --document as extra evidence.
+  - term: candidate rule
+    definition: A rule that a provider proposes and that has approved false.
+  - term: approval record
+    definition: The file that the agent approve command writes for one candidate rule.
+  - term: execution plan
+    definition: The version 1 plan that the run command reads.
+  - term: API run
+    definition: A generate command that sends an HTTP request to a provider API.
+  - term: subscription run
+    definition: A generate command that starts an official vendor CLI, which uses the vendor login of the user.
+  - term: vendor CLI
+    definition: The codex, claude, or grok executable that the vendor publishes.
+  - term: local double
+    definition: A stand-in server or executable that runs on the test machine.
+
+scope:
+  included:
+    - Source-only rule requests for one module and one function.
+    - Named API providers for Claude, GPT, Grok, and Gemini.
+    - Subscription runs for Claude, GPT, and Grok.
+    - The agent assemble command and the agent test command.
+    - Documentation for how to add a provider.
+  excluded:
+    - Automatic discovery of modules or functions in a codebase.
+    - More than one module or function in one plan.
+    - A sign-in flow or an OAuth client in Rulemut.
+    - Subscription runs for Gemini.
+    - Automatic rule approval.
+    - Changes to the mutation operators or to the engine verdict rules.
+    - Pilot records in docs/pilots, a paid hosted service, and package publication.
+
+decisions:
+  - id: D-03
+    title: Explicit approval stays
+    statement: Generated rules stay unapproved until a person runs the agent approve command.
+    decided_by: Coordinator
+    trace: [R21]
+  - id: D-04
+    title: Source is sufficient evidence
+    statement: The --document option is optional, and source citations bind to the inspected source file.
+    decided_by: Coordinator
+    trace: [R14, R15]
+  - id: D-05
+    title: Official vendor CLI for subscriptions
+    statement: A subscription run starts the unmodified vendor CLI in a documented non-interactive mode.
+    decided_by: Coordinator
+    trace: [R18, R20]
+  - id: D-06
+    title: No Gemini subscription run
+    statement: Rulemut rejects a Gemini subscription run, because Google ended individual subscription access for Gemini CLI.
+    decided_by: Writer of this specification
+    note: This decision differs from coordinator evidence item 8. Refer to the provider evidence file.
+    trace: [R18]
+  - id: D-07
+    title: Codex CLI instead of direct ChatGPT sign-in
+    statement: A GPT subscription run uses the Codex CLI, although OpenAI publishes a sign-in contract for open-source apps.
+    decided_by: Coordinator preference, which the writer keeps
+    note: The direct contract needs an OAuth client and token storage in Rulemut.
+    trace: [R18, R20]
+
+requirements:
+  - id: R14
+    title: Source-only rule request
+    statement: A user can prepare a rule request from the inspected source file without a business document.
+    trace: [R06, D-04, DOD-09]
+
+  - id: R15
+    title: Optional business document
+    statement: A user can add business documents as extra evidence, and Rulemut keeps each document independent from the source.
+    trace: [R06, D-04, DOD-07]
+
+  - id: R16
+    title: Named providers
+    statement: A user can select Claude, GPT, Grok, or Gemini by name to generate candidate rules.
+    trace: [R06, DOD-07]
+
+  - id: R17
+    title: API key runs
+    statement: A user can call each named provider with an API key from an environment variable.
+    trace: [R06, DOD-07, DOD-11]
+
+  - id: R18
+    title: Subscription runs
+    statement: A user can generate candidate rules for Claude, GPT, or Grok with a vendor subscription login.
+    trace: [D-05, D-06, D-07, DOD-07, DOD-11]
+
+  - id: R19
+    title: Consent before external send
+    statement: Rulemut sends repository content to an external service only after the user gives --allow-external-send.
+    trace: [DOD-07]
+
+  - id: R20
+    title: Credential protection
+    statement: Rulemut never reads a vendor credential file, and it never writes a credential to its output.
+    trace: [D-05, DOD-07]
+
+  - id: R21
+    title: Human approval gate
+    statement: Each generated rule stays unapproved, and the engine does not run it, until a person approves it.
+    trace: [R06, D-03, DOD-07]
+
+  - id: R22
+    title: Plan assembly from approvals
+    statement: A user can build an execution plan from approval records without a manual copy of rules.
+    trace: [R06, R08, DOD-09]
+
+  - id: R23
+    title: Mutation test of approved rules
+    statement: A user can run mutation testing on approved rules with one agent command and the existing engine.
+    trace: [R04, R08, DOD-09]
+
+  - id: R24
+    title: Provider extension
+    statement: A maintainer or user can add another provider by a documented method.
+    trace: [DOD-10]
+
+  - id: R25
+    title: Usable first generation
+    statement: Each named provider can return valid candidates from a request that contains no example rule.
+    trace: [R06, DOD-07, DOD-11]
+
+  - id: R26
+    title: Local verification
+    statement: Automated tests use local doubles only, with no paid call, real API key, or external send.
+    trace: [R08, DOD-07, DOD-08]
+
+definition_of_done:
+  - id: DOD-07
+    title: Property checks
+    statement: Each property check passes, and each check failed one time on its broken variant.
+    evidence: A record of the failing output and the passing output for each property.
+    verifies: [R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R25, R26]
+    trace: [P19, P20, P21, P22, P23, P24, P25, P26, P27, P28, P29, P30, P31, P32, P33, P34, P35]
+
+  - id: DOD-08
+    title: Repository checks
+    statement: Format and test commands pass on the final revision.
+    evidence:
+      - cargo fmt --check
+      - cargo test --locked -- --test-threads=1
+    verifies: [R26]
+
+  - id: DOD-09
+    title: End-to-end local path
+    statement: Java and TypeScript each complete the source-only path from request to mutation report with a local double.
+    evidence: One test per language runs agent prepare, generate, approve, and test, and it reads report.json.
+    verifies: [R14, R22, R23]
+    trace: [P19, P32]
+
+  - id: DOD-10
+    title: User documentation
+    statement: The README file gives the commands for API runs, subscription runs, assembly, testing, and new providers.
+    evidence: A reviewer runs each documented local-double command.
+    verifies: [R24]
+    trace: [P34]
+
+  - id: DOD-11
+    title: Real provider check
+    statement: An account owner generates one proposal with each provider path that the release claims.
+    evidence:
+      - The provider, authentication mode, vendor CLI version, command, exit code, and date for each path.
+      - No credential and no private source in the record.
+    status: Open. Automated tests cannot close this condition.
+    owner: Kane Ho
+    constraint: Use examples/java only. Each real call needs the consent of the account owner.
+    verifies: [R17, R18, R25]
+
+assumptions:
+  - The user installs each vendor CLI and signs in with the vendor command before a subscription run.
+  - The phrase "specified codebase" means the project, module, and function that the template plan names.
+  - Projects and their tests are trusted, as the current README states.
+
+open_decisions:
+  - id: OD-01
+    title: Claude Code terms for distribution
+    statement: Kane Ho must decide whether Rulemut distribution meets the Anthropic terms for products that run Claude Code.
+    blocks: Release of the Claude subscription run. It does not block local implementation.
+    trace: [R18]
+  - id: OD-02
+    title: Codebase scope
+    statement: Kane Ho must confirm that one plan-named module and function satisfies the inspection outcome.
+    blocks: Nothing in this specification. A wider scope needs new requirements.
+    trace: [R14]
