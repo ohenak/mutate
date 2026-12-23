@@ -13,3 +13,7 @@ ts	phase	decision	why	evidence	result
 2026-12-23T18:46:00Z	setup	Annotate Rulemut Java tests with JUnit Jupiter	JUnit 3 failure stacks on this host lack invokeTestMethod	docs/pilots/report.md	accepted
 2026-12-23T19:04:00Z	rulemut	Run Rulemut on original tests only	Coding-agent tests stay outside the Rulemut copy	docs/pilots/evidence.md	accepted
 2026-12-23T19:08:00Z	claim	Claim no comparative benefit	Reserved defects stayed undetected and improve wrote no new tests	docs/pilots/report.md	accepted
+2026-12-23T19:20:00Z	select	Reject Joda-Time Time-15 as the Codec replacement	FieldUtils declares three safeMultiply methods	docs/pilots/evidence.md	rejected
+2026-12-23T19:21:00Z	select	Replace Commons Codec with Commons Compress	ArchiveUtils.sanitize is public static, uses String types, and has one name	https://issues.apache.org/jira/browse/COMPRESS-351	accepted
+2026-12-23T19:22:00Z	rule	Record evaluation approval only	No independent rule owner approved the completed comparison rules	docs/pilots/report.md	accepted
+2026-12-23T19:30:00Z	claim	Claim no comparative benefit after Compress	Development tests, coding-agent tests, and the Rulemut patch missed COMPRESS-351	docs/pilots/report.md	accepted

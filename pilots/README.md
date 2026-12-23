@@ -47,4 +47,11 @@ The records are in `docs/pilots/report.md`.
 3. Run the reserved tests on a separate copy.
 4. Record misses and detections.
 
+## Repeat the Compress replacement
+
+1. Check out Commons Compress at `11840dfde044fec90b0cb4a715ce9d213acea3ca`.
+2. Copy `ArchiveUtils`, `CharsetNames`, and `ArchiveEntry` into a scratch harness.
+3. Keep `sanitizeShortensString` outside the development tests.
+4. Keep the buggy `ArchiveUtils` source from revision `593339ab62ce5db71fd42501a9ddea9fe698b9ca`.
+
 Do not treat the refund examples as pilot evidence.

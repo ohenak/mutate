@@ -23,6 +23,8 @@ The interpretation is in `docs/pilots/report.md`.
 | Commons Lang after agent tests | PIT | 287 | 361 | 79.5 percent |
 | Commons Math development | PIT | 241 | 304 | 79.3 percent |
 | Commons Math after agent tests | PIT | 242 | 304 | 79.6 percent |
+| Commons Compress development | PIT | 26 | 61 | 42.6 percent |
+| Commons Compress after agent tests | PIT | 34 | 61 | 55.7 percent |
 | es-toolkit `deburr` development | StrykerJS | 161 | 185 | 87.0 percent |
 | es-toolkit `deburr` after agent tests | StrykerJS | 161 | 185 | 87.0 percent |
 | date-fns development | StrykerJS | 2 | 2 | 100 percent |
@@ -34,6 +36,7 @@ PIT counts a timeout as a kill.
 StrykerJS detected counts include killed and timeout mutants.
 Math PIT first reported no coverage while `MathUtilsTest.suite()` remained.
 The later Math scores use the harness without that suite method.
+Compress development PIT left all 12 `sanitize` mutants with no coverage.
 
 ## Rulemut results on supported targets
 
@@ -41,18 +44,21 @@ The later Math scores use the harness without that suite method.
 |---|---|---|---|---|
 | `NumberUtils.isNumber` | exit 0 | exit 0, PASS | exit 0, no new tests | 100 percent |
 | `MathUtils.gcd` | exit 0 | exit 0, PASS | exit 0, no new tests | 100 percent |
+| `ArchiveUtils.sanitize` | exit 0 | exit 1, FAIL, 0 of 3 killed | exit 0, wrote `tests.patch` | 0 percent before improve |
 | `deburr` | exit 0 | exit 0, PASS | exit 0, no new tests | 100 percent |
 | `hoursToMinutes` | exit 0 | exit 0, PASS | exit 0, no new tests | 100 percent |
 | `floatSafeRemainder` | exit 0 | exit 0, PASS | exit 0, no new tests | 100 percent |
 
 Each Rulemut run used the original development tests.
-Each improve report states `No confirmed survivors eligible for improvement`.
+Five improve reports state `No confirmed survivors eligible for improvement`.
+The Compress improve report killed 3 of 3 rule mutants after the generated tests.
 
 ## Blocked validate results
 
 | Target | Exit | Message |
 |---|---|---|
 | `DoubleMetaphone.isDoubleMetaphoneEqual` | 2 | `Target must name exactly one function` |
+| `FieldUtils.safeMultiply` | 2 | `Target must name exactly one function` |
 | `round` | 2 | `Unsupported TypeScript parameter` |
 | `toJSONSchema` | 2 | `Unsupported TypeScript return type` |
 | `NumberUtils.createNumber` | 2 | `Unsupported Java return type` |
@@ -65,11 +71,20 @@ Each improve report states `No confirmed survivors eligible for improvement`.
 |---|---|---|---|---|
 | Commons Lang | 51 passed | passed | LANG-664 failure | no new tests |
 | Commons Math | 42 passed | passed | expected 98304, observed 3440640 | no new tests |
+| Commons Compress | 3 passed | passed | expected `...`, observed untruncated suffix | 2 generated tests passed |
 | es-toolkit | 7 passed | passed | Hangul and Cyrillic failures | no new tests |
 | date-fns | 3 passed | passed | `-1.11` observed `-67` | no new tests |
 | Zod | 3 passed | passed | remainder observed `0` | no new tests |
 
 Reserved tests passed on each fixed snapshot.
+The Compress generated tests also passed on the fixed snapshot.
+
+## Rule approval evidence
+
+Each completed plan set `approved` to true.
+This evaluation set that field.
+No independent rule owner signed the plans.
+The approval records do not name an external reviewer.
 
 ## Earlier first-round scores
 

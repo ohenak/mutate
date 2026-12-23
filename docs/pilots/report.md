@@ -23,27 +23,37 @@ No score is invented.
 - Conventional score: a PIT or StrykerJS mutation score.
 - Coding-agent patch: tests that this agent wrote without a paid model.
 - Rulemut patch: tests that `rulemut improve` writes from approved rules.
+- Independent rule owner: a person who owns the business rule and approves it.
 
 ## Signature limits
 
 Quoted from the README: Java targets accept `public static` methods with `int`, `long`, `double`, `boolean`, or `String` types.
 Quoted from the README: TypeScript targets accept top-level exported functions with `number`, `boolean`, or `string` types.
 The code also rejects TypeScript default parameters, optional parameters, and type parameters.
+The CLI also requires that the target name match exactly one function.
 Those limits were not changed.
 
 ## Selected projects and signature results
 
 The first reserved defects stayed outside the CLI limits.
 This continuation searched each same project for another cited historical defect on a supported target.
+Commons Codec stayed blocked, so this continuation replaced Codec with Commons Compress.
 
 | Slot | Project | Supported target | Reserved defect | Result |
 |---|---|---|---|---|
 | Java 1 | Apache Commons Lang | `NumberUtils.isNumber(String)` | Defects4J Lang-24, LANG-664 | Comparison completed |
 | Java 2 | Apache Commons Math | `MathUtils.gcd(int, int)` | Defects4J Math-94, MATH-238 | Comparison completed |
-| Java 3 | Apache Commons Codec | none found | Defects4J Codec-13, CODEC-184 | Blocked by signature limits |
+| Java 3 | Apache Commons Compress | `ArchiveUtils.sanitize(String)` | Defects4J Compress-39, COMPRESS-351 | Comparison completed |
 | TypeScript 1 | es-toolkit | `deburr(str: string)` | PR 2124, non-Latin letters | Comparison completed |
 | TypeScript 2 | date-fns | `hoursToMinutes(hours: number)` | commit `c0aa54cc`, negative conversion | Comparison completed |
 | TypeScript 3 | Zod | `floatSafeRemainder(val: number, step: number)` | issue 5792, PR 5793 | Comparison completed |
+
+## Rule approval
+
+This evaluation wrote the rules and set `approved` to true.
+No independent rule owner approved the rules in the six completed comparisons.
+The five earlier comparisons used the same evaluation approval.
+The Compress comparison also used evaluation approval only.
 
 ## Completed comparisons
 
@@ -98,6 +108,41 @@ The reserved test failed with `expected:<98304> but was:<3440640>`.
 The run killed 2 of 2 rule mutants.
 `rulemut improve` exited 0 and wrote no new test file.
 The Rulemut patch detected no reserved defect.
+
+### Commons Compress COMPRESS-351
+
+The license is Apache-2.0.
+The fixed revision is `11840dfde044fec90b0cb4a715ce9d213acea3ca`.
+The buggy revision is `593339ab62ce5db71fd42501a9ddea9fe698b9ca`.
+Quoted from Jira: commit `11840df` restricts the length to 255 chars.
+The reserved test is `sanitizeShortensString` from the fixed snapshot.
+That test stayed outside the development tests.
+
+The scratch harness copied `ArchiveUtils`, `CharsetNames`, and `ArchiveEntry`.
+The harness kept the original `ArchiveUtilsTest` methods except the reserved test.
+The harness removed the unused `AbstractTestCase` parent.
+
+Development tests ran twice on the fixed harness.
+Both runs passed 3 tests.
+PIT 1.17.4 killed 26 of 61 mutants, 42.6 percent.
+All 12 `sanitize` mutants had no coverage from the development tests.
+The coding-agent patch added 17 lines.
+After that patch, PIT killed 34 of 61 mutants, 55.7 percent.
+
+On the buggy snapshot, the 3 development tests passed.
+The coding-agent tests also passed.
+The reserved test failed.
+The expected suffix was `...`.
+The observed suffix was the untruncated remainder of the input.
+
+`rulemut validate` exited 0.
+`rulemut run` used the original 3 tests and exited 1.
+The run killed 0 of 3 rule mutants.
+`rulemut improve` exited 0 and wrote `tests.patch`.
+The patch added two generated tests.
+Those generated tests passed on the fixed snapshot.
+Those generated tests also passed on the buggy snapshot.
+The Rulemut patch therefore detected no reserved defect.
 
 ### es-toolkit PR 2124
 
@@ -175,7 +220,7 @@ The run killed 1 of 1 rule mutant.
 `rulemut improve` exited 0 and wrote no new test file.
 The Rulemut patch detected no reserved defect.
 
-## Blocked project
+## Replaced and blocked projects
 
 ### Commons Codec
 
@@ -186,6 +231,16 @@ Codec-18 changes `StringUtils.equals(CharSequence, CharSequence)`.
 The reserved target remains `DoubleMetaphone.isDoubleMetaphoneEqual`.
 Command: `rulemut validate` on that target.
 Result: exit 2, `Target must name exactly one function`.
+This continuation replaced Codec with Commons Compress.
+
+### Joda-Time Time-15
+
+Time-15 changes `FieldUtils.safeMultiply(long, int)`.
+That signature uses only `long` and `int` types.
+`FieldUtils` declares three methods named `safeMultiply`.
+Command: `rulemut validate` on that target.
+Result: exit 2, `Target must name exactly one function`.
+This evaluation did not use Time-15 as the replacement project.
 
 The first es-toolkit and Zod targets stayed outside the limits.
 Those projects later supplied other cited defects on supported targets.
@@ -203,11 +258,13 @@ They are not product code.
 
 ## Comparative result
 
-Five projects completed the Rulemut comparison.
-Commons Codec stayed blocked by the current signature limits.
+Six projects completed the Rulemut comparison.
+Commons Codec stayed blocked and was replaced by Commons Compress.
 Development tests missed each reserved defect in the completed projects.
 Coding-agent patches also missed each reserved defect.
-`rulemut improve` wrote no new tests because every approved rule mutant was already killed.
+In five projects, `rulemut improve` wrote no new tests because every approved rule mutant was already killed.
+In Commons Compress, `rulemut improve` wrote two tests.
+Those two tests missed the reserved Compress defect.
 This record claims no product benefit.
 
 ## Limits
