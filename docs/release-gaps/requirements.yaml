@@ -1,0 +1,186 @@
+feature: release-gaps
+operating_mode: Local repository work on branch cursor/close-acceptance-gaps-a11b.
+base_revision: 661671056a14f905bb3589f996a821fc327fa818
+basis:
+  proposal: docs/_plan/business_rule_mutation_testing_proposal.html
+  foundation:
+    - docs/foundation/requirements.yaml
+    - docs/foundation/specification.yaml
+    - docs/foundation/properties.yaml
+artifacts:
+  requirements: docs/release-gaps/requirements.yaml
+  specification: docs/release-gaps/specification.yaml
+  plan: docs/release-gaps/plan.yaml
+  properties: docs/release-gaps/properties.yaml
+
+terms:
+  - term: scoring fixture
+    definition: A test project, separate from the refund fixtures, that holds 100 approved rules for T05.
+  - term: rejection case
+    definition: A plan or project that has one T06 input defect.
+  - term: control case
+    definition: The same plan and project without the defect.
+  - term: shim
+    definition: A stand-in executable on PATH that records each start and then exits with code 1.
+  - term: normalized report
+    definition: The subset of a report that S17 compares.
+
+requirements:
+  - id: R09
+    title: Critical survivors fail a high score
+    statement: Java and TypeScript each show that two surviving critical faults fail a run that kills 98 of 100 faults.
+    refines: [R04]
+    acceptance: [T05]
+    source_quote:
+      input: "Add 97 distinct detected normal faults to the scoring fixture."
+      result: "Tests kill 98 of 100 faults. Two critical faults survive. Exit 1."
+
+  - id: R10
+    title: Invalid input starts no test process
+    statement: The run command rejects each T06 defect with exit code 2 before a test process starts, for both languages.
+    refines: [R01]
+    acceptance: [T06]
+    source_quote:
+      input: "Try duplicate keys, missing approval, a path escape and an ambiguous match separately."
+      result: "Exit 2 for each input. Start no test process."
+
+  - id: R11
+    title: Results do not depend on the directory
+    statement: Two runs of one reference project in different directories give equal normalized reports, for both languages.
+    refines: [R02]
+    acceptance: [T14]
+    source_quote:
+      input: "Repeat the same run in a different directory."
+      result: "Match mutant IDs, rule results, counts and verdicts after normalization."
+
+  - id: R12
+    title: MIT license file
+    statement: The repository root has a LICENSE file with the MIT License and the copyright holder Kane Ho.
+
+  - id: R13
+    title: Correct Linux delivery record
+    statement: The delivery record states the measured GitHub Actions result for Linux and removes the stale pending statements.
+
+constraints:
+  - id: C-01
+    title: Real framework processes
+    statement: The T05 and T14 checks use real Maven with JUnit and real Vitest processes.
+    source_quote: "Run the full matrix separately for Java and TypeScript. Use real framework processes."
+  - id: C-02
+    title: Refund fixtures stay unchanged
+    statement: The change leaves each file under docs/engine/fixtures and examples unchanged.
+    check: git diff --exit-code 661671056a14f905bb3589f996a821fc327fa818 -- docs/engine/fixtures examples
+  - id: C-03
+    title: Package stays unpublished
+    statement: The change leaves Cargo.toml unchanged, with publish set to false.
+    check: git diff --exit-code 661671056a14f905bb3589f996a821fc327fa818 -- Cargo.toml
+  - id: C-04
+    title: Product code changes need a failing test
+    statement: The implementer changes product code only if a specified test fails on the unchanged code.
+
+exclusions:
+  - id: X-01
+    title: External actions
+    statement: This change does not merge, publish, deploy, change repository visibility, or contact a person.
+  - id: X-02
+    title: Pilot projects
+    statement: This change does not add or run the six pilot projects, and it states no pilot result.
+  - id: X-03
+    title: Hosted service
+    statement: This change does not design or build AaaS.
+
+decisions:
+  - id: D-01
+    title: A plan is necessary
+    statement: The change touches more than two files, so plan.yaml records the steps.
+  - id: D-02
+    title: One usable phase
+    statement: The work uses one usable phase because the features exist and the gaps have no open design dependency.
+    trace: [R09, R10, R11, R12, R13]
+
+assumptions:
+  - id: AS-01
+    title: Copyright holder
+    statement: Kane Ho holds the copyright because each commit names Kane Ho and the repository names no other holder.
+    trace: [R12]
+  - id: AS-02
+    title: Copyright year
+    statement: The copyright year is 2026 because each commit has a 2026 date.
+    trace: [R12]
+  - id: AS-03
+    title: T06 observation level
+    statement: T06 needs run command evidence because the existing validate tests cannot observe a process start.
+    trace: [R10]
+  - id: AS-04
+    title: Meaning of missing approval
+    statement: Missing approval includes an approved value of false and an absent approved field.
+    trace: [R10]
+  - id: AS-05
+    title: Meaning of test process
+    statement: A test process is each start of mvn, java, javac, or node.
+    trace: [R10]
+  - id: AS-06
+    title: Meaning of path escape
+    statement: A parent-path module satisfies T06, and absolute paths and symbolic links need no new test.
+    trace: [R10]
+  - id: AS-07
+    title: T06 command scope
+    statement: T06 covers the run command and does not require new evidence for the improve command.
+    trace: [R10]
+  - id: AS-08
+    title: No runtime budget
+    statement: T05 has no runtime limit, and the implementer records the measured duration.
+    trace: [R09]
+  - id: AS-09
+    title: Feasibility basis
+    statement: Code inspection shows that the T05 construction in plan.yaml is possible, but no run has confirmed it.
+    trace: [R09]
+
+open_findings:
+  - id: OF-01
+    title: Third-party license text in the repository
+    statement: A file under docs/validation/date/diffs holds Time4J source with an LGPL-2.1-or-later header.
+    file: docs/validation/date/diffs/7637e9f737896adf1c801c454c653b450c6a06b3cc9b8033c15065a1c22f3476.diff
+    effect: The MIT LICENSE cannot change the license of that text.
+    decision_needed: Decide on a third-party notice before publication or a change of repository visibility.
+    blocks_this_change: false
+  - id: OF-02
+    title: Existing mutant order differs from the proposal
+    statement: The engine runs mutants in mutant ID order, but the proposal requires critical cases first.
+    blocks_this_change: false
+
+definition_of_done:
+  - id: DOD-01
+    title: T05 passes for both languages
+    statement: The T05 check passes for Java and for TypeScript with real framework processes.
+    verifies: [P09, P10]
+    trace: [R09]
+  - id: DOD-02
+    title: T06 passes for both languages
+    statement: Each T06 rejection case and each control case passes for Java and for TypeScript.
+    verifies: [P11, P12, P13, P14, P15]
+    trace: [R10]
+  - id: DOD-03
+    title: T14 passes for both languages
+    statement: The T14 check passes for Java and for TypeScript with two different project directories.
+    verifies: [P16]
+    trace: [R11]
+  - id: DOD-04
+    title: Each new check can fail
+    statement: The implementer records one failing result on a broken variant for each property from P09 to P18.
+    verifies: [P09, P10, P11, P12, P13, P14, P15, P16, P17, P18]
+    trace: [R09, R10, R11, R12, R13]
+    rule: Remove each temporary break before the commit. For shared product code, one language is sufficient.
+  - id: DOD-05
+    title: Full suite passes
+    statement: The full serial test suite and the format check pass, and the suite ignores no test.
+    verifies: [P09, P11, P12, P13, P14, P15, P16]
+    trace: [R09, R10, R11]
+    commands:
+      - cargo fmt --check
+      - cargo test --locked -- --test-threads=1
+  - id: DOD-06
+    title: License and record checks pass
+    statement: The license check and the delivery record check pass on the final revision.
+    verifies: [P17, P18]
+    trace: [R12, R13]

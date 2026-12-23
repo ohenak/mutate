@@ -35,7 +35,8 @@ Mode: flat. Both initial features (`feature/engine` at `bd88f43`, `feature/agent
 
 - **macOS Phase 1 baseline (`849650b`)**: `cargo test --locked -- --test-threads=1` passed 39 tests with 0 failures and 0 ignored in 25m18s. [Baseline evidence](baseline-macos.md).
 - **macOS Phase 2 merged (`257b35373e04f1d3bd4fce57ceaeac2302c159cf`)**: `cargo fmt --check`, `cargo build --locked`, and `cargo test --locked -- --test-threads=1` passed **58 tests** with 0 failures and 0 ignored in 36m1s (8 `lib`, 14 `agent_workflow`, 11 `engine_acceptance`, 5 `engine_execution`, 2 `engine_isolation`, 4 `engine_phase_regressions`, 6 `engine_review_regressions`, 8 `engine_validation`). Both `validate` CLI example commands exited 0 (3 rules, 3 mutants each).
-- **Linux Phase 1 (`74735dd`)**: Passed 39 serial tests in 306.53s. Phase 2 has not been re-run on Linux.
+- **Linux Phase 1 (`74735dd`)**: Passed 39 serial tests in 306.53s.
+- **Linux Phase 2 (`661671056a14f905bb3589f996a821fc327fa818` on `main`)**: GitHub Actions run [51303862609](https://github.com/ohenak/mutate/actions/runs/51303862609) succeeded. Its job `test (ubuntu-latest)` ran `cargo test --locked -- --test-threads=1` and passed **58 tests** with 0 failures and 0 ignored. Its job `test (macos-latest)` also succeeded. This run predates the T05, T06, and T14 checks in `tests/release_gaps.rs`.
 
 ## Scope limits
 

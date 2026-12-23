@@ -1,0 +1,211 @@
+feature: release-gaps
+requirements_file: docs/release-gaps/requirements.yaml
+
+rules:
+  - id: S09
+    title: Scoring fixture content
+    statement: Each language has a scoring fixture with the three reference rules and 97 more rules of normal severity.
+    requirements: [R09]
+    refines: [S04]
+    properties: [P09, P10]
+    acceptance: [T05]
+    fields:
+      languages: [java, typescript]
+      rule_count: 100
+      mutant_count: 100
+      reference_rules:
+        - {id: RF-01, severity: critical}
+        - {id: RF-02, severity: high}
+        - {id: RF-03, severity: critical}
+      reference_rules_source: docs/engine/fixtures/<language>/rules.json
+      policy: {critical: 100, high: 100, normal: 80}
+      rule_id_pattern: "^[A-Z][A-Z0-9]*-[0-9]+$"
+    engine_limits:
+      - A plan names one module and one function.
+      - Each before text matches exactly one syntax node in the function body.
+
+  - id: S10
+    title: Scoring fixture detection
+    statement: Each scoring rule has a witness that confirms its fault, and the tests detect each fault except RF-01 and RF-03.
+    requirements: [R09]
+    properties: [P10]
+    acceptance: [T05]
+    fields:
+      original_tests: Pass twice on unchanged code with equal test IDs.
+      witness: The original result equals expected, and the mutant result differs from expected.
+      detected: [RF-02, each of the 97 normal rules]
+      survive: [RF-01, RF-03]
+
+  - id: S11
+    title: Scoring run result
+    statement: The run command on each scoring fixture fails the policy and reports 98 killed and two surviving faults.
+    requirements: [R09]
+    refines: [S04]
+    properties: [P09]
+    acceptance: [T05]
+    command: rulemut run <scoring>/rules.json --out <out>
+    expected:
+      process_exit_code: 1
+      report_exit_code: 1
+      verdict: FAIL
+      counts: {killed: 98, survived: 2, incomplete_links: 0}
+      score: 98.0
+      rules_with_status_fail: [RF-01, RF-03]
+      policy_groups:
+        - {severity: critical, killed: 0, total: 2, pass: false}
+        - {severity: high, killed: 1, total: 1, pass: true}
+        - {severity: normal, killed: 97, total: 97, pass: true}
+
+  - id: S12
+    title: Scoring fixture determinism
+    statement: A committed fixture or a generator gives identical fixture bytes on each use.
+    requirements: [R09]
+    properties: [P10]
+    acceptance: [T05]
+
+  - id: S13
+    title: Rejection case inputs
+    statement: Each rejection case differs from a valid control case by exactly one defect.
+    requirements: [R10]
+    refines: [S01]
+    properties: [P11, P12, P13, P14]
+    acceptance: [T06]
+    fields:
+      languages: [java, typescript]
+      cases:
+        - name: duplicate_key
+          defect: The plan repeats the version key with an equal value.
+          error_code: INVALID_PLAN
+          property: P11
+        - name: approval_false
+          defect: One rule has approved set to false.
+          error_code: INVALID_PLAN
+          property: P12
+        - name: approval_absent
+          defect: One rule has no approved field.
+          error_code: INVALID_PLAN
+          property: P12
+        - name: path_escape
+          defect: The module value uses a parent path to a valid source file outside the project.
+          error_code: INVALID_PLAN
+          property: P13
+        - name: ambiguous_match
+          defect: The before text of one rule matches two syntax nodes in the target function.
+          error_code: STALE_TARGET
+          property: P14
+
+  - id: S14
+    title: Rejection result
+    statement: The run command exits 2 for each rejection case and writes an INVALID report with no run records.
+    requirements: [R10]
+    refines: [S01]
+    properties: [P11, P12, P13, P14]
+    acceptance: [T06]
+    command: rulemut run <project>/rules.json --out <out>
+    expected:
+      process_exit_code: 2
+      report_file: <out>/report.json
+      verdict: INVALID
+      report_exit_code: 2
+      runs: []
+      counts: null
+      score: null
+      errors_0_code: The error_code of the case in S13.
+
+  - id: S15
+    title: Process start observation
+    statement: Shims record no mvn, java, javac, or node start in a rejection case, and record one in the control case.
+    requirements: [R10]
+    properties: [P11, P12, P13, P14, P15]
+    acceptance: [T06]
+    fields:
+      shim_names: [mvn, java, javac, node]
+      shim_path_scope: Set PATH for the rulemut child process only, with the shim directory first.
+      shim_behavior: Append the program name and arguments to a log file, then exit 1.
+      control_java: The log records at least one mvn start.
+      control_typescript: The log records at least one node start.
+      control_exit_code: 3
+    note: C-01 applies to T05 and T14, because a rejection case must start no framework.
+
+  - id: S16
+    title: Two project directories
+    statement: T14 runs two byte-identical copies of the reference project from two different absolute paths.
+    requirements: [R11]
+    refines: [S02]
+    properties: [P16]
+    acceptance: [T14]
+    command: rulemut run <project>/rules.json --out <out>
+    fields:
+      languages: [java, typescript]
+      project_paths: Use different directory names, and put neither project inside the other.
+      output_paths: Use a separate output directory outside each project.
+      source_fixture: docs/engine/fixtures/<language>
+    expected_in_each_run:
+      process_exit_code: 1
+      counts: {killed: 1, survived: 2, incomplete_links: 0}
+      mutant_total: 3
+
+  - id: S17
+    title: Report normalization
+    statement: The normalized reports of the two T14 runs are equal and contain neither project path.
+    requirements: [R11]
+    refines: [S02]
+    properties: [P16]
+    acceptance: [T14]
+    compare:
+      scalars: [schema_version, mode, verdict, exit_code, score]
+      objects: [counts, policy]
+      input_digests:
+        - inputs.source_digest
+        - inputs.plan_digest
+        - inputs.test_digest
+        - inputs.snapshot_digest
+      rules:
+        fields: [id, severity, status, mutant_id]
+        sort_by: [id]
+      mutants:
+        fields: [id, file, byte_range, operator, linked_rules, witness_results, verdict, failing_test_ids]
+        sort_by: [id]
+      baseline:
+        fields: [tests]
+    exclude:
+      - runs
+      - errors
+      - inputs.versions
+      - inputs.platform
+      - inputs.snapshot_before
+      - inputs.snapshot_after
+      - baseline.reasons
+      - mutants.diff_path
+    path_rule: Do not replace path text in a compared field before the comparison.
+
+  - id: S18
+    title: License text
+    statement: The root LICENSE file holds the standard MIT License text with the copyright line for Kane Ho.
+    requirements: [R12]
+    properties: [P17]
+    fields:
+      path: LICENSE
+      first_line: MIT License
+      copyright_line: Copyright (c) 2026 Kane Ho
+
+  - id: S19
+    title: Linux delivery statement
+    statement: Both delivery record files cite the successful GitHub Actions run and remove each pending Linux Phase 2 statement.
+    requirements: [R13]
+    properties: [P18]
+    files:
+      - docs/portfolio/delivery.md
+      - docs/portfolio/delivery.html
+    measured_facts:
+      run_id: 51303862609
+      branch: main
+      revision: 661671056a14f905bb3589f996a821fc327fa818
+      jobs:
+        "test (ubuntu-latest)": success
+        "test (macos-latest)": success
+      test_command: cargo test --locked -- --test-threads=1
+    limits:
+      - State a Linux test count only if the job log shows that count.
+      - Do not state that this run included the new T05, T06, or T14 checks.
+      - Keep the Phase 1 results and the other history.

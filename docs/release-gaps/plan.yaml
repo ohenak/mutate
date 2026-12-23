@@ -1,0 +1,127 @@
+feature: release-gaps
+requirements_file: docs/release-gaps/requirements.yaml
+
+phases:
+  - id: F5
+    title: Close first-release acceptance gaps
+    statement: A maintainer can prove T05, T06, and T14 for both languages and read correct license and Linux records.
+    user: Rulemut maintainer
+    operating_mode: Local Linux or macOS with trusted projects, Rust, JDK, Maven, and Node.
+    ci_versions: {java: 17, node: 24, rust: stable}
+    complete_path: The rulemut run command, the engine, both framework adapters, and the written reports.
+    acceptance: [DOD-01, DOD-02, DOD-03, DOD-04, DOD-05, DOD-06]
+    depends_on: []
+    spike: None
+    requirements: [R09, R10, R11, R12, R13]
+    decision: D-02
+
+ownership:
+  implementer: One writer for all tasks.
+  reviewer: Coordinator
+
+prerequisites:
+  - npm ci --prefix examples/typescript
+  - mvn -q -f examples/java/pom.xml test
+
+tasks:
+  - id: TASK-09
+    title: T06 rejection tests
+    statement: Add table-driven run command tests for the five rejection cases and the control case in both languages.
+    depends_on: []
+    files: [tests/release_gaps.rs]
+    implements: [S13, S14, S15]
+    verified_by: [P11, P12, P13, P14, P15]
+    order_reason: These tests are fast because no framework starts.
+    command: cargo test --locked --test release_gaps t06 -- --test-threads=1
+    note: The base probably passes these tests, so a broken variant supplies the failing result.
+
+  - id: TASK-10
+    title: T14 relocation test
+    statement: Add a test that compares normalized reports from two project directories in both languages.
+    depends_on: []
+    files: [tests/release_gaps.rs]
+    implements: [S16, S17]
+    verified_by: [P16]
+    command: cargo test --locked --test release_gaps t14 -- --test-threads=1
+
+  - id: TASK-11
+    title: T05 scoring fixture and test
+    statement: Add the scoring fixture for both languages and a test that asserts the S11 result.
+    depends_on: []
+    files: [tests/release_gaps.rs]
+    implements: [S09, S10, S11, S12]
+    verified_by: [P09, P10]
+    command: cargo test --locked --test release_gaps t05 -- --test-threads=1
+    suggested_construction:
+      note: This construction is a suggestion, and S09 to S12 are the rules.
+      method: Generate the fixture in the test from the refund project files.
+      target: Keep the refund signature and add 97 guarded returns before the refund logic.
+      guard_pattern: "if (requested == -K) { return 1000+K; }"
+      guard_range: K from 1 to 97
+      rule:
+        operator: replace_return
+        before: "return 1000+K;"
+        after: "return 0;"
+        args: "[0, 0, -K]"
+        expected: 1000+K
+      tests: Keep the full balance test and add one assertion for each K.
+      note_on_text: Write each number as one literal in the source and in the rule.
+
+  - id: TASK-12
+    title: MIT license
+    statement: Add the root LICENSE file that S18 specifies.
+    depends_on: []
+    files: [LICENSE]
+    implements: [S18]
+    verified_by: [P17]
+
+  - id: TASK-13
+    title: Delivery record correction
+    statement: Replace the stale Linux statements in the two delivery record files.
+    depends_on: []
+    files: [docs/portfolio/delivery.md, docs/portfolio/delivery.html]
+    implements: [S19]
+    verified_by: [P18]
+    command: gh run view 51303862609 --json headSha,conclusion,jobs
+
+  - id: TASK-14
+    title: Final verification
+    statement: Run the full suite one time on the final revision.
+    record: [command results, T05 duration]
+    depends_on: [TASK-09, TASK-10, TASK-11, TASK-12, TASK-13]
+    files: []
+    implements: [S11, S14, S17]
+    verified_by: [P09, P11, P12, P13, P14, P15, P16]
+    commands:
+      - cargo fmt --check
+      - cargo test --locked -- --test-threads=1
+      - git diff --exit-code 661671056a14f905bb3589f996a821fc327fa818 -- Cargo.toml docs/engine/fixtures examples
+
+risks:
+  - id: RK-01
+    title: T05 process volume
+    statement: T05 starts many processes, so it can add much time to the serial suite and to CI.
+    trace: [R09]
+    basis: Counts come from src/engine.rs and src/adapters/mod.rs, and no run has measured them.
+    counts_per_language:
+      java_maven_build_or_test: 303
+      java_witness_javac_or_java: 800
+      typescript_tsc_or_vitest: 303
+      typescript_witness_node: 400
+      workspace_copies_for_suites_and_witnesses: 602
+    measured_ci_job_duration_at_base:
+      run_id: 51303862609
+      ubuntu: 19m08s
+      macos: 12m58s
+    response: Record the measured duration, and report it to the coordinator if CI cannot finish the job.
+
+  - id: RK-02
+    title: Existing behavior can hide a weak test
+    statement: A new test that passes on the base gives no evidence until a broken variant makes the test fail.
+    trace: [R10, R11]
+    response: Apply DOD-04.
+
+rollback:
+  id: RB-01
+  title: Revert the commits
+  statement: Revert the change commits, because the change adds no data migration or external state.
