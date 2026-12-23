@@ -1,0 +1,17 @@
+ts	phase	decision	why	evidence	result
+2026-12-23T16:06:00Z	route	Use sd-delivery for this change	The work changes tests, license files, and delivery records	/tmp/sd-skills/sd-mode/SKILL.md	open
+2026-12-23T16:06:10Z	runtime	Keep coordinator model grok-4.7	This runtime is Grok Build, not Claude Code, Codex, or Antigravity	/tmp/sd-skills/sd-delivery/references/model-roles.md	limitation recorded
+2026-12-23T16:06:20Z	runtime	Assign specification to claude-sonnet-5-6	Standard role is the nearest available model for bounded artifact writing	bc-4194c30d-f2ed-5fd9-a449-4f6dd4c125e9	assigned
+2026-12-23T16:07:00Z	investigate	Confirm T05 T06 and T14 gaps on 6616710	Coordinator reran the proposal checks against current tests and CLI	docs/_plan/business_rule_mutation_testing_proposal.html	gaps confirmed
+2026-12-23T16:07:30Z	investigate	Keep six pilots out of this change	The repository has no permitted pilot projects or reserved defects	docs/foundation/plan.yaml	open release blocker
+2026-12-23T16:08:00Z	spec	Accept release-gaps YAML artifacts	Files parse, traces resolve, and T05 construction passed a five-mutant spike	docs/release-gaps/requirements.yaml	VERIFIED
+2026-12-23T16:08:10Z	spec	Require CLI run evidence for T06	validate tests cannot show that a test process did not start	docs/release-gaps/specification.yaml	accepted
+2026-12-23T16:08:20Z	spec	Update delivery.html with delivery.md	Both files still say Linux Phase 2 is pending	docs/portfolio/delivery.html	accepted
+2026-12-23T16:08:30Z	spec	Leave Time4J LGPL notice for a later publication decision	The notice does not block this private-repository change	docs/release-gaps/requirements.yaml	open
+2026-12-23T16:08:40Z	spec	Use independent review after implementation	The plan named the coordinator as reviewer, which cannot give an independent verdict	/tmp/sd-skills/sd-review/SKILL.md	accepted
+2026-12-23T17:35:00Z	status	Keep the implementation worker until its final suite finished	The worker was still running T05 and the serial suite	bc-66ec676c-9fda-5d37-9a51-669bb1951e71	completed
+2026-12-23T17:35:10Z	implement	Accept implementation evidence for T05 T06 T14 LICENSE and delivery records	Local serial suite passed 64 tests with 0 failures and 0 ignored	/tmp/release-gaps-final.log	pending independent review
+2026-12-23T17:35:20Z	docs	Add CONTRIBUTING.md for setup tests and pull requests	Kane required a contributing guide and forbade an invented code of conduct	CONTRIBUTING.md	open
+2026-12-23T17:35:30Z	scope	Leave the local-LLM inspect-and-mutate flow unimplemented	Kane said not to implement that later product flow in this change	README.md	open product gap
+2026-12-23T17:52:00Z	review	Accept independent review with no findings	Reviewer re-ran T06 T14 license and delivery checks and proposed VERIFIED	bc-0dd572b0-34d6-5d23-9c1e-0945f8a3e7ea	VERIFIED
+2026-12-23T17:52:10Z	review	Drop zero findings	The review reported no findings to drop	bc-0dd572b0-34d6-5d23-9c1e-0945f8a3e7ea	dropped 0

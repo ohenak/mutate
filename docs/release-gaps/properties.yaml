@@ -1,0 +1,168 @@
+feature: release-gaps
+specification_file: docs/release-gaps/specification.yaml
+
+properties:
+  - id: P09
+    title: Critical survivors override the aggregate score
+    statement: A run with 98 of 100 kills fails with exit 1 when the two survivors are critical.
+    requirements: [R09]
+    specification: [S09, S11]
+    refines: [P04]
+    acceptance: [T05]
+    inputs: The Java scoring fixture and the TypeScript scoring fixture.
+    preconditions: S09 and S10 hold, and the real toolchain is available.
+    observable: The command exits 1, and the report matches each expected field in S11.
+    failure_boundary: A score of 98.0 cannot give a PASS verdict while a critical fault survives.
+    broken_variant: Temporarily compute the verdict from the aggregate score against the normal threshold.
+    broken_result: The command exits 0, and the test fails.
+    note: >-
+      The policy sets critical to 100, so the unit test high_aggregate_score_cannot_hide_critical_survivors
+      covers the separate critical guard in src/policy.rs.
+    planned_test: {file: tests/release_gaps.rs, filter: t05}
+
+  - id: P10
+    title: Scoring fixture has 100 distinct confirmed faults
+    statement: Each scoring fixture gives 100 distinct confirmed mutants from fixture bytes that do not change between uses.
+    requirements: [R09]
+    specification: [S09, S10, S12]
+    refines: [P04]
+    acceptance: [T05]
+    inputs: The 100 rules, the target function, and the fixture tests for each language.
+    preconditions: The fixture is new or newly generated.
+    observable:
+      - The validate command reports rule_count 100 and mutant_count 100.
+      - The report has 100 mutants and no UNCONFIRMED or INCOMPLETE rule.
+      - Two generator calls give identical bytes, if the fixture uses a generator.
+    failure_boundary: A shared mutant, an unconfirmed witness, or an undetected normal fault fails the check.
+    broken_variant: Temporarily remove the detection assertion for one normal fault.
+    broken_result: The report has 97 kills, and the test fails.
+    planned_test: {file: tests/release_gaps.rs, filter: t05}
+
+  - id: P11
+    title: Duplicate key rejection
+    statement: A plan with a duplicate key exits 2 with INVALID_PLAN and starts no test process.
+    requirements: [R10]
+    specification: [S13, S14, S15]
+    refines: [P01]
+    acceptance: [T06]
+    inputs: The duplicate_key case for each language.
+    preconditions: The control case is valid, and the shims are first on PATH.
+    observable: The results match S14, and the shim log is empty.
+    failure_boundary: An equal repeated value is still invalid input.
+    broken_variant: Temporarily let the plan parser accept a repeated key.
+    broken_result: The shim log records a start, and the test fails.
+    planned_test: {file: tests/release_gaps.rs, filter: t06}
+
+  - id: P12
+    title: Missing approval rejection
+    statement: A rule without true approval exits 2 with INVALID_PLAN and starts no test process.
+    requirements: [R10]
+    specification: [S13, S14, S15]
+    refines: [P01]
+    acceptance: [T06]
+    inputs: The approval_false case and the approval_absent case for each language.
+    preconditions: The control case is valid, and the shims are first on PATH.
+    observable: The results match S14, and the shim log is empty.
+    failure_boundary: One unapproved rule among approved rules rejects the complete plan.
+    broken_variant: Temporarily remove the approval check, or default an absent approval to true.
+    broken_result: The shim log records a start, and the test fails.
+    planned_test: {file: tests/release_gaps.rs, filter: t06}
+
+  - id: P13
+    title: Path escape rejection
+    statement: A module path that leaves the project exits 2 with INVALID_PLAN and starts no test process.
+    requirements: [R10]
+    specification: [S13, S14, S15]
+    refines: [P01]
+    acceptance: [T06]
+    inputs: The path_escape case for each language.
+    preconditions:
+      - The file outside the project exists, parses, and satisfies each rule of the plan.
+      - The shims are first on PATH.
+    observable: The results match S14, the shim log is empty, and the outside file keeps its bytes.
+    failure_boundary: A valid target outside the project is still invalid input.
+    broken_variant: Temporarily remove both module containment checks in src/plan.rs.
+    broken_result: The shim log records a start, and the test fails.
+    planned_test: {file: tests/release_gaps.rs, filter: t06}
+
+  - id: P14
+    title: Ambiguous match rejection
+    statement: A before text with two matching nodes exits 2 with STALE_TARGET and starts no test process.
+    requirements: [R10]
+    specification: [S13, S14, S15]
+    refines: [P01]
+    acceptance: [T06]
+    inputs: The ambiguous_match case for each language.
+    preconditions:
+      - The changed source parses, and the first matching node satisfies the operator rules.
+      - The shims are first on PATH.
+    observable: The results match S14, and the shim log is empty.
+    failure_boundary: Exactly one matching node is valid, and two matching nodes are invalid.
+    broken_variant: Temporarily accept the first matching node.
+    broken_result: The shim log records a start, and the test fails.
+    planned_test: {file: tests/release_gaps.rs, filter: t06}
+
+  - id: P15
+    title: Process observation detects a start
+    statement: The shim log records a test process start when the plan is valid.
+    requirements: [R10]
+    specification: [S15]
+    refines: [P01]
+    acceptance: [T06]
+    inputs: The control case for each language.
+    preconditions: The shim setup is the same as in each rejection case.
+    observable: The command exits 3, and the log records an mvn start for Java or a node start for TypeScript.
+    failure_boundary: An empty log in the control case makes each empty rejection log invalid evidence.
+    broken_variant: Temporarily omit the shim directory from the child PATH.
+    broken_result: The control log is empty, and the test fails.
+    planned_test: {file: tests/release_gaps.rs, filter: t06}
+
+  - id: P16
+    title: Directory relocation invariance
+    statement: Two runs from different project directories give equal normalized reports.
+    requirements: [R11]
+    specification: [S16, S17]
+    refines: [P02]
+    acceptance: [T14]
+    inputs: Two copies of the reference project for each language.
+    preconditions: The copies have identical bytes, and the real toolchain is available.
+    observable:
+      - Each run matches expected_in_each_run in S16.
+      - The normalized reports are equal.
+      - Neither normalized report contains either absolute project path.
+    failure_boundary: Two equal incomplete reports fail the check.
+    broken_variant: Temporarily hash the absolute module path into the mutant ID in src/plan.rs.
+    broken_result: The mutant IDs differ, and the test fails.
+    planned_test: {file: tests/release_gaps.rs, filter: t14}
+
+  - id: P17
+    title: License file content
+    statement: The root LICENSE file has the MIT title, the Kane Ho copyright line, and the standard MIT terms.
+    requirements: [R12]
+    specification: [S18]
+    inputs: The LICENSE file at the repository root.
+    preconditions: The working tree holds the final revision.
+    observable: Each command exits 0, and a reviewer finds no difference from the standard MIT text.
+    commands:
+      - test "$(head -n 1 LICENSE)" = "MIT License"
+      - rg -x 'Copyright \(c\) 2026 Kane Ho' LICENSE
+      - rg -F 'Permission is hereby granted, free of charge' LICENSE
+      - rg -F 'THE SOFTWARE IS PROVIDED "AS IS"' LICENSE
+    failure_boundary: An absent file, another holder, or changed license terms fails the check.
+    broken_variant: Run the commands on the base revision, which has no LICENSE file.
+    broken_result: The first command exits with a nonzero code.
+
+  - id: P18
+    title: Delivery record matches the measured run
+    statement: The delivery record files cite the measured Linux success and have no pending Linux Phase 2 statement.
+    requirements: [R13]
+    specification: [S19]
+    inputs: docs/portfolio/delivery.md, docs/portfolio/delivery.html, and GitHub Actions run 51303862609.
+    preconditions: The GitHub Actions run is readable, or S19 holds the measured facts.
+    observable: The first command finds no match, and the second command finds the run ID in both files.
+    commands:
+      - "! rg -n 'has not been re-run on Linux|re-verification remains pending|Linux Phase 2 re-run' docs/portfolio/delivery.md docs/portfolio/delivery.html"
+      - "rg -c 51303862609 docs/portfolio/delivery.md docs/portfolio/delivery.html"
+    failure_boundary: A remaining pending statement or a claim without the run ID and revision fails the check.
+    broken_variant: Run the commands on the base revision.
+    broken_result: The first command finds the stale statements and exits with a nonzero code.
