@@ -120,3 +120,23 @@ test assemble_writes_only_the_approved_rules ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.02s
 exit: 0
 
+## TASK-21 P23-P29 P31 S39
+$ cargo test --locked --test agent_providers -- --test-threads=1 auth_options consent isolation billing login credential unapproved failure
+running 14 tests
+test auth_options_accept_api_as_the_default_value ... ok
+test auth_options_reject_incompatible_values_before_any_start ... ok
+test billing_variables_do_not_reach_the_vendor ... ok
+test consent_is_required_before_any_start_or_send ... ok
+test credential_placeholder_does_not_change_the_answer ... ok
+test credential_values_stay_out_of_each_channel ... ok
+test failure_of_a_missing_vendor_names_the_install_page ... ok
+test failure_of_a_vendor_gives_a_recovery_action ... ok
+test failure_of_an_api_reports_the_status_and_keeps_existing_files ... ok
+test isolation_keeps_the_request_out_of_arguments_and_the_project ... ok
+test isolation_timeout_stops_the_process_group ... ok
+test login_check_accepts_a_claude_subscription_token ... ok
+test login_check_fails_closed ... ok
+test unapproved_candidates_come_from_each_response_path ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 12.65s
+exit: 0
+

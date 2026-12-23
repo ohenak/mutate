@@ -133,3 +133,108 @@ test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; 
 error: test failed, to rerun pass `--test agent_providers`
 exit: 101
 
+## TASK-21 P23-P29 P31: subscription transport
+$ cargo test --locked --test agent_providers -- --test-threads=1 auth_options consent isolation billing login credential unapproved failure
+running 13 tests
+test auth_options_accept_api_as_the_default_value ... FAILED
+test auth_options_reject_incompatible_values_before_any_start ... FAILED
+test billing_variables_do_not_reach_the_vendor ... FAILED
+test consent_is_required_before_any_start_or_send ... FAILED
+test credential_values_stay_out_of_each_channel ... FAILED
+test failure_of_a_missing_vendor_names_the_install_page ... FAILED
+test failure_of_a_vendor_gives_a_recovery_action ... FAILED
+test failure_of_an_api_reports_the_status_and_keeps_existing_files ... ok
+test isolation_keeps_the_request_out_of_arguments_and_the_project ... FAILED
+test isolation_timeout_stops_the_process_group ... FAILED
+test login_check_accepts_a_claude_subscription_token ... FAILED
+test login_check_fails_closed ... FAILED
+test unapproved_candidates_come_from_each_response_path ... FAILED
+failures:
+---- auth_options_accept_api_as_the_default_value stdout ----
+thread 'auth_options_accept_api_as_the_default_value' (17542) panicked at tests/agent_providers.rs:545:9:
+assertion `left == right` failed: unknown option: --auth
+  left: Some(2)
+ right: Some(0)
+---- auth_options_reject_incompatible_values_before_any_start stdout ----
+thread 'auth_options_reject_incompatible_values_before_any_start' (17553) panicked at tests/agent_providers.rs:522:9:
+gpt ["--auth", "oauth", "--endpoint", "http://127.0.0.1:34373/v1/chat/completions"]: unknown option: --auth
+---- billing_variables_do_not_reach_the_vendor stdout ----
+thread 'billing_variables_do_not_reach_the_vendor' (17559) panicked at tests/agent_providers.rs:739:9:
+assertion `left == right` failed: unknown option: --auth
+  left: Some(2)
+ right: Some(0)
+---- consent_is_required_before_any_start_or_send stdout ----
+thread 'consent_is_required_before_any_start_or_send' (17564) panicked at tests/agent_providers.rs:313:9:
+expected "--allow-external-send": unknown option: --auth
+---- credential_values_stay_out_of_each_channel stdout ----
+thread 'credential_values_stay_out_of_each_channel' (17569) panicked at tests/agent_providers.rs:840:9:
+assertion `left == right` failed
+  left: Some(2)
+ right: Some(0)
+---- failure_of_a_missing_vendor_names_the_install_page stdout ----
+thread 'failure_of_a_missing_vendor_names_the_install_page' (17574) panicked at tests/agent_providers.rs:313:9:
+expected "https://": unknown option: --auth
+---- failure_of_a_vendor_gives_a_recovery_action stdout ----
+thread 'failure_of_a_vendor_gives_a_recovery_action' (17579) panicked at tests/agent_providers.rs:313:9:
+expected "quota reached": unknown option: --auth
+---- isolation_keeps_the_request_out_of_arguments_and_the_project stdout ----
+thread 'isolation_keeps_the_request_out_of_arguments_and_the_project' (17595) panicked at tests/agent_providers.rs:580:13:
+assertion `left == right` failed: unknown option: --auth
+  left: Some(2)
+ right: Some(0)
+---- isolation_timeout_stops_the_process_group stdout ----
+thread 'isolation_timeout_stops_the_process_group' (17600) panicked at tests/agent_providers.rs:313:9:
+expected "--timeout-seconds": unknown option: --auth
+---- login_check_accepts_a_claude_subscription_token stdout ----
+thread 'login_check_accepts_a_claude_subscription_token' (17605) panicked at tests/agent_providers.rs:817:5:
+assertion `left == right` failed: unknown option: --auth
+  left: Some(2)
+ right: Some(0)
+---- login_check_fails_closed stdout ----
+thread 'login_check_fails_closed' (17610) panicked at tests/agent_providers.rs:313:9:
+expected "codex login": unknown option: --auth
+---- unapproved_candidates_come_from_each_response_path stdout ----
+thread 'unapproved_candidates_come_from_each_response_path' (17615) panicked at tests/agent_providers.rs:921:13:
+assertion `left == right` failed: codex: unknown option: --auth
+  left: Some(2)
+ right: Some(0)
+failures:
+    auth_options_accept_api_as_the_default_value
+    auth_options_reject_incompatible_values_before_any_start
+    billing_variables_do_not_reach_the_vendor
+    consent_is_required_before_any_start_or_send
+    credential_values_stay_out_of_each_channel
+    failure_of_a_missing_vendor_names_the_install_page
+    failure_of_a_vendor_gives_a_recovery_action
+    isolation_keeps_the_request_out_of_arguments_and_the_project
+    isolation_timeout_stops_the_process_group
+    login_check_accepts_a_claude_subscription_token
+    login_check_fails_closed
+    unapproved_candidates_come_from_each_response_path
+test result: FAILED. 1 passed; 12 failed; 0 ignored; 0 measured; 2 filtered out; finished in 1.54s
+error: test failed, to rerun pass `--test agent_providers`
+exit: 101
+
+## TASK-21 S39: a short placeholder key must not change the answer
+$ cargo test --locked --test agent_providers -- --test-threads=1 credential_placeholder billing
+running 2 tests
+test billing_variables_do_not_reach_the_vendor ... FAILED
+test credential_placeholder_does_not_change_the_answer ... FAILED
+failures:
+---- billing_variables_do_not_reach_the_vendor stdout ----
+thread 'billing_variables_do_not_reach_the_vendor' (18675) panicked at tests/agent_providers.rs:739:9:
+assertion `left == right` failed: invalid candidate JSON: expected value at line 1 column 247; run generate again or select another --model
+  left: Some(2)
+ right: Some(0)
+---- credential_placeholder_does_not_change_the_answer stdout ----
+thread 'credential_placeholder_does_not_change_the_answer' (18694) panicked at tests/agent_providers.rs:1025:5:
+assertion `left == right` failed: candidate "RF-01" does not apply: INVALID_PLAN: Invalid expected value for return type; correct the saved response /tmp/.tmpTbM6ro/proposals.json.rejected.json and run rulemut agent import
+  left: Some(2)
+ right: Some(0)
+failures:
+    billing_variables_do_not_reach_the_vendor
+    credential_placeholder_does_not_change_the_answer
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.30s
+error: test failed, to rerun pass `--test agent_providers`
+exit: 101
+
