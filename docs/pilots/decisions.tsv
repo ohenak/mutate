@@ -1,0 +1,9 @@
+ts	phase	decision	why	evidence	result
+2026-12-23T18:06:00Z	route	Use the investigation playbook	The work is an evaluation with records and no product behavior change	/tmp/sd-skills/sd-mode/playbooks/investigation.md	accepted
+2026-12-23T18:10:00Z	select	Use Commons Lang, Commons Math, and Commons Codec	Each project has Apache-2.0, Defects4J defects, and documented rules	docs/pilots/report.md	accepted
+2026-12-23T18:10:10Z	select	Use es-toolkit, date-fns, and Zod	Each project has MIT, a cited historical defect, and TypeScript sources	docs/pilots/report.md	accepted
+2026-12-23T18:11:00Z	select	Reject es-toolkit issue 2259 as a defect	A collaborator closed the issue and kept the current rank formula	https://github.com/toss/es-toolkit/issues/2259	accepted
+2026-12-23T18:12:00Z	setup	Build scratch harnesses from fixed revisions	Original Defects4J trees do not compile on OpenJDK 21	/tmp/pilot-logs/lang-numberutils.log	accepted
+2026-12-23T18:16:00Z	rulemut	Stop Rulemut after validate exit 2	Each defect target is outside the CLI signature or export rules	docs/pilots/report.md	failed
+2026-12-23T18:18:00Z	agent	Write coding-agent tests without a paid model API	The task forbids a paid model call	docs/pilots/report.md	completed
+2026-12-23T18:21:00Z	claim	Claim no comparative benefit	Reserved defects stayed undetected and Rulemut wrote no patch	docs/pilots/report.md	accepted
