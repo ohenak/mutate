@@ -41,9 +41,9 @@ This continuation searched each same project for another cited historical defect
 | Java 1 | Apache Commons Lang | `NumberUtils.isNumber(String)` | Defects4J Lang-24, LANG-664 | Comparison completed |
 | Java 2 | Apache Commons Math | `MathUtils.gcd(int, int)` | Defects4J Math-94, MATH-238 | Comparison completed |
 | Java 3 | Apache Commons Codec | none found | Defects4J Codec-13, CODEC-184 | Blocked by signature limits |
-| TypeScript 1 | es-toolkit | none accepted | PR 2279 `percentile`; issue 2225 `round` | Blocked by signature limits |
+| TypeScript 1 | es-toolkit | `deburr(str: string)` | PR 2124, non-Latin letters | Comparison completed |
 | TypeScript 2 | date-fns | `hoursToMinutes(hours: number)` | commit `c0aa54cc`, negative conversion | Comparison completed |
-| TypeScript 3 | Zod | none accepted | issue 6027 `toJSONSchema` | Blocked by signature limits |
+| TypeScript 3 | Zod | `floatSafeRemainder(val: number, step: number)` | issue 5792, PR 5793 | Comparison completed |
 
 ## Completed comparisons
 
@@ -57,17 +57,17 @@ That assertion stayed outside the development tests.
 
 Development tests ran twice on the fixed harness.
 Both runs passed 51 tests.
-PIT 1.17.4 killed 285 of 360 mutants, 79.2 percent.
+PIT 1.17.4 killed 286 of 361 mutants, 79.2 percent.
 The coding-agent patch added 13 lines.
 After that patch, PIT killed 287 of 361 mutants, 79.5 percent.
-The score stayed below 90 percent.
 
 On the buggy snapshot, 51 development tests passed.
 The coding-agent tests also passed.
 The reserved test failed with `isNumber(String) LANG-664 failed`.
 
 `rulemut validate` exited 0.
-`rulemut run` exited 0 and killed 2 of 2 rule mutants.
+`rulemut run` used the original 51 tests and exited 0.
+The run killed 2 of 2 rule mutants.
 `rulemut improve` exited 0.
 The improve report states `No confirmed survivors eligible for improvement`.
 Rulemut wrote no new test file.
@@ -84,17 +84,43 @@ That assertion stayed outside the development tests.
 PIT found 0 tests while `MathUtilsTest.suite()` remained.
 The scratch harness then removed that suite method.
 Development tests then passed 42 tests on two runs.
-PIT killed 228 of 304 mutants, 75.0 percent.
+PIT killed 241 of 304 mutants, 79.3 percent.
 The coding-agent patch added 12 lines.
-After that patch, PIT killed 231 of 304 mutants, 76.0 percent.
-The score stayed below 90 percent.
+After that patch, PIT killed 242 of 304 mutants, 79.6 percent.
+PIT counts a timeout as a kill.
 
 On the buggy snapshot, the development tests passed.
 The coding-agent tests also passed.
 The reserved test failed with `expected:<98304> but was:<3440640>`.
 
 `rulemut validate` exited 0.
-`rulemut run` exited 0 and killed 2 of 2 rule mutants.
+`rulemut run` used the original 42 tests and exited 0.
+The run killed 2 of 2 rule mutants.
+`rulemut improve` exited 0 and wrote no new test file.
+The Rulemut patch detected no reserved defect.
+
+### es-toolkit PR 2124
+
+The fixed revision is `43e1118884e07cebdf1e767038f6e7f697fa27ec`.
+The buggy revision is `4504e985a433fe1e348d803a233b2c02d41e4b3c`.
+Quoted from the pull request: `deburr('한국어')` returned decomposed Hangul jamo.
+The reserved tests are the Hangul and Cyrillic cases added by that pull request.
+Those tests stayed outside the development tests.
+
+Development tests ran twice.
+Both runs passed 7 tests.
+StrykerJS 10.1.1 detected 161 of 185 mutants, 87.0 percent.
+The coding-agent patch added 10 lines.
+After that patch, StrykerJS still detected 161 of 185 mutants.
+
+On the buggy snapshot, the development tests passed.
+The coding-agent tests also passed.
+The reserved Hangul test failed.
+The reserved Cyrillic test failed with received `"Мои краи"`.
+
+`rulemut validate` exited 0.
+`rulemut run` used the original 7 tests and exited 0.
+The run killed 2 of 2 rule mutants.
 `rulemut improve` exited 0 and wrote no new test file.
 The Rulemut patch detected no reserved defect.
 
@@ -115,40 +141,54 @@ After that patch, StrykerJS still detected 2 of 2 mutants.
 On the buggy snapshot, the development tests passed.
 The coding-agent tests also passed.
 The reserved test failed on `hoursToMinutes(-1.11)`.
+The observed value was `-67`.
+The expected value was `-66`.
 
 `rulemut validate` exited 0.
-`rulemut run` exited 0 and killed 1 of 1 rule mutant.
+`rulemut run` used the original 3 tests and exited 0.
+The run killed 1 of 1 rule mutant.
 `rulemut improve` exited 0 and wrote no new test file.
 The Rulemut patch detected no reserved defect.
 
-## Blocked projects
+### Zod issue 5792
+
+The fixed revision is `5b7ed214526cb5a7cc508aec236603ff79ae9579`.
+The buggy revision is `2564caa440e690fd3ad58ce55fdff0fe073d6cc0`.
+Quoted from the issue: `z.number().multipleOf(1e-7).safeParse(2.5e-7)` returned success.
+The reserved test checks that `floatSafeRemainder(2.5e-7, 1e-7)` is not 0.
+That test stayed outside the development tests.
+
+The harness copied the `floatSafeRemainder` function from the snapshot.
+Development tests ran twice.
+Both runs passed 3 tests.
+StrykerJS 10.1.1 detected 3 of 10 mutants, 30.0 percent.
+The coding-agent patch added 9 lines.
+After that patch, StrykerJS detected 8 of 10 mutants, 80.0 percent.
+
+On the buggy snapshot, the development tests passed.
+The coding-agent tests also passed.
+The reserved test failed because the remainder was `0`.
+
+`rulemut validate` exited 0.
+`rulemut run` used the original 3 tests and exited 0.
+The run killed 1 of 1 rule mutant.
+`rulemut improve` exited 0 and wrote no new test file.
+The Rulemut patch detected no reserved defect.
+
+## Blocked project
 
 ### Commons Codec
 
 All 18 Defects4J Codec patches were read.
 No patched method is a `public static` method with only `int`, `long`, `double`, `boolean`, or `String` types.
+Codec-18 changes `StringUtils.equals(CharSequence, CharSequence)`.
+`CharSequence` is outside the Java type limits.
 The reserved target remains `DoubleMetaphone.isDoubleMetaphoneEqual`.
 Command: `rulemut validate` on that target.
 Result: exit 2, `Target must name exactly one function`.
 
-### es-toolkit
-
-The reserved target `percentile` takes `readonly number[]`.
-Issue 2225 is a cited defect on `round`.
-Quoted from `src/math/round.ts`: `export function round(value: number, precision = 0): number`.
-Command: `rulemut validate` on `round`.
-Result: exit 2, `Unsupported TypeScript parameter`.
-Issue 1053 is a cited defect on `words`.
-`words` returns `string[]`, which the CLI rejects.
-No accepted target with a cited historical defect was found.
-
-### Zod
-
-The reserved target `toJSONSchema` is not a top-level function with the supported types.
-Command: `rulemut validate` on `toJSONSchema`.
-Result: exit 2, `Unsupported TypeScript return type`.
-`prettifyError` takes a failure object.
-No accepted target with a cited historical defect was found.
+The first es-toolkit and Zod targets stayed outside the limits.
+Those projects later supplied other cited defects on supported targets.
 
 ## Setup facts
 
@@ -157,14 +197,14 @@ Rulemut Java runs used OpenJDK 21 because the generated witness uses `var`.
 The Rulemut Java copies used JUnit Jupiter annotations.
 JUnit 3 failure stacks on this host lack `invokeTestMethod`.
 The date-fns harness added `src/constants/index.js` so Node can resolve the `.js` import.
-The date-fns typecheck used `skipLibCheck` and `@types/node`.
+The TypeScript Rulemut copies used `skipLibCheck` and `@types/node`.
 These harness changes are scratch setup.
 They are not product code.
 
 ## Comparative result
 
-Three projects completed the Rulemut comparison.
-Three projects stayed blocked by the current signature limits.
+Five projects completed the Rulemut comparison.
+Commons Codec stayed blocked by the current signature limits.
 Development tests missed each reserved defect in the completed projects.
 Coding-agent patches also missed each reserved defect.
 `rulemut improve` wrote no new tests because every approved rule mutant was already killed.

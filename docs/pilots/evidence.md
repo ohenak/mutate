@@ -19,13 +19,19 @@ The interpretation is in `docs/pilots/report.md`.
 
 | Harness | Tool | Killed or detected | Total | Score |
 |---|---|---|---|---|
-| Commons Lang development | PIT | 285 | 360 | 79.2 percent |
+| Commons Lang development | PIT | 286 | 361 | 79.2 percent |
 | Commons Lang after agent tests | PIT | 287 | 361 | 79.5 percent |
-| Commons Math development | PIT | 228 | 304 | 75.0 percent |
-| Commons Math after agent tests | PIT | 231 | 304 | 76.0 percent |
+| Commons Math development | PIT | 241 | 304 | 79.3 percent |
+| Commons Math after agent tests | PIT | 242 | 304 | 79.6 percent |
+| es-toolkit `deburr` development | StrykerJS | 161 | 185 | 87.0 percent |
+| es-toolkit `deburr` after agent tests | StrykerJS | 161 | 185 | 87.0 percent |
 | date-fns development | StrykerJS | 2 | 2 | 100 percent |
 | date-fns after agent tests | StrykerJS | 2 | 2 | 100 percent |
+| Zod `floatSafeRemainder` development | StrykerJS | 3 | 10 | 30.0 percent |
+| Zod `floatSafeRemainder` after agent tests | StrykerJS | 8 | 10 | 80.0 percent |
 
+PIT counts a timeout as a kill.
+StrykerJS detected counts include killed and timeout mutants.
 Math PIT first reported no coverage while `MathUtilsTest.suite()` remained.
 The later Math scores use the harness without that suite method.
 
@@ -35,8 +41,11 @@ The later Math scores use the harness without that suite method.
 |---|---|---|---|---|
 | `NumberUtils.isNumber` | exit 0 | exit 0, PASS | exit 0, no new tests | 100 percent |
 | `MathUtils.gcd` | exit 0 | exit 0, PASS | exit 0, no new tests | 100 percent |
+| `deburr` | exit 0 | exit 0, PASS | exit 0, no new tests | 100 percent |
 | `hoursToMinutes` | exit 0 | exit 0, PASS | exit 0, no new tests | 100 percent |
+| `floatSafeRemainder` | exit 0 | exit 0, PASS | exit 0, no new tests | 100 percent |
 
+Each Rulemut run used the original development tests.
 Each improve report states `No confirmed survivors eligible for improvement`.
 
 ## Blocked validate results
@@ -56,7 +65,11 @@ Each improve report states `No confirmed survivors eligible for improvement`.
 |---|---|---|---|---|
 | Commons Lang | 51 passed | passed | LANG-664 failure | no new tests |
 | Commons Math | 42 passed | passed | expected 98304, observed 3440640 | no new tests |
-| date-fns | 3 passed | passed | `-1.11` assertion failed | no new tests |
+| es-toolkit | 7 passed | passed | Hangul and Cyrillic failures | no new tests |
+| date-fns | 3 passed | passed | `-1.11` observed `-67` | no new tests |
+| Zod | 3 passed | passed | remainder observed `0` | no new tests |
+
+Reserved tests passed on each fixed snapshot.
 
 ## Earlier first-round scores
 

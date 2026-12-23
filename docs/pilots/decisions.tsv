@@ -7,8 +7,9 @@ ts	phase	decision	why	evidence	result
 2026-12-23T18:40:10Z	select	Use MATH-238 on MathUtils.gcd	The method is public static and uses only int types	https://issues.apache.org/jira/browse/MATH-238	accepted
 2026-12-23T18:41:00Z	select	Use the hoursToMinutes negative conversion defect	The function is a top-level export with number types	https://github.com/date-fns/date-fns/commit/c0aa54cc317b4f0525ac84aa4f7be63bd3bcbdba	accepted
 2026-12-23T18:42:00Z	block	Keep Commons Codec blocked	No Defects4J Codec patch changes a supported static signature	docs/pilots/evidence.md	blocked
-2026-12-23T18:43:00Z	block	Keep es-toolkit blocked	round has a default parameter and words returns an array	docs/pilots/evidence.md	blocked
-2026-12-23T18:43:10Z	block	Keep Zod blocked	toJSONSchema is not a supported top-level function	docs/pilots/evidence.md	blocked
-2026-12-23T18:45:00Z	setup	Run Rulemut Java copies on OpenJDK 21	The generated witness uses var, which OpenJDK 8 rejects	/tmp/pilot-work/out/lang-run	accepted
+2026-12-23T18:55:00Z	select	Use PR 2124 on deburr	The function is a top-level export with string types	https://github.com/toss/es-toolkit/pull/2124	accepted
+2026-12-23T18:55:10Z	select	Use issue 5792 on floatSafeRemainder	The function is a top-level export with number types	https://github.com/colinhacks/zod/issues/5792	accepted
+2026-12-23T18:45:00Z	setup	Run Rulemut Java copies on OpenJDK 21	The generated witness uses var, which OpenJDK 8 rejects	/tmp/pilot-work/out/lang-run-orig	accepted
 2026-12-23T18:46:00Z	setup	Annotate Rulemut Java tests with JUnit Jupiter	JUnit 3 failure stacks on this host lack invokeTestMethod	docs/pilots/report.md	accepted
-2026-12-23T18:50:00Z	claim	Claim no comparative benefit	Reserved defects stayed undetected and improve wrote no new tests	docs/pilots/report.md	accepted
+2026-12-23T19:04:00Z	rulemut	Run Rulemut on original tests only	Coding-agent tests stay outside the Rulemut copy	docs/pilots/evidence.md	accepted
+2026-12-23T19:08:00Z	claim	Claim no comparative benefit	Reserved defects stayed undetected and improve wrote no new tests	docs/pilots/report.md	accepted

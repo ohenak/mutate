@@ -35,9 +35,10 @@ The records are in `docs/pilots/report.md`.
 ## Run Rulemut on a supported target
 
 1. Use OpenJDK 21 for Java Rulemut runs.
-2. Run `rulemut validate`, `rulemut run`, and `rulemut improve` on a separate copy.
-3. Keep reserved tests outside that copy.
-4. Record the exit code and the report verdict.
+2. Copy the snapshot and the original tests to a separate folder.
+3. Keep coding-agent tests and reserved tests outside that folder.
+4. Run `rulemut validate`, `rulemut run`, and `rulemut improve`.
+5. Record the exit code and the report verdict.
 
 ## Check reserved defects
 
