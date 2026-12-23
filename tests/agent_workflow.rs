@@ -10,7 +10,7 @@ fn workflow_and_bindings() {
     let p = dir.path();
     std::fs::write(
         p.join("source.ts"),
-        "export function refund(a:number,b:number,c:number){return c;}",
+        "export function refund(a:number,b:number,c:number):number{return c;}",
     )
     .unwrap();
     std::fs::write(p.join("rules.json"), plan_fixture().to_string()).unwrap();
@@ -92,7 +92,7 @@ fn rejects_source_as_independent_evidence() {
     let p = d.path();
     std::fs::write(
         p.join("source.ts"),
-        "export function refund(a:number,b:number,c:number){return c;}",
+        "export function refund(a:number,b:number,c:number):number{return c;}",
     )
     .unwrap();
     std::fs::write(
@@ -141,7 +141,7 @@ fn rejects_malformed_candidates_and_tampered_proposals() {
     let p = d.path();
     std::fs::write(
         p.join("source.ts"),
-        "export function refund(a:number,b:number,c:number){return c;}",
+        "export function refund(a:number,b:number,c:number):number{return c;}",
     )
     .unwrap();
     std::fs::write(p.join("plan.json"), plan_fixture().to_string()).unwrap();
@@ -615,7 +615,7 @@ fn spawn_mock_http_server(bind_addr: &str, status: u16, response_body: String) -
 fn prepare_test_request(dir: &std::path::Path) -> serde_json::Value {
     std::fs::write(
         dir.join("source.ts"),
-        "export function refund(a:number,b:number,c:number){return c;}",
+        "export function refund(a:number,b:number,c:number):number{return c;}",
     )
     .unwrap();
     std::fs::write(dir.join("rules.json"), plan_fixture().to_string()).unwrap();
@@ -832,7 +832,7 @@ fn generate_command_provider() {
     std::fs::write(
         &script_path,
         format!(
-            "import json, sys\nreq = json.load(sys.stdin)\nassert req['schema_version'] == 1\nprint({:?})\n",
+            "import json, sys\nreq = json.load(sys.stdin)\nassert req['schema_version'] == 2\nprint({:?})\n",
             resp
         ),
     )
@@ -1217,4 +1217,213 @@ fn generate_and_approve_accepts_phase2_typed_rules_and_operators() {
     assert_eq!(approved["rule"]["approved"], true);
     assert_eq!(approved["rule"]["operator"], "negate_condition");
     assert_eq!(approved["rule"]["args"].as_array().unwrap().len(), 4);
+}
+
+fn repo(path: &str) -> String {
+    format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))
+}
+
+fn sha256(content: &str) -> String {
+    use sha2::Digest;
+    format!("{:x}", sha2::Sha256::digest(content.as_bytes()))
+}
+
+fn empty_template(dir: &std::path::Path, example: &str) -> (String, String, String) {
+    let mut plan: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(repo(&format!("examples/{example}/rules.json"))).unwrap(),
+    )
+    .unwrap();
+    plan["rules"] = json!([]);
+    let module = plan["module"].as_str().unwrap().to_owned();
+    let source = std::fs::read_to_string(repo(&format!("examples/{example}/{module}"))).unwrap();
+    let target = dir.join(&module);
+    std::fs::create_dir_all(target.parent().unwrap()).unwrap();
+    std::fs::write(target, &source).unwrap();
+    let plan_path = dir.join("rules.json");
+    std::fs::write(&plan_path, plan.to_string()).unwrap();
+    (plan_path.to_str().unwrap().into(), module, source)
+}
+
+#[test]
+fn source_only_request_binds_the_inspected_source() {
+    for example in ["java", "typescript"] {
+        let d = tempfile::tempdir().unwrap();
+        let (plan, module, source) = empty_template(d.path(), example);
+        let out = d.path().join("request.json");
+        let request = agent::execute(&args(&["prepare", &plan, "--out", out.to_str().unwrap()]))
+            .expect("prepare must not need a business document");
+        assert_eq!(request["schema_version"], 2);
+        assert_eq!(request["documents"], json!([]));
+        assert_eq!(request["source"], source);
+        assert_eq!(
+            request["source_ref"],
+            json!({"path": module, "digest": sha256(&source)})
+        );
+    }
+}
+
+#[test]
+fn source_only_request_rejects_missing_or_unsafe_modules() {
+    let d = tempfile::tempdir().unwrap();
+    std::fs::write(
+        d.path().join("outside.ts"),
+        "export function f(): number { return 1; }",
+    )
+    .unwrap();
+    let project = d.path().join("project");
+    std::fs::create_dir(&project).unwrap();
+    std::os::unix::fs::symlink(d.path().join("outside.ts"), project.join("link.ts")).unwrap();
+    for module in ["absent.ts", "../outside.ts", "link.ts"] {
+        let mut plan = plan_fixture();
+        plan["module"] = json!(module);
+        let plan_path = project.join("rules.json");
+        std::fs::write(&plan_path, plan.to_string()).unwrap();
+        let out = project.join("request.json");
+        assert!(
+            agent::execute(&args(&[
+                "prepare",
+                plan_path.to_str().unwrap(),
+                "--out",
+                out.to_str().unwrap(),
+            ]))
+            .is_err(),
+            "accepted module {module}"
+        );
+        assert!(!out.exists());
+    }
+}
+
+#[test]
+fn citation_binds_to_source_or_document_only() {
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    let path = |s: &str| p.join(s).to_str().unwrap().to_owned();
+    let request = prepare_test_request(p);
+    let source = &request["source_ref"];
+    let document = json!({"path": request["documents"][0]["path"], "digest": request["documents"][0]["digest"]});
+    let import = |name: &str, citation: &serde_json::Value, request: &serde_json::Value| {
+        let mut response = valid_candidate_response(request);
+        response["candidates"][0]["citations"] = json!([citation]);
+        std::fs::write(path("citation-request.json"), request.to_string()).unwrap();
+        std::fs::write(path("citation-response.json"), response.to_string()).unwrap();
+        agent::execute(&args(&[
+            "import",
+            &path("citation-response.json"),
+            "--request",
+            &path("citation-request.json"),
+            "--out",
+            &path(name),
+        ]))
+    };
+    for (name, citation) in [("source.json", source), ("document.json", &document)] {
+        import(name, citation, &request).expect("a bound citation must pass");
+        agent::execute(&args(&[
+            "approve",
+            &path(name),
+            "--id",
+            "RF-01",
+            "--reviewer",
+            "Owner",
+            "--out",
+            &path(&format!("approval-{name}")),
+        ]))
+        .expect("a bound citation must pass approval");
+    }
+    for (name, citation) in [
+        (
+            "forged-digest.json",
+            json!({"path": source["path"], "digest": document["digest"]}),
+        ),
+        (
+            "forged-path.json",
+            json!({"path": "other.ts", "digest": source["digest"]}),
+        ),
+    ] {
+        assert!(import(name, &citation, &request).is_err(), "{name}");
+        assert!(!p.join(name).exists());
+    }
+    let changed_source = "export function refund(a:number):number{return a;}";
+    for (name, key, value) in [
+        ("edited-path.json", "path", json!("other.ts")),
+        (
+            "edited-digest.json",
+            "digest",
+            json!(sha256(changed_source)),
+        ),
+    ] {
+        let mut edited = request.clone();
+        edited["source_ref"][key] = value;
+        let citation = edited["source_ref"].clone();
+        assert!(import(name, &citation, &edited).is_err(), "{name}");
+    }
+}
+
+#[test]
+fn citation_request_version_1_asks_for_a_new_prepare() {
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    let path = |s: &str| p.join(s).to_str().unwrap().to_owned();
+    let request = prepare_test_request(p);
+    let response = valid_candidate_response(&request);
+    let mut old = request.clone();
+    old["schema_version"] = json!(1);
+    old.as_object_mut().unwrap().remove("source_ref");
+    std::fs::write(path("old.json"), old.to_string()).unwrap();
+    std::fs::write(path("response.json"), response.to_string()).unwrap();
+    let error = agent::execute(&args(&[
+        "import",
+        &path("response.json"),
+        "--request",
+        &path("old.json"),
+        "--out",
+        &path("proposals.json"),
+    ]))
+    .unwrap_err();
+    assert!(error.contains("agent prepare"), "{error}");
+}
+
+#[test]
+fn instructions_define_the_response_contract() {
+    let d = tempfile::tempdir().unwrap();
+    let (plan, _, _) = empty_template(d.path(), "java");
+    let out = d.path().join("request.json");
+    let request =
+        agent::execute(&args(&["prepare", &plan, "--out", out.to_str().unwrap()])).unwrap();
+    let instructions = request["instructions"].as_str().unwrap();
+    for item in [
+        "source_ref",
+        "schema_version",
+        "candidates",
+        "rule",
+        "rationale",
+        "uncertainty",
+        "citations",
+        "id",
+        "severity",
+        "before",
+        "after",
+        "args",
+        "expected",
+        "approved",
+        "operator",
+        "^[A-Z][A-Z0-9]*-[0-9]+$",
+        "critical",
+        "high",
+        "normal",
+        "\"limit\"",
+        "IllegalArgumentException",
+        "RangeError",
+        "exception",
+        "message",
+        "omit_term",
+        "boundary",
+        "replace_return",
+        "negate_condition",
+        "swap_arithmetic",
+        "swap_logical",
+        "remove_conditional",
+        "exactly one",
+    ] {
+        assert!(instructions.contains(item), "instructions omit {item}");
+    }
 }
