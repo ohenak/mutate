@@ -690,7 +690,12 @@ fn isolation_timeout_stops_the_process_group() {
             status,
             &format!("sleep 60 & echo $! > '{}'; wait", s.arg(&pid_file)),
         );
+        let started = std::time::Instant::now();
         let output = s.subscribe(provider, &["--timeout-seconds", "1"], "proposals.json");
+        assert!(
+            started.elapsed().as_secs() < 20,
+            "{executable} ran past its timeout"
+        );
         s.rejected(&output, "proposals.json", "--timeout-seconds");
         let pid = s.record(&pid_file);
         let stat = fs::read_to_string(format!("/proc/{}/stat", pid.trim())).unwrap_or_default();
@@ -1026,4 +1031,77 @@ fn credential_placeholder_does_not_change_the_answer() {
     let candidate = &read_json(&s.path("proposals.json"))["candidates"][0];
     assert_eq!(candidate["rationale"], "Refund limit");
     assert_eq!(candidate["rule"]["expected"], "limit");
+}
+
+/// Run the README command that contains this text, with sandbox paths and the local endpoint.
+fn run_readme_example(s: &Sandbox, marker: &str, endpoint: &str) -> Output {
+    let readme =
+        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md")).unwrap();
+    let line = readme
+        .lines()
+        .find(|l| l.starts_with("cargo run --locked -- agent generate") && l.contains(marker))
+        .unwrap_or_else(|| panic!("README has no generate example with {marker}"));
+    let line = line
+        .replace("/tmp/", &s.arg(""))
+        .replace("http://127.0.0.1:8080/v1/chat/completions", endpoint)
+        .replacen("cargo run --locked --", env!("CARGO_BIN_EXE_rulemut"), 1);
+    Command::new("sh")
+        .args(["-c", &line])
+        .env(
+            "PATH",
+            format!("{}:{}", s.arg("guard"), std::env::var("PATH").unwrap()),
+        )
+        .env("LOCAL_LLM_KEY", "sentinel-local-key")
+        .env_remove("OPENAI_API_KEY")
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn extension_examples_in_the_readme_work() {
+    let s = Sandbox::new("typescript");
+    let server = Server::chat(&s.answer());
+    let endpoint = run_readme_example(&s, "--api-key-env LOCAL_LLM_KEY", &server.url);
+    assert_eq!(endpoint.status.code(), Some(0), "{}", text(&endpoint));
+    assert!(server.requests()[0].contains("Authorization: Bearer sentinel-local-key"));
+    let approved = |output: &Output| {
+        serde_json::from_slice::<Value>(&output.stdout).unwrap()["candidates"][0]["rule"]
+            ["approved"]
+            .clone()
+    };
+    assert_eq!(approved(&endpoint), false);
+
+    fs::write(s.path("response.json"), s.answer()).unwrap();
+    let command = run_readme_example(&s, "--provider command", &server.url);
+    assert_eq!(command.status.code(), Some(0), "{}", text(&command));
+    assert_eq!(approved(&command), false);
+
+    let invalid = s.propose("this is not JSON", "invalid.json");
+    s.rejected(&invalid, "invalid.json", "JSON");
+}
+
+#[test]
+fn local_only_guards_stop_each_external_start() {
+    let mut s = Sandbox::new("typescript");
+    for key in KEYS {
+        s.set(key, "sentinel-key");
+    }
+    for provider in ["gpt", "claude", "grok", "gemini"] {
+        let output = s.generate(provider, &["--allow-external-send"], "proposals.json");
+        assert_eq!(output.status.code(), Some(2));
+    }
+    for (provider, _) in VENDORS {
+        let output = s.subscribe(provider, &[], "proposals.json");
+        assert_eq!(output.status.code(), Some(2));
+    }
+    let log = s.guard_log();
+    assert_eq!(log.matches("curl external").count(), 4, "{log}");
+    for vendor in [
+        "codex login status",
+        "claude auth status",
+        "grok --prompt-file",
+    ] {
+        assert!(log.contains(vendor), "{log}");
+    }
+    fs::remove_file(s.path("guard.log")).unwrap();
 }

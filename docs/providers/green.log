@@ -140,3 +140,11 @@ test unapproved_candidates_come_from_each_response_path ... ok
 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 12.65s
 exit: 0
 
+## TASK-19 TASK-22 P34 P35
+$ cargo test --locked --test agent_providers -- --test-threads=1 extension local_only
+running 2 tests
+test extension_examples_in_the_readme_work ... ok
+test local_only_guards_stop_each_external_start ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.34s
+exit: 0
+

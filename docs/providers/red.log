@@ -238,3 +238,18 @@ test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 14 filtered out;
 error: test failed, to rerun pass `--test agent_providers`
 exit: 101
 
+## TASK-19 P34, TASK-21 P35: README examples and guards
+$ cargo test --locked --test agent_providers -- --test-threads=1 extension local_only
+running 2 tests
+test extension_examples_in_the_readme_work ... FAILED
+test local_only_guards_stop_each_external_start ... ok
+failures:
+---- extension_examples_in_the_readme_work stdout ----
+thread 'extension_examples_in_the_readme_work' (19807) panicked at tests/agent_providers.rs:1038:28:
+README has no generate example with --api-key-env LOCAL_LLM_KEY
+failures:
+    extension_examples_in_the_readme_work
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.28s
+error: test failed, to rerun pass `--test agent_providers`
+exit: 101
+
