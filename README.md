@@ -45,10 +45,10 @@ Select one provider:
 
 | Provider | Names | API key variable | Default API model | Subscription CLI |
 | --- | --- | --- | --- | --- |
-| GPT | `gpt`, `openai` | `OPENAI_API_KEY` | `gpt-4o-mini` | `codex` |
-| Claude | `claude`, `anthropic` | `ANTHROPIC_API_KEY` | `claude-sonnet-4-20250514` | `claude` |
+| GPT | `gpt`, `openai` | `OPENAI_API_KEY` | `gpt-6-luna` | `codex` |
+| Claude | `claude`, `anthropic` | `ANTHROPIC_API_KEY` | `claude-sonnet-5-6` | `claude` |
 | Grok | `grok` | `XAI_API_KEY` | `grok-4.7` | `grok` |
-| Gemini | `gemini` | `GEMINI_API_KEY` | `gemini-2.5-flash` | None |
+| Gemini | `gemini` | `GEMINI_API_KEY` | `gemini-3.5-flash-lite` | None |
 | Local command | `command` | None | None | None |
 
 Vendors retire models. If the vendor rejects the default model, give a current model with `--model`.
@@ -82,7 +82,7 @@ Then add `--auth subscription`:
 cargo run --locked -- agent generate /tmp/request.json --provider gpt --auth subscription --timeout-seconds 300 --allow-external-send --out /tmp/proposals.json
 ```
 
-The vendor CLI selects its own model unless you give `--model`. The default timeout is 60 seconds, which can be too short for a vendor CLI.
+The vendor CLI selects its own model unless you give `--model`. The default timeout is 300 seconds for an API run and a subscription run. The default timeout is 60 seconds for a command run.
 
 Rulemut starts the vendor CLI in a temporary directory and removes the API key variables of that vendor. It does not read vendor credential files.
 

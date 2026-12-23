@@ -77,8 +77,8 @@ Rulemut does not pass `--bare` to Claude, because bare mode skips the subscripti
 
 | Item | Specification | Implementation | Reason |
 | --- | --- | --- | --- |
-| `S25` | New default models | `gpt-4o-mini`, `claude-sonnet-4-20250514`, and `gemini-2.5-flash` stay | Coordinator override 3 |
-| `S26` | Default timeout of 300 seconds | 60 seconds for each provider | Coordinator override 4 |
+| `S25` | New default models | `gpt-6-luna`, `claude-sonnet-5-6`, `grok-4.7`, and `gemini-3.5-flash-lite` | Independent review finding F1 |
+| `S26` | Default timeout of 300 seconds | 300 seconds for API and subscription runs, and 60 seconds for command | Independent review finding F2 |
 | `S28` | Extra isolation flags for Codex, Claude, and Grok | Rulemut passes only the documented flags from coordinator override 2 | Vendor CLIs are not installed, and extra flags are unverified |
 | `S28` | `--ignore-user-config` and `--ignore-rules` for Codex | Both arguments are absent | Coordinator override 2, and a keyring login can fail with `--ignore-user-config` |
 | `S29` | Empty working directory | The Grok prompt file sits beside that directory | The request must stay out of the process arguments |
@@ -86,4 +86,4 @@ Rulemut does not pass `--bare` to Claude, because bare mode skips the subscripti
 ## Open conditions
 
 - `DOD-11`: no real provider path has a check.
-- The retirement date of the default model `claude-sonnet-4-20250514` was June 15, 2026. A live Claude API run needs `--model`.
+- A live provider path still needs an account owner check under `DOD-11`.

@@ -301,3 +301,11 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 17 filtered out;
 
 error: test failed, to rerun pass `--test agent_providers`
 exit: 101
+
+$ cargo test --locked --test agent_workflow api_provider_names_send_the_specified_request -- --exact --nocapture
+assertion failed: openai left Some("gpt-4o-mini") right Some("gpt-6-luna")
+exit: 101
+
+$ cargo test --locked --test agent_providers api_provider_uses_the_specified_default_timeout -- --exact --nocapture
+default API timeout is not 300: --max-time 60
+exit: 101

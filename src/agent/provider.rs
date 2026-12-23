@@ -35,10 +35,10 @@ impl ProviderKind {
 
     fn default_model(self) -> &'static str {
         match self {
-            Self::OpenAi => "gpt-4o-mini",
-            Self::Anthropic => "claude-sonnet-4-20250514",
+            Self::OpenAi => "gpt-6-luna",
+            Self::Anthropic => "claude-sonnet-5-6",
             Self::Grok => "grok-4.7",
-            Self::Gemini => "gemini-2.5-flash",
+            Self::Gemini => "gemini-3.5-flash-lite",
             Self::Command => "",
         }
     }
@@ -217,7 +217,8 @@ fn parse_generate_args(args: &[String]) -> Result<GenerateArgs, String> {
             }
             n
         }
-        None => 60,
+        None if provider == ProviderKind::Command => 60,
+        None => 300,
     };
 
     if provider == ProviderKind::Command {

@@ -212,3 +212,10 @@ test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 exit: 0
 $ cargo run --locked --quiet -- agent prepare examples/java/rules.json --out /tmp/rulemut-source-only-request-green.json
 exit: 0
+
+$ cargo test --locked --test agent_workflow -- --test-threads=1
+24 passed
+exit: 0
+$ cargo test --locked --test agent_providers -- --test-threads=1
+19 passed
+exit: 0

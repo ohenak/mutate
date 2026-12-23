@@ -548,6 +548,37 @@ fn auth_options_accept_api_as_the_default_value() {
 }
 
 #[test]
+fn api_provider_uses_the_specified_default_timeout() {
+    let mut s = Sandbox::new("typescript");
+    s.set("XAI_API_KEY", "sentinel-xai");
+    let curl = Command::new("sh")
+        .args(["-c", "command -v curl"])
+        .output()
+        .unwrap();
+    let real = String::from_utf8(curl.stdout).unwrap().trim().to_owned();
+    script(
+        &s.path("bin/curl"),
+        &format!(
+            "printf '%s\\n' \"$@\" > '{}'\nexec '{}' \"$@\"",
+            s.arg("curl.args"),
+            real
+        ),
+    );
+    let server = Server::chat(&s.answer());
+    let output = s.generate("grok", &["--endpoint", &server.url], "proposals.json");
+    assert_eq!(output.status.code(), Some(0), "{}", text(&output));
+    let args = s.record("curl.args");
+    assert!(
+        args.lines().any(|line| line == "300"),
+        "default API timeout is not 300: {args}"
+    );
+    assert!(
+        !args.lines().any(|line| line == "60"),
+        "default API timeout stayed 60: {args}"
+    );
+}
+
+#[test]
 fn consent_is_required_before_any_start_or_send() {
     let mut s = Sandbox::new("typescript");
     for key in KEYS {
