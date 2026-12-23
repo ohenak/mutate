@@ -97,14 +97,16 @@ pub(crate) fn read(p: &str) -> Result<Value, String> {
     parse_unique_bytes(&fs::read(p).map_err(|e| e.to_string())?)
 }
 pub(crate) fn save(p: &str, v: &Value) -> Result<Value, String> {
+    save_text(p, &serde_json::to_string_pretty(v).unwrap())?;
+    Ok(v.clone())
+}
+pub(crate) fn save_text(p: &str, text: &str) -> Result<(), String> {
     let mut f = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(p)
-        .map_err(|e| e.to_string())?;
-    f.write_all(serde_json::to_string_pretty(v).unwrap().as_bytes())
-        .map_err(|e| e.to_string())?;
-    Ok(v.clone())
+        .map_err(|e| format!("cannot create {p}: {e}"))?;
+    f.write_all(text.as_bytes()).map_err(|e| e.to_string())
 }
 fn opt(a: &[String], n: &str) -> Result<String, String> {
     let xs: Vec<_> = a.windows(2).filter(|x| x[0] == n).collect();
@@ -251,6 +253,39 @@ pub(crate) fn check_request(v: &Value) -> Result<(), String> {
     }
     Ok(())
 }
+/// Run the engine validation for each candidate on a temporary copy of the request source.
+fn check_source(candidates: &Value, request: &Value) -> Result<(), String> {
+    let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
+    let mut plan = request["plan_template"].clone();
+    let module = dir.path().join(plan["module"].as_str().unwrap());
+    fs::create_dir_all(module.parent().unwrap()).map_err(|e| e.to_string())?;
+    fs::write(module, request["source"].as_str().unwrap()).map_err(|e| e.to_string())?;
+    let plan_path = dir.path().join("rulemut-candidate.json");
+    for c in candidates.as_array().unwrap() {
+        plan["rules"] = json!([approved(&c["rule"])]);
+        fs::write(&plan_path, plan.to_string()).map_err(|e| e.to_string())?;
+        rulemut::validate(&plan_path)
+            .map_err(|e| format!("candidate {} does not apply: {e}", c["rule"]["id"]))?;
+    }
+    Ok(())
+}
+fn approved(rule: &Value) -> Value {
+    let mut rule = rule.clone();
+    rule["approved"] = json!(true);
+    rule
+}
+pub(crate) fn parse_response(text: &str) -> Result<Value, String> {
+    parse_unique_bytes(strip_code_fence(text).as_bytes())
+        .map_err(|e| format!("invalid candidate JSON: {e}"))
+}
+pub(crate) fn strip_code_fence(s: &str) -> &str {
+    let trimmed = s.trim();
+    trimmed
+        .strip_prefix("```")
+        .and_then(|rest| rest.split_once('\n'))
+        .and_then(|(_, inner)| inner.strip_suffix("```"))
+        .map_or(trimmed, str::trim)
+}
 pub(crate) fn build_proposals(request: &Value, response: &Value) -> Result<Value, String> {
     check_request(request)?;
     fields(response, &["schema_version", "candidates"])?;
@@ -258,6 +293,7 @@ pub(crate) fn build_proposals(request: &Value, response: &Value) -> Result<Value
         return Err("unsupported response version".into());
     }
     candidates(&response["candidates"], request)?;
+    check_source(&response["candidates"], request)?;
     let mut cs = response["candidates"]
         .as_array()
         .ok_or("missing candidates")?
@@ -318,7 +354,7 @@ pub fn execute(a: &[String]) -> Result<Value, String> {
         }
         "import" => {
             let request = read(&opt(a, "--request")?)?;
-            let response = read(input)?;
+            let response = parse_response(&fs::read_to_string(input).map_err(|e| e.to_string())?)?;
             let v = build_proposals(&request, &response)?;
             save(&out, &v)
         }
@@ -354,11 +390,9 @@ pub fn execute(a: &[String]) -> Result<Value, String> {
                 .iter()
                 .find(|c| c["rule"]["id"] == id)
                 .ok_or("unknown candidate")?;
-            let mut rule = c["rule"].clone();
-            rule["approved"] = json!(true);
             save(
                 &out,
-                &json!({"schema_version":1,"candidate_digest":hash(c),"request_digest":p["request_digest"],"citations":c["citations"],"reviewer":reviewer,"timestamp_unix":std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs(),"rule":rule}),
+                &json!({"schema_version":1,"candidate_digest":hash(c),"request_digest":p["request_digest"],"citations":c["citations"],"reviewer":reviewer,"timestamp_unix":std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs(),"rule":approved(&c["rule"])}),
             )
         }
         _ => Err("unknown agent command".into()),

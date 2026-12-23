@@ -1545,3 +1545,94 @@ fn api_provider_rejects_a_truncated_answer() {
         assert!(!std::path::Path::new(&out).exists());
     }
 }
+
+#[test]
+fn source_check_rejects_the_set_and_saves_the_response() {
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    let path = |s: &str| p.join(s).to_str().unwrap().to_owned();
+    std::fs::write(
+        p.join("source.ts"),
+        "export function pick(a: number, b: number): number { if (a > b) return a; if (b > 5) return a; return b; }",
+    )
+    .unwrap();
+    let mut plan = plan_fixture();
+    plan["function"] = json!("pick");
+    std::fs::write(p.join("rules.json"), plan.to_string()).unwrap();
+    let request = agent::execute(&args(&[
+        "prepare",
+        &path("rules.json"),
+        "--out",
+        &path("request.json"),
+    ]))
+    .unwrap();
+    let candidate = |id: &str, before: &str, args: serde_json::Value| {
+        json!({
+            "rule": {"id": id, "severity": "high", "before": before, "after": "return 0;",
+                "args": args, "expected": 2, "approved": false, "operator": "replace_return"},
+            "rationale": "Return the selected value", "uncertainty": "none",
+            "citations": [request["source_ref"]]
+        })
+    };
+    let valid = candidate("OK-01", "return b;", json!([1, 2]));
+    for (name, bad, code) in [
+        (
+            "absent",
+            candidate("BAD-01", "return q;", json!([1, 2])),
+            "STALE_TARGET",
+        ),
+        (
+            "ambiguous",
+            candidate("BAD-02", "return a;", json!([1, 2])),
+            "STALE_TARGET",
+        ),
+        (
+            "arguments",
+            candidate("BAD-03", "return b;", json!(["1", "2"])),
+            "INVALID_PLAN",
+        ),
+    ] {
+        let response = json!({"schema_version": 1, "candidates": [valid, bad]});
+        std::fs::write(path("response.json"), response.to_string()).unwrap();
+        let command = format!("cat > /dev/null; cat '{}'", path("response.json"));
+        let out = path(&format!("{name}.json"));
+        let generate = || {
+            agent::execute(&args(&[
+                "generate",
+                &path("request.json"),
+                "--provider",
+                "command",
+                "--provider-cmd",
+                &command,
+                "--out",
+                &out,
+            ]))
+        };
+        let error = generate().expect_err(name);
+        assert!(
+            error.contains(bad["rule"]["id"].as_str().unwrap()),
+            "{error}"
+        );
+        assert!(error.contains(code), "{error}");
+        assert!(!std::path::Path::new(&out).exists());
+        let rejected = format!("{out}.rejected.json");
+        let saved: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&rejected).unwrap()).unwrap();
+        assert_eq!(saved, response);
+
+        std::fs::write(&rejected, "keep").unwrap();
+        assert!(generate().is_err());
+        assert_eq!(std::fs::read_to_string(&rejected).unwrap(), "keep");
+
+        assert!(agent::execute(&args(&[
+            "import",
+            &path("response.json"),
+            "--request",
+            &path("request.json"),
+            "--out",
+            &out,
+        ]))
+        .is_err());
+        assert!(!std::path::Path::new(&out).exists());
+    }
+}

@@ -50,3 +50,31 @@ test workflow_and_bindings ... ok
 test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.38s
 exit: 0
 
+## TASK-17 P30
+$ cargo test --locked --test agent_workflow -- --test-threads=1
+running 22 tests
+test api_provider_names_send_the_specified_request ... ok
+test api_provider_rejects_a_truncated_answer ... ok
+test citation_binds_to_source_or_document_only ... ok
+test citation_request_version_1_asks_for_a_new_prepare ... ok
+test compare_preserves_invalid_business_report_and_rejects_malformed_variants ... ok
+test generate_and_approve_accepts_phase2_typed_rules_and_operators ... ok
+test generate_command_provider ... ok
+test generate_enforces_import_validation_and_citations ... ok
+test generate_openai_anthropic_gemini_via_loopback ... ok
+test generate_rejects_missing_api_key_and_never_leaks_secret ... ok
+test generate_rejects_non_loopback_without_allow_external_send ... ok
+test instructions_define_the_response_contract ... ok
+test native_score_does_not_change_business_verdict ... ok
+test pit_detected_statuses_match_native_contract ... ok
+test pit_native_score_counts_every_status ... ok
+test rejects_malformed_candidates_and_tampered_proposals ... ok
+test rejects_malformed_native_and_business_reports ... ok
+test rejects_source_as_independent_evidence ... ok
+test source_check_rejects_the_set_and_saves_the_response ... ok
+test source_only_request_binds_the_inspected_source ... ok
+test source_only_request_rejects_missing_or_unsafe_modules ... ok
+test workflow_and_bindings ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+exit: 0
+

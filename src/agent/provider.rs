@@ -303,19 +303,6 @@ fn curl_config_value(s: &str) -> Result<String, String> {
     Ok(out)
 }
 
-fn strip_code_fences(s: &str) -> &str {
-    let trimmed = s.trim();
-    if let Some(rest) = trimmed.strip_prefix("```") {
-        if let Some(newline_idx) = rest.find('\n') {
-            let inner = &rest[newline_idx + 1..];
-            if let Some(body) = inner.trim_end().strip_suffix("```") {
-                return body.trim();
-            }
-        }
-    }
-    trimmed
-}
-
 fn build_http_payload(provider: ProviderKind, model: &str, request: &Value) -> Value {
     let request_text = serde_json::to_string_pretty(request).unwrap();
     match provider {
@@ -377,7 +364,7 @@ fn run_http_provider(
     api_key: Option<&str>,
     timeout_seconds: u64,
     request: &Value,
-) -> Result<Value, String> {
+) -> Result<String, String> {
     let payload = build_http_payload(provider, model, request);
     let mut body_file = tempfile::NamedTempFile::new().map_err(|e| e.to_string())?;
     body_file
@@ -458,6 +445,7 @@ fn run_http_provider(
 
     let stdout_str = String::from_utf8(output.stdout)
         .map_err(|e| scrub_secret(format!("provider response is not UTF-8: {e}"), api_key))?;
+    let stdout_str = scrub_secret(stdout_str, api_key);
     let (body_str, code_str) = stdout_str
         .rsplit_once('\n')
         .ok_or_else(|| "missing HTTP status code from curl output".to_string())?;
@@ -466,25 +454,20 @@ fn run_http_provider(
         .parse()
         .map_err(|_| "invalid HTTP status code from curl output".to_string())?;
     if !(200..300).contains(&status_code) {
-        let scrubbed = scrub_secret(body_str.trim().to_string(), api_key);
-        let snippet: String = scrubbed.chars().take(400).collect();
+        let snippet: String = body_str.trim().chars().take(400).collect();
         return Err(format!("provider returned HTTP {status_code}: {snippet}"));
     }
 
     let envelope = super::parse_unique_bytes(body_str.as_bytes())
-        .map_err(|e| scrub_secret(format!("invalid provider JSON envelope: {e}"), api_key))?;
-    let content =
-        extract_provider_text(provider, &envelope).map_err(|e| scrub_secret(e, api_key))?;
-    let candidate_json = strip_code_fences(content);
-    super::parse_unique_bytes(candidate_json.as_bytes())
-        .map_err(|e| scrub_secret(format!("invalid candidate JSON: {e}"), api_key))
+        .map_err(|e| format!("invalid provider JSON envelope: {e}"))?;
+    extract_provider_text(provider, &envelope).map(str::to_string)
 }
 
 fn run_command_provider(
     provider_cmd: &str,
     timeout_seconds: u64,
     request: &Value,
-) -> Result<Value, String> {
+) -> Result<String, String> {
     let mut cmd = Command::new("sh");
     cmd.arg("-c")
         .arg(provider_cmd)
@@ -561,19 +544,37 @@ fn run_command_provider(
         ));
     }
 
-    super::parse_unique_bytes(&stdout_bytes)
-        .map_err(|e| format!("invalid candidate JSON from command provider: {e}"))
+    String::from_utf8(stdout_bytes).map_err(|e| format!("provider answer is not UTF-8: {e}"))
+}
+
+/// Keep a JSON answer that failed a check, so that the user does not lose a paid response.
+fn save_rejected(path: &str, answer: &str, error: String) -> String {
+    let text = super::strip_code_fence(answer);
+    if serde_json::from_str::<Value>(text).is_err() {
+        return format!("{error}; run generate again or select another --model");
+    }
+    match super::save_text(path, text) {
+        Ok(()) => {
+            format!("{error}; correct the saved response {path} and run rulemut agent import")
+        }
+        Err(e) => format!("{error}; {e}"),
+    }
 }
 
 pub(crate) fn generate(args: &[String]) -> Result<Value, String> {
     let parsed = parse_generate_args(args)?;
-    if Path::new(&parsed.out).symlink_metadata().is_ok() {
-        return Err(format!("output file already exists: {}", parsed.out));
+    let rejected = format!("{}.rejected.json", parsed.out);
+    for path in [&parsed.out, &rejected] {
+        if Path::new(path).symlink_metadata().is_ok() {
+            return Err(format!(
+                "output file already exists: {path}; select a new --out path"
+            ));
+        }
     }
     let request = super::read(&parsed.request_path)?;
     super::check_request(&request)?;
 
-    let response = if parsed.provider == ProviderKind::Command {
+    let answer = if parsed.provider == ProviderKind::Command {
         run_command_provider(
             parsed.provider_cmd.as_deref().unwrap(),
             parsed.timeout_seconds,
@@ -599,6 +600,8 @@ pub(crate) fn generate(args: &[String]) -> Result<Value, String> {
         )?
     };
 
-    let proposals = super::build_proposals(&request, &response)?;
+    let proposals = super::parse_response(&answer)
+        .and_then(|response| super::build_proposals(&request, &response))
+        .map_err(|e| save_rejected(&rejected, &answer, e))?;
     super::save(&parsed.out, &proposals)
 }
