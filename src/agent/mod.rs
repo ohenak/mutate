@@ -108,12 +108,17 @@ pub(crate) fn save_text(p: &str, text: &str) -> Result<(), String> {
         .map_err(|e| format!("cannot create {p}: {e}"))?;
     f.write_all(text.as_bytes()).map_err(|e| e.to_string())
 }
+fn opts(a: &[String], n: &str) -> Vec<String> {
+    a.windows(2)
+        .filter(|x| x[0] == n)
+        .map(|x| x[1].clone())
+        .collect()
+}
 fn opt(a: &[String], n: &str) -> Result<String, String> {
-    let xs: Vec<_> = a.windows(2).filter(|x| x[0] == n).collect();
-    if xs.len() != 1 {
-        return Err(format!("require one {n}"));
+    match opts(a, n).as_slice() {
+        [value] => Ok(value.clone()),
+        _ => Err(format!("require one {n}")),
     }
-    Ok(xs[0][1].clone())
 }
 
 /// Resolve the module and reject a path or symbolic link that leaves the plan directory.
@@ -310,6 +315,122 @@ pub(crate) fn build_proposals(request: &Value, response: &Value) -> Result<Value
     }))
 }
 
+fn check_proposals(p: &Value) -> Result<(), String> {
+    fields(
+        p,
+        &[
+            "schema_version",
+            "request",
+            "request_digest",
+            "documents",
+            "candidates",
+        ],
+    )?;
+    if p["schema_version"] != 1 {
+        return Err("unsupported proposal version".into());
+    }
+    check_request(&p["request"])?;
+    candidates(&p["candidates"], &p["request"])?;
+    if p["request_digest"] != hash(&p["request"]) || p["documents"] != p["request"]["documents"] {
+        return Err("broken request binding".into());
+    }
+    Ok(())
+}
+
+/// Build the version 1 execution plan that `plan_path` must hold for these approval records.
+fn assembled_plan(
+    proposals: &Value,
+    approvals: &[String],
+    plan_path: &str,
+) -> Result<Value, String> {
+    check_proposals(proposals)?;
+    if approvals.is_empty() {
+        return Err("require one or more --approval".into());
+    }
+    let request = &proposals["request"];
+    let mut ids = std::collections::BTreeSet::new();
+    let mut rules = vec![];
+    for path in approvals {
+        let record = read(path).map_err(|e| format!("cannot read approval {path}: {e}"))?;
+        fields(
+            &record,
+            &[
+                "schema_version",
+                "candidate_digest",
+                "request_digest",
+                "citations",
+                "reviewer",
+                "timestamp_unix",
+                "rule",
+            ],
+        )?;
+        let matches = record["schema_version"] == 1
+            && record["request_digest"] == proposals["request_digest"]
+            && proposals["candidates"].as_array().unwrap().iter().any(|c| {
+                record["candidate_digest"] == hash(c)
+                    && record["rule"] == approved(&c["rule"])
+                    && record["citations"] == c["citations"]
+            });
+        if !matches {
+            return Err(format!("approval {path} does not match the proposals"));
+        }
+        if !ids.insert(record["rule"]["id"].to_string()) {
+            return Err(format!("duplicate approval for {}", record["rule"]["id"]));
+        }
+        rules.push(record["rule"].clone());
+    }
+    let module = request["source_ref"]["path"].as_str().unwrap();
+    let source = fs::read(module_in(Path::new(plan_path), module)?).map_err(|e| e.to_string())?;
+    if request["source_ref"]["digest"] != digest(&source) {
+        return Err(format!(
+            "{module} changed after agent prepare; run rulemut agent prepare again"
+        ));
+    }
+    let mut plan = request["plan_template"].clone();
+    plan["rules"] = json!(rules);
+    Ok(plan)
+}
+
+fn assemble(proposals: &Value, approvals: &[String], out: &str) -> Result<Value, String> {
+    let plan = assembled_plan(proposals, approvals, out)?;
+    save(out, &plan)?;
+    if let Err(e) = rulemut::validate(Path::new(out)) {
+        let _ = fs::remove_file(out);
+        return Err(e.to_string());
+    }
+    let ids = |rules: &Value| -> Vec<Value> {
+        rules
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["id"].clone())
+            .collect()
+    };
+    Ok(
+        json!({"plan":out,"rule_ids":ids(&plan["rules"]),"ignored_template_rules":ids(&proposals["request"]["plan_template"]["rules"])}),
+    )
+}
+
+/// Run the engine on the assembled plan and keep the engine exit code.
+pub fn test(a: &[String]) -> Result<Value, (i32, String)> {
+    let (plan, out) = test_plan(a).map_err(|e| (2, e))?;
+    rulemut::run(Path::new(&plan), Path::new(&out)).map_err(|e| (e.exit_code, e.to_string()))
+}
+fn test_plan(a: &[String]) -> Result<(String, String), String> {
+    let input = a.first().ok_or("missing input")?;
+    flags(&a[1..], &["--approval", "--plan", "--out"])?;
+    let (plan_path, out) = (opt(a, "--plan")?, opt(a, "--out")?);
+    let (proposals, approvals) = (read(input)?, opts(a, "--approval"));
+    if !Path::new(&plan_path).exists() {
+        assemble(&proposals, &approvals, &plan_path)?;
+    } else if read(&plan_path)? != assembled_plan(&proposals, &approvals, &plan_path)? {
+        return Err(format!(
+            "{plan_path} differs from the approved rules; select a new --plan path"
+        ));
+    }
+    Ok((plan_path, out))
+}
+
 pub fn execute(a: &[String]) -> Result<Value, String> {
     let cmd = a.first().ok_or("missing agent command")?;
     if cmd == "generate" {
@@ -321,6 +442,7 @@ pub fn execute(a: &[String]) -> Result<Value, String> {
         "prepare" => vec!["--document", "--out"],
         "import" => vec!["--request", "--out"],
         "approve" => vec!["--id", "--reviewer", "--out"],
+        "assemble" => vec!["--approval", "--out"],
         _ => return Err("unknown agent command".into()),
     };
     flags(&a[2..], &allowed)?;
@@ -331,8 +453,8 @@ pub fn execute(a: &[String]) -> Result<Value, String> {
             let module_path = module_in(Path::new(input), module)?;
             let source = fs::read_to_string(&module_path).map_err(|e| e.to_string())?;
             let mut docs = vec![];
-            for x in a.windows(2).filter(|x| x[0] == "--document") {
-                let p = Path::new(&x[1]);
+            for document in opts(a, "--document") {
+                let p = Path::new(&document);
                 let content = fs::read_to_string(p).map_err(|e| e.to_string())?;
                 if content == source || fs::canonicalize(p).ok().as_ref() == Some(&module_path) {
                     return Err("source is not independent business evidence".into());
@@ -360,26 +482,7 @@ pub fn execute(a: &[String]) -> Result<Value, String> {
         }
         "approve" => {
             let p = read(input)?;
-            fields(
-                &p,
-                &[
-                    "schema_version",
-                    "request",
-                    "request_digest",
-                    "documents",
-                    "candidates",
-                ],
-            )?;
-            if p["schema_version"] != 1 {
-                return Err("unsupported proposal version".into());
-            }
-            check_request(&p["request"])?;
-            candidates(&p["candidates"], &p["request"])?;
-            if p["request_digest"] != hash(&p["request"])
-                || p["documents"] != p["request"]["documents"]
-            {
-                return Err("broken request binding".into());
-            }
+            check_proposals(&p)?;
             let id = opt(a, "--id")?;
             let reviewer = opt(a, "--reviewer")?;
             if reviewer.trim().is_empty() {
@@ -395,6 +498,7 @@ pub fn execute(a: &[String]) -> Result<Value, String> {
                 &json!({"schema_version":1,"candidate_digest":hash(c),"request_digest":p["request_digest"],"citations":c["citations"],"reviewer":reviewer,"timestamp_unix":std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs(),"rule":approved(&c["rule"])}),
             )
         }
+        "assemble" => assemble(&read(input)?, &opts(a, "--approval"), &out),
         _ => Err("unknown agent command".into()),
     }
 }

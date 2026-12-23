@@ -1636,3 +1636,158 @@ fn source_check_rejects_the_set_and_saves_the_response() {
         assert!(!std::path::Path::new(&out).exists());
     }
 }
+
+/// Prepare two approved candidates for a TypeScript project whose template has another rule.
+fn approved_project(dir: &std::path::Path) -> serde_json::Value {
+    let path = |s: &str| dir.join(s).to_str().unwrap().to_owned();
+    let (_, _, _) = empty_template(dir, "typescript");
+    let mut plan: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(path("rules.json")).unwrap()).unwrap();
+    plan["rules"] = json!([{"id": "TPL-01", "severity": "high", "before": "return requested;",
+        "after": "return prior;", "args": [10, 0, 1], "expected": 1, "approved": false,
+        "operator": "replace_return"}]);
+    std::fs::write(path("rules.json"), plan.to_string()).unwrap();
+    let request = agent::execute(&args(&[
+        "prepare",
+        &path("rules.json"),
+        "--out",
+        &path("request.json"),
+    ]))
+    .unwrap();
+    let candidate = |id: &str, before: &str, after: &str, operator: &str, args, expected| {
+        json!({"rule": {"id": id, "severity": "critical", "before": before, "after": after,
+            "args": args, "expected": expected, "approved": false, "operator": operator},
+            "rationale": "Refund limit", "uncertainty": "none", "citations": [request["source_ref"]]})
+    };
+    let response = json!({"schema_version": 1, "candidates": [
+        candidate("RF-01", "captured - prior", "captured", "omit_term", json!([10000, 7000, 3001]), json!("limit")),
+        candidate("RF-02", "requested > remaining", "requested >= remaining", "boundary", json!([10000, 0, 10000]), json!(10000)),
+    ]});
+    std::fs::write(path("response.json"), response.to_string()).unwrap();
+    agent::execute(&args(&[
+        "import",
+        &path("response.json"),
+        "--request",
+        &path("request.json"),
+        "--out",
+        &path("proposals.json"),
+    ]))
+    .unwrap();
+    for id in ["RF-01", "RF-02"] {
+        agent::execute(&args(&[
+            "approve",
+            &path("proposals.json"),
+            "--id",
+            id,
+            "--reviewer",
+            "Owner",
+            "--out",
+            &path(&format!("{id}.json")),
+        ]))
+        .unwrap();
+    }
+    plan
+}
+
+#[test]
+fn assemble_writes_only_the_approved_rules() {
+    let d = tempfile::tempdir().unwrap();
+    let path = |s: &str| d.path().join(s).to_str().unwrap().to_owned();
+    let mut expected = approved_project(d.path());
+    let summary = agent::execute(&args(&[
+        "assemble",
+        &path("proposals.json"),
+        "--approval",
+        &path("RF-02.json"),
+        "--approval",
+        &path("RF-01.json"),
+        "--out",
+        &path("plan.json"),
+    ]))
+    .unwrap();
+    assert_eq!(
+        summary,
+        json!({"plan": path("plan.json"), "rule_ids": ["RF-02", "RF-01"],
+            "ignored_template_rules": ["TPL-01"]})
+    );
+    let read = |name: &str| -> serde_json::Value {
+        serde_json::from_str(&std::fs::read_to_string(path(name)).unwrap()).unwrap()
+    };
+    expected["rules"] = json!([read("RF-02.json")["rule"], read("RF-01.json")["rule"]]);
+    assert_eq!(read("plan.json"), expected);
+    assert_eq!(
+        rulemut::validate(std::path::Path::new(&path("plan.json"))).unwrap()["rule_count"],
+        2
+    );
+    let before = std::fs::read(path("plan.json")).unwrap();
+    assert!(agent::execute(&args(&[
+        "assemble",
+        &path("proposals.json"),
+        "--approval",
+        &path("RF-01.json"),
+        "--out",
+        &path("plan.json"),
+    ]))
+    .is_err());
+    assert_eq!(std::fs::read(path("plan.json")).unwrap(), before);
+    let (code, _) = agent::test(&args(&[
+        &path("proposals.json"),
+        "--approval",
+        &path("RF-01.json"),
+        "--plan",
+        &path("plan.json"),
+        "--out",
+        &path("report"),
+    ]))
+    .unwrap_err();
+    assert_eq!(code, 2);
+}
+
+#[test]
+fn assemble_rejects_records_that_do_not_match() {
+    let d = tempfile::tempdir().unwrap();
+    let path = |s: &str| d.path().join(s).to_str().unwrap().to_owned();
+    approved_project(d.path());
+    let record: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(path("RF-01.json")).unwrap()).unwrap();
+    let assemble = |records: &[&str]| {
+        let mut command = vec!["assemble".to_string(), path("proposals.json")];
+        for name in records {
+            command.extend(["--approval".into(), path(name)]);
+        }
+        command.extend(["--out".into(), path("plan.json")]);
+        agent::execute(&command)
+    };
+    let edit = |name: &str, change: &dyn Fn(&mut serde_json::Value)| {
+        let mut edited = record.clone();
+        change(&mut edited);
+        std::fs::write(path(name), edited.to_string()).unwrap();
+    };
+    edit("edited-rule.json", &|r| r["rule"]["expected"] = json!(5));
+    edit("unapproved.json", &|r| r["rule"]["approved"] = json!(false));
+    edit("foreign-request.json", &|r| {
+        r["request_digest"] = json!(sha256("other"))
+    });
+    edit("foreign-candidate.json", &|r| {
+        r["candidate_digest"] = json!(sha256("other"))
+    });
+    for records in [
+        vec![],
+        vec!["RF-01.json", "RF-01.json"],
+        vec!["edited-rule.json"],
+        vec!["unapproved.json"],
+        vec!["foreign-request.json"],
+        vec!["foreign-candidate.json"],
+        vec!["RF-02.json", "edited-rule.json"],
+    ] {
+        assert!(assemble(&records).is_err(), "accepted {records:?}");
+        assert!(!d.path().join("plan.json").exists(), "{records:?}");
+    }
+    let source = path("src/refund.ts");
+    let original = std::fs::read_to_string(&source).unwrap();
+    std::fs::write(&source, format!("{original}// changed\n")).unwrap();
+    assert!(assemble(&["RF-01.json"]).is_err());
+    assert!(!d.path().join("plan.json").exists());
+    std::fs::write(&source, original).unwrap();
+    assemble(&["RF-01.json"]).expect("the unchanged case must pass");
+}

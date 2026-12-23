@@ -93,3 +93,43 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out;
 error: test failed, to rerun pass `--test agent_workflow`
 exit: 101
 
+## TASK-18 P32: assemble
+$ cargo test --locked --test agent_workflow -- --test-threads=1 assemble
+running 2 tests
+test assemble_rejects_records_that_do_not_match ... FAILED
+test assemble_writes_only_the_approved_rules ... FAILED
+failures:
+---- assemble_rejects_records_that_do_not_match stdout ----
+thread 'assemble_rejects_records_that_do_not_match' (8866) panicked at tests/agent_workflow.rs:1781:31:
+the unchanged case must pass: "unknown agent command"
+---- assemble_writes_only_the_approved_rules stdout ----
+thread 'assemble_writes_only_the_approved_rules' (8867) panicked at tests/agent_workflow.rs:1707:6:
+called `Result::unwrap()` on an `Err` value: "unknown agent command"
+failures:
+    assemble_rejects_records_that_do_not_match
+    assemble_writes_only_the_approved_rules
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--test agent_workflow`
+exit: 101
+
+## TASK-18 P33 DOD-09: agent test
+$ cargo test --locked --test agent_providers -- --test-threads=1 agent_test
+running 2 tests
+test agent_test_keeps_each_engine_exit_code ... FAILED
+test agent_test_runs_only_the_approved_rule_in_both_languages ... FAILED
+failures:
+---- agent_test_keeps_each_engine_exit_code stdout ----
+thread 'agent_test_keeps_each_engine_exit_code' (9448) panicked at tests/agent_providers.rs:302:9:
+assertion `left == right` failed: pass: unknown agent command
+  left: Some(2)
+ right: Some(0)
+---- agent_test_runs_only_the_approved_rule_in_both_languages stdout ----
+thread 'agent_test_runs_only_the_approved_rule_in_both_languages' (9461) panicked at tests/agent_providers.rs:27:44:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+failures:
+    agent_test_keeps_each_engine_exit_code
+    agent_test_runs_only_the_approved_rule_in_both_languages
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+error: test failed, to rerun pass `--test agent_providers`
+exit: 101
+
