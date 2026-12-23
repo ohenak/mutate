@@ -698,8 +698,8 @@ fn run_subscription(
     let prompt = format!("{SYSTEM_PROMPT}\n\n{request_text}");
     let answer_file = dir.path().join("answer.txt");
     let answer_arg = answer_file.to_str().ok_or("temporary path is not UTF-8")?;
-    // The strict Grok sandbox reads only the working directory and system paths.
-    let prompt_file = work.join("prompt.txt");
+    // Keep the Grok prompt file outside the empty working directory.
+    let prompt_file = dir.path().join("prompt.txt");
     let prompt_arg = prompt_file.to_str().ok_or("temporary path is not UTF-8")?;
     let (mut args, input) = match provider {
         ProviderKind::OpenAi => (
@@ -717,40 +717,24 @@ fn run_subscription(
         ProviderKind::Anthropic => (
             vec![
                 "-p",
-                "Read the rule request JSON on standard input, obey its instructions field, and return only the response JSON object.",
+                "Read the rule request on standard input, obey its instructions field, and return only the response JSON object.",
                 "--output-format",
                 "json",
-                "--tools",
-                "",
-                "--strict-mcp-config",
-                "--safe-mode",
-                "--no-session-persistence",
-                "--system-prompt",
-                SYSTEM_PROMPT,
             ],
-            request_text.as_str(),
+            prompt.as_str(),
         ),
         _ => {
             std::fs::write(&prompt_file, &prompt).map_err(|e| e.to_string())?;
-            let mut args = vec![
-                "--prompt-file",
-                prompt_arg,
-                "--output-format",
-                "json",
-                "--no-auto-update",
-                "--verbatim",
-                "--no-memory",
-                "--no-subagents",
-                "--disable-web-search",
-                "--max-turns",
-                "1",
-                "--sandbox",
-                "strict",
-            ];
-            for tool in ["Bash", "Edit", "Write", "Read", "Grep", "WebFetch", "MCPTool"] {
-                args.extend(["--deny", tool]);
-            }
-            (args, "")
+            (
+                vec![
+                    "--prompt-file",
+                    prompt_arg,
+                    "--output-format",
+                    "json",
+                    "--no-auto-update",
+                ],
+                "",
+            )
         }
     };
     if let Some(model) = model {

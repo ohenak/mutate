@@ -90,8 +90,9 @@ These limits apply to subscription runs:
 
 - Automated tests use local doubles. No test ran a real vendor CLI.
 - Codex can read local files in its read-only sandbox, and it loads your Codex configuration. Use trusted source only.
+- Claude `-p` can load project hooks. Rulemut does not pass `--bare`, because bare mode skips the subscription login.
 - Grok has no documented status command. An `api_key` in your Grok configuration overrides the login and can cause API charges.
-- Grok saves each run in its local session history.
+- Grok can use tools, and it saves each run in its local session history.
 - Vendor terms can restrict this use. Read the terms for your plan.
 
 #### Import a response manually

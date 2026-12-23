@@ -603,47 +603,13 @@ fn isolation_keeps_the_request_out_of_arguments_and_the_project() {
                     "--output-last-message",
                     after("--output-last-message"),
                 ],
-                "claude" => vec![
-                    "-p",
-                    after("-p"),
-                    "--output-format",
-                    "json",
-                    "--tools",
-                    "",
-                    "--strict-mcp-config",
-                    "--safe-mode",
-                    "--no-session-persistence",
-                    "--system-prompt",
-                    after("--system-prompt"),
-                ],
+                "claude" => vec!["-p", after("-p"), "--output-format", "json"],
                 _ => vec![
                     "--prompt-file",
                     after("--prompt-file"),
                     "--output-format",
                     "json",
                     "--no-auto-update",
-                    "--verbatim",
-                    "--no-memory",
-                    "--no-subagents",
-                    "--disable-web-search",
-                    "--max-turns",
-                    "1",
-                    "--sandbox",
-                    "strict",
-                    "--deny",
-                    "Bash",
-                    "--deny",
-                    "Edit",
-                    "--deny",
-                    "Write",
-                    "--deny",
-                    "Read",
-                    "--deny",
-                    "Grep",
-                    "--deny",
-                    "WebFetch",
-                    "--deny",
-                    "MCPTool",
                 ],
             };
             expected.extend(model.map_or(vec![], |m| vec!["--model", m]));
@@ -660,16 +626,14 @@ fn isolation_keeps_the_request_out_of_arguments_and_the_project() {
             assert!(!cwd.starts_with(s.path("project").canonicalize().unwrap()));
             assert!(!cwd.exists(), "the temporary directory remains");
             let listing = s.record(&format!("{executable}.generate.ls"));
-            let only_file = if executable == "grok" {
-                Path::new(after("--prompt-file"))
-                    .file_name()
-                    .unwrap()
-                    .to_str()
-                    .unwrap()
-            } else {
-                ""
-            };
-            assert_eq!(listing.trim(), only_file);
+            assert_eq!(listing.trim(), "");
+            if executable == "grok" {
+                let prompt_path = Path::new(after("--prompt-file"));
+                assert!(
+                    !prompt_path.starts_with(cwd),
+                    "the Grok prompt file is inside the working directory"
+                );
+            }
             assert_eq!(fs::read_dir(s.path("tmp")).unwrap().count(), 0);
         }
     }
