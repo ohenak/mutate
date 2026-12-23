@@ -1427,3 +1427,121 @@ fn instructions_define_the_response_contract() {
         assert!(instructions.contains(item), "instructions omit {item}");
     }
 }
+
+#[test]
+fn api_provider_names_send_the_specified_request() {
+    let _env_lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    let path = |s: &str| p.join(s).to_str().unwrap().to_owned();
+    let req = prepare_test_request(p);
+    let answer = valid_candidate_response(&req).to_string();
+    let chat = json!({"choices": [{"finish_reason": "stop", "message": {"content": answer}}]});
+    let messages =
+        json!({"stop_reason": "end_turn", "content": [{"type": "text", "text": answer}]});
+    let gemini = json!({"candidates": [{"content": {"parts": [{"text": answer}]}}]});
+    let _keys = [
+        EnvGuard::set("OPENAI_API_KEY", "sentinel-openai"),
+        EnvGuard::set("ANTHROPIC_API_KEY", "sentinel-anthropic"),
+        EnvGuard::set("XAI_API_KEY", "sentinel-xai"),
+        EnvGuard::set("GEMINI_API_KEY", "sentinel-gemini"),
+    ];
+    for (name, header, value, model, reply) in [
+        (
+            "openai",
+            "authorization",
+            "Bearer sentinel-openai",
+            Some("gpt-4o-mini"),
+            &chat,
+        ),
+        (
+            "gpt",
+            "authorization",
+            "Bearer sentinel-openai",
+            Some("gpt-4o-mini"),
+            &chat,
+        ),
+        (
+            "anthropic",
+            "x-api-key",
+            "sentinel-anthropic",
+            Some("claude-sonnet-4-20250514"),
+            &messages,
+        ),
+        (
+            "claude",
+            "x-api-key",
+            "sentinel-anthropic",
+            Some("claude-sonnet-4-20250514"),
+            &messages,
+        ),
+        (
+            "grok",
+            "authorization",
+            "Bearer sentinel-xai",
+            Some("grok-4.7"),
+            &chat,
+        ),
+        ("gemini", "x-goog-api-key", "sentinel-gemini", None, &gemini),
+    ] {
+        let server = spawn_mock_http_server("127.0.0.1:0", 200, reply.to_string());
+        let proposals = agent::execute(&args(&[
+            "generate",
+            &path("request.json"),
+            "--provider",
+            name,
+            "--endpoint",
+            &format!("http://{}/answer", server.addr),
+            "--out",
+            &path(&format!("{name}.json")),
+        ]))
+        .unwrap_or_else(|e| panic!("{name}: {e}"));
+        let captured = server.recv();
+        server.finish();
+        assert_eq!(
+            captured.headers.get(header).map(String::as_str),
+            Some(value)
+        );
+        let body: serde_json::Value = serde_json::from_str(&captured.body).unwrap();
+        assert_eq!(body["model"].as_str(), model, "{name}");
+        assert_eq!(body.get("temperature"), None, "{name}");
+        if header == "x-api-key" {
+            assert_eq!(captured.headers["anthropic-version"], "2023-06-01");
+            assert_eq!(body["max_tokens"], 16000);
+        }
+        assert!(captured
+            .body
+            .contains(req["source_ref"]["digest"].as_str().unwrap()));
+        assert_eq!(proposals["candidates"][0]["rule"]["approved"], false);
+    }
+}
+
+#[test]
+fn api_provider_rejects_a_truncated_answer() {
+    let _env_lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path();
+    let path = |s: &str| p.join(s).to_str().unwrap().to_owned();
+    let req = prepare_test_request(p);
+    let answer = valid_candidate_response(&req).to_string();
+    let chat = json!({"choices": [{"finish_reason": "length", "message": {"content": answer}}]});
+    let messages =
+        json!({"stop_reason": "max_tokens", "content": [{"type": "text", "text": answer}]});
+    for (name, reply) in [("openai", &chat), ("grok", &chat), ("anthropic", &messages)] {
+        let server = spawn_mock_http_server("127.0.0.1:0", 200, reply.to_string());
+        let out = path(&format!("{name}.json"));
+        let result = agent::execute(&args(&[
+            "generate",
+            &path("request.json"),
+            "--provider",
+            name,
+            "--endpoint",
+            &format!("http://{}/answer", server.addr),
+            "--out",
+            &out,
+        ]));
+        server.finish();
+        assert!(result.is_err(), "{name} accepted a truncated answer");
+        assert!(!std::path::Path::new(&out).exists());
+    }
+}

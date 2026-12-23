@@ -58,3 +58,24 @@ test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 12 filtered out;
 error: test failed, to rerun pass `--test agent_workflow`
 exit: 101
 
+## TASK-16 P22: aliases, grok, payload rules, truncation
+$ cargo test --locked --test agent_workflow -- --test-threads=1 api_provider
+running 2 tests
+test api_provider_names_send_the_specified_request ... FAILED
+test api_provider_rejects_a_truncated_answer ... FAILED
+failures:
+---- api_provider_names_send_the_specified_request stdout ----
+thread 'api_provider_names_send_the_specified_request' (7511) panicked at tests/agent_workflow.rs:1507:9:
+assertion `left == right` failed: openai
+  left: Some(Number(0))
+ right: None
+---- api_provider_rejects_a_truncated_answer stdout ----
+thread 'api_provider_rejects_a_truncated_answer' (7514) panicked at tests/agent_workflow.rs:1544:9:
+openai accepted a truncated answer
+failures:
+    api_provider_names_send_the_specified_request
+    api_provider_rejects_a_truncated_answer
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.03s
+error: test failed, to rerun pass `--test agent_workflow`
+exit: 101
+
