@@ -7,49 +7,67 @@ The interpretation is in `docs/pilots/report.md`.
 
 ## Host tools
 
-- OpenJDK 21.0.13 for the first Java attempts
-- OpenJDK 1.8.0_514 for the Java harnesses
+- OpenJDK 1.8.0_514 for Java development tests and PIT
+- OpenJDK 21.0.13 for Rulemut Java runs
 - Maven 3.9.9
 - Node v24.24.0
 - PIT 1.17.4
 - StrykerJS 10.1.1
 - Rulemut build from `cargo build --locked`
 
-## Observed conventional scores
+## Supported-target conventional scores
 
 | Harness | Tool | Killed or detected | Total | Score |
 |---|---|---|---|---|
-| Commons Lang development | PIT | 309 | 386 | 80 percent |
-| Commons Math development | PIT | 115 | 143 | 80 percent |
-| Commons Codec development | PIT | 332 | 565 | 59 percent |
-| es-toolkit development | StrykerJS | 37 | 40 | 92.5 percent |
-| date-fns development | StrykerJS | 5 | 7 | 71.4 percent |
-| Commons Lang after agent tests | PIT | 309 | 386 | 80 percent |
-| Commons Math after agent tests | PIT | 116 | 143 | 81 percent |
-| Commons Codec after agent tests | PIT | 332 | 565 | 59 percent |
-| es-toolkit after agent tests | StrykerJS | 37 | 40 | 92.5 percent |
-| date-fns after agent tests | StrykerJS | 5 | 7 | 71.4 percent |
+| Commons Lang development | PIT | 285 | 360 | 79.2 percent |
+| Commons Lang after agent tests | PIT | 287 | 361 | 79.5 percent |
+| Commons Math development | PIT | 228 | 304 | 75.0 percent |
+| Commons Math after agent tests | PIT | 231 | 304 | 76.0 percent |
+| date-fns development | StrykerJS | 2 | 2 | 100 percent |
+| date-fns after agent tests | StrykerJS | 2 | 2 | 100 percent |
 
-StrykerJS detected counts include killed and timeout mutants.
-Zod has no StrykerJS score.
+Math PIT first reported no coverage while `MathUtilsTest.suite()` remained.
+The later Math scores use the harness without that suite method.
 
-## Observed Rulemut validate results
+## Rulemut results on supported targets
+
+| Target | validate | run | improve | Rule score |
+|---|---|---|---|---|
+| `NumberUtils.isNumber` | exit 0 | exit 0, PASS | exit 0, no new tests | 100 percent |
+| `MathUtils.gcd` | exit 0 | exit 0, PASS | exit 0, no new tests | 100 percent |
+| `hoursToMinutes` | exit 0 | exit 0, PASS | exit 0, no new tests | 100 percent |
+
+Each improve report states `No confirmed survivors eligible for improvement`.
+
+## Blocked validate results
 
 | Target | Exit | Message |
 |---|---|---|
-| `NumberUtils.createNumber` | 2 | `Unsupported Java return type` |
-| `Fraction` constructor | 2 | `Target must name exactly one function` |
 | `DoubleMetaphone.isDoubleMetaphoneEqual` | 2 | `Target must name exactly one function` |
+| `round` | 2 | `Unsupported TypeScript parameter` |
+| `toJSONSchema` | 2 | `Unsupported TypeScript return type` |
+| `NumberUtils.createNumber` | 2 | `Unsupported Java return type` |
 | `percentile` | 2 | `Unsupported TypeScript parameter type` |
 | `differenceInCalendarDays` | 2 | `Unsupported TypeScript signature` |
 
-## Observed reserved-defect results
+## Reserved-defect results on supported targets
 
-| Project | Development tests on buggy source | Reserved tests on buggy source | Coding-agent tests on buggy source |
-|---|---|---|---|
-| Commons Lang | 81 passed | `TestLang747` error | 3 passed |
-| Commons Math | 50 passed | both digit-limit tests error | 2 passed |
-| Commons Codec | 14 passed | both reserved tests error | 2 passed |
-| es-toolkit | 11 passed | reserved NaN test failed | 12 passed |
-| date-fns | 13 passed in `America/New_York` | no project reserved test | 15 passed |
-| Zod | 192 passed on parent | parent emits unescaped `$ref` | not written |
+| Project | Development tests on buggy source | Coding-agent tests on buggy source | Reserved test on buggy source | Rulemut patch |
+|---|---|---|---|---|
+| Commons Lang | 51 passed | passed | LANG-664 failure | no new tests |
+| Commons Math | 42 passed | passed | expected 98304, observed 3440640 | no new tests |
+| date-fns | 3 passed | passed | `-1.11` assertion failed | no new tests |
+
+## Earlier first-round scores
+
+The first round measured the original reserved targets.
+Those targets failed `rulemut validate`.
+The scores below stay separate from the supported-target scores.
+
+| Harness | Tool | Killed or detected | Total | Score |
+|---|---|---|---|---|
+| Commons Lang `NumberUtils` | PIT | 309 | 386 | 80 percent |
+| Commons Math `Fraction` | PIT | 115 | 143 | 80 percent |
+| Commons Codec `DoubleMetaphone` | PIT | 332 | 565 | 59 percent |
+| es-toolkit `percentile` | StrykerJS | 37 | 40 | 92.5 percent |
+| date-fns `differenceInCalendarDays` | StrykerJS | 5 | 7 | 71.4 percent |

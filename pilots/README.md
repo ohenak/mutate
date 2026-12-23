@@ -11,6 +11,13 @@ The records are in `docs/pilots/report.md`.
 2. Build the CLI with `cargo build --locked`.
 3. Clone each upstream repository at the revision in the report.
 
+## Check signature support
+
+1. Read the target signature in the fixed source.
+2. Write a plan for that target.
+3. Run `rulemut validate rules.json`.
+4. Record exit 2 and the message when the CLI rejects the target.
+
 ## Keep reserved tests out of development
 
 1. Check out the fixed revision.
@@ -24,6 +31,13 @@ The records are in `docs/pilots/report.md`.
 2. Run PIT on each Java harness.
 3. Run StrykerJS on each TypeScript harness that can start.
 4. Record the command and the observed counts.
+
+## Run Rulemut on a supported target
+
+1. Use OpenJDK 21 for Java Rulemut runs.
+2. Run `rulemut validate`, `rulemut run`, and `rulemut improve` on a separate copy.
+3. Keep reserved tests outside that copy.
+4. Record the exit code and the report verdict.
 
 ## Check reserved defects
 
