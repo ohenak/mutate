@@ -61,7 +61,7 @@ The inspected source file is the file that the module field of the template plan
 Label: quoted from the record. Citation: `docs/providers/requirements.yaml:32-33`.
 
 A business document is a file that the user gives with `--document` as extra evidence.
-Label: quoted from the record. Citation: `docs/providers/requirements.yaml:35-36`.
+Label: quoted from the record. Citation: `docs/providers/requirements.yaml:36-37`.
 
 Prepare is the agent command that writes the request.
 Label: read in the code. Citation: `src/agent/mod.rs:449-476`.
