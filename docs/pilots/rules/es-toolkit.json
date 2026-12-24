@@ -1,0 +1,39 @@
+{
+  "language": "typescript",
+  "version": 1,
+  "module": "src/string/deburr.ts",
+  "function": "deburr",
+  "runner": "vitest",
+  "timeout_seconds": 30,
+  "policy": {
+    "critical": 100,
+    "high": 100,
+    "normal": 80
+  },
+  "rules": [
+    {
+      "id": "DEBURR-01",
+      "severity": "critical",
+      "before": "return result;",
+      "after": "return str;",
+      "args": [
+        "München"
+      ],
+      "expected": "Munchen",
+      "approved": true,
+      "operator": "replace_return"
+    },
+    {
+      "id": "DEBURR-02",
+      "severity": "high",
+      "before": "return char;",
+      "after": "return '';",
+      "args": [
+        "Munchen"
+      ],
+      "expected": "Munchen",
+      "approved": true,
+      "operator": "replace_return"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "language": "java",
+  "rules": [
+    {
+      "id": "LANG-01",
+      "severity": "critical",
+      "before": "chars[0] == '-'",
+      "after": "chars[0] != '-'",
+      "args": [
+        "-1"
+      ],
+      "expected": true,
+      "approved": true,
+      "operator": "negate_condition"
+    },
+    {
+      "id": "LANG-02",
+      "severity": "high",
+      "before": "return foundDigit && !hasExp && !hasDecPoint;",
+      "after": "return foundDigit;",
+      "args": [
+        "1234E5l"
+      ],
+      "expected": false,
+      "approved": true,
+      "operator": "replace_return"
+    }
+  ],
+  "version": 1,
+  "module": "src/main/java/org/apache/commons/lang3/math/NumberUtils.java",
+  "function": "org.apache.commons.lang3.math.NumberUtils.isNumber",
+  "runner": "maven-junit",
+  "timeout_seconds": 60,
+  "policy": {
+    "critical": 100,
+    "high": 100,
+    "normal": 80
+  }
+}
