@@ -54,11 +54,21 @@ Five improve reports state `No confirmed survivors eligible for improvement`.
 The Compress improve report killed 3 of 3 rule mutants after the generated tests.
 Those generated tests used a 255-character input and a control-character input.
 
-## Recovered rule files
+## Rule file provenance
 
-The six rule files were absent from the repository and from every branch.
-The previous evaluation transcript records the scratch writes.
-The recovered files are in `docs/pilots/rules/`.
+The scratch rule files are not on disk.
+The repository and its branches do not contain those scratch files.
+`docs/pilots/rules/README.md` states the source of each remaining file.
+
+`commons-compress.json` matches the recorded Compress write, including `"operator": "boundary"` on `COMP-01`.
+`commons-lang.json` was rebuilt from a recorded earlier Lang file and recorded edits.
+`es-toolkit.json` was rebuilt from a recorded initial deburr file and the recorded `DEBURR-01` replacement.
+`zod.json` was rebuilt from a recorded initial Zod file, a recorded module path change, and the recorded `ZOD-01` replacement.
+`date-fns.json` matches the recorded print of the date-fns rule file.
+
+The Math rule file was not found as recorded file text.
+`commons-math.json` was removed.
+The partial `MATH-01` note does not support the removed file.
 
 ## Compress evaluation rerun after the boundary change
 

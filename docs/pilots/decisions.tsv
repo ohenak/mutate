@@ -23,3 +23,7 @@ ts	phase	decision	why	evidence	result
 2026-12-24T09:31:00Z	implement	Add limit and past-limit checks for boundary rules	The generated tests must check the limit and one step past the limit	src/engine.rs	accepted
 2026-12-24T10:12:00Z	eval	Rerun Commons Compress only	Compress is the completed comparison whose improve wrote tests	docs/pilots/evidence.md	recorded
 2026-12-24T10:12:10Z	claim	Claim no product benefit after the Compress rerun	One scratch detection is not a comparative product claim	docs/pilots/report.md	accepted
+2026-12-24T10:20:00Z	route	Record that the full sd- skillset is not in the repository	This correction is limited to provenance records	docs/pilots/rules/README.md	limitation recorded
+2026-12-24T10:21:00Z	rules	Remove commons-math.json	The Math rule file was not found as recorded file text	docs/pilots/rules/README.md	accepted
+2026-12-24T10:21:10Z	rules	Keep date-fns.json from recorded file text	The transcript contains the recorded print of the date-fns rule file	docs/pilots/rules/README.md	accepted
+2026-12-24T10:21:20Z	claim	Claim no product benefit after the provenance correction	The correction changes records only	docs/pilots/rules/README.md	accepted

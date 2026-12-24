@@ -260,12 +260,24 @@ They are not product code.
 
 ## Rule files
 
-The six completed comparison rule files were not in the repository or its branches.
-The previous evaluation wrote those files in scratch folders.
-The previous evaluation transcript records the writes and the later edits.
-This continuation recovered the six final plans into `docs/pilots/rules/`.
-The recovered Compress plan uses a 255-character witness for `COMP-01`.
-The recovered Compress plan has no input longer than 255 characters.
+The scratch rule files are not on disk.
+The repository and its branches do not contain those scratch files.
+`docs/pilots/rules/README.md` states the source of each remaining file.
+
+`commons-compress.json` matches the recorded Compress write.
+That write includes `"operator": "boundary"` on `COMP-01`.
+`commons-lang.json` was rebuilt from a recorded earlier Lang file and recorded edits.
+`es-toolkit.json` was rebuilt from a recorded initial deburr file and the recorded `DEBURR-01` replacement.
+`zod.json` was rebuilt from a recorded initial Zod file, a recorded module path change, and the recorded `ZOD-01` replacement.
+`date-fns.json` matches the recorded print of the date-fns rule file.
+
+The Math rule file was not found as recorded file text.
+`commons-math.json` was removed.
+One note names `MATH-01` as `replace_return` on the zero branch with arguments `[0, 5]` and expected `5`.
+That note does not support the removed file.
+
+The Compress plan uses a 255-character witness for `COMP-01`.
+That plan has no input longer than 255 characters.
 
 ## Boundary generation change
 
@@ -278,7 +290,7 @@ The CLI signatures did not change.
 ## Compress evaluation rerun
 
 This continuation reran Commons Compress as evaluation only.
-The recovered Compress plan was the development rule input.
+The Compress plan in `docs/pilots/rules/commons-compress.json` was the development rule input.
 The reserved test `sanitizeShortensString` stayed outside the Rulemut copy.
 
 `rulemut validate` exited 0.
