@@ -64,9 +64,9 @@ The repository and its branches do not contain those scratch files.
 `commons-lang.json` was rebuilt from a recorded earlier Lang file and recorded edits.
 `es-toolkit.json` was rebuilt from a recorded initial deburr file and the recorded `DEBURR-01` replacement.
 `zod.json` was rebuilt from a recorded initial Zod file, a recorded module path change, and the recorded `ZOD-01` replacement.
-`date-fns.json` matches the recorded print of the date-fns rule file.
-The quoted recorded text is in `docs/pilots/rules/README.md`.
-That quoted text matches the committed file.
+`date-fns.json` is reconstructed from one recorded note.
+The note says `hoursToMinutes` has a `swap_arithmetic` rule that replaces `*` with `/`.
+The note says the rule is expected to return `120` for input `2`.
 
 The Math rule file was not found as recorded file text.
 `commons-math.json` was removed.

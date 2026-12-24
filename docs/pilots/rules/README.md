@@ -23,72 +23,9 @@ Those edits include the `LANG-02` change to args `["1234E5l"]` and expected `fal
 
 `zod.json` was rebuilt from a recorded initial Zod rule file, a recorded module path change to `src/floatSafeRemainder.ts`, and the recorded `ZOD-01` replacement.
 
-`date-fns.json` matches the recorded print of `/tmp/pilot-work/rulemut-date/rules.json`.
-The recorded print is this text:
-
-```json
-{
-  "language": "typescript",
-  "rules": [
-    {
-      "id": "DATE-01",
-      "severity": "critical",
-      "before": "hours * minutesInHour",
-      "after": "hours / minutesInHour",
-      "args": [2],
-      "expected": 120,
-      "approved": true,
-      "operator": "swap_arithmetic"
-    }
-  ],
-  "version": 1,
-  "module": "src/hoursToMinutes/index.ts",
-  "function": "hoursToMinutes",
-  "runner": "vitest",
-  "timeout_seconds": 30,
-  "policy": {
-    "critical": 100,
-    "high": 100,
-    "normal": 80
-  }
-}
-```
-
-The recorded read of `/tmp/pilot-work/harness/datefns-htm/rules.json` has the same text.
-The recorded write of that harness file used id `DATEFNS-HTM-01`.
-The recorded write text is this:
-
-```json
-{
-  "language": "typescript",
-  "rules": [
-    {
-      "id": "DATEFNS-HTM-01",
-      "severity": "critical",
-      "before": "hours * minutesInHour",
-      "after": "hours / minutesInHour",
-      "args": [2],
-      "expected": 120,
-      "approved": true,
-      "operator": "swap_arithmetic"
-    }
-  ],
-  "version": 1,
-  "module": "src/hoursToMinutes/index.ts",
-  "function": "hoursToMinutes",
-  "runner": "vitest",
-  "timeout_seconds": 30,
-  "policy": {
-    "critical": 100,
-    "high": 100,
-    "normal": 80
-  }
-}
-```
-
-A later recorded edit renamed that id to `DATE-01`.
-One earlier recorded rule file uses id `DATE-01` for `differenceInCalendarDays`.
-That earlier file names `differenceInCalendarDays`.
+`date-fns.json` is reconstructed from one recorded note.
+The note says `hoursToMinutes` has a `swap_arithmetic` rule that replaces `*` with `/`.
+The note says the rule is expected to return `120` for input `2`.
 
 ## Removed file
 
