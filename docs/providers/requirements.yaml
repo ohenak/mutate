@@ -210,11 +210,13 @@ assumptions:
 open_decisions:
   - id: OD-01
     title: Claude Code terms for distribution
-    statement: Kane Ho must decide whether Rulemut distribution meets the Anthropic terms for products that run Claude Code.
-    blocks: Release of the Claude subscription run. It does not block local implementation.
+    statement: Do not release the Claude subscription path until Kane Ho closes OD-01.
+    blocks: Release of the Claude subscription run. The Claude API-key path can stay.
+    status: Open
     trace: [R18]
   - id: OD-02
     title: Codebase scope
-    statement: Kane Ho must confirm that one plan-named module and function satisfies the inspection outcome.
-    blocks: Nothing in this specification. A wider scope needs new requirements.
+    statement: For the first CLI release, the specified codebase is the one module and the one function that the plan names.
+    note: Rulemut does not discover modules or functions automatically.
+    status: Closed
     trace: [R14]

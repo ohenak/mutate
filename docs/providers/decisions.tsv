@@ -19,3 +19,5 @@ ts	phase	decision	why	evidence	result
 2026-12-23T20:12:00Z	review-fix	Set S25 default models and S26 default timeouts	A live Claude API run needs a current default model	src/agent/provider.rs	implemented
 2026-12-23T20:12:01Z	review-fix	Keep Gemini with no subscription path	Google ended consumer Gemini CLI login on 2026-06-18	docs/providers/provider-evidence.md	accepted
 2026-12-23T20:20:00Z	review	Accept the recheck verdict after the F1 and F2 fixes	The recheck closed both findings and proved the approval gate	/tmp/rulemut-review-2/REPORT.md	VERIFIED
+2026-12-24T09:06:00Z	docs	Close OD-02 for the first CLI release	The specified codebase is the one module and the one function that the plan names	docs/providers/requirements.yaml OD-02	closed
+2026-12-24T09:06:01Z	docs	Hold the Claude subscription path until OD-01 closes	The Claude API-key path can stay in the first release	docs/providers/requirements.yaml OD-01	open

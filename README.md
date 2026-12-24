@@ -27,7 +27,7 @@ The engine supports seven AST operators: `omit_term`, `boundary`, `replace_retur
 
 ## Generate rules with a provider
 
-Rulemut inspects the function that a plan names and asks a provider for candidate rules. A person approves each rule before the engine uses it.
+For the first CLI release, the specified codebase is the one module and the one function that the plan names. Rulemut does not discover modules or functions automatically. A person approves each rule before the engine uses it.
 
 ### 1. Prepare a request
 
@@ -46,7 +46,7 @@ Select one provider:
 | Provider | Names | API key variable | Default API model | Subscription CLI |
 | --- | --- | --- | --- | --- |
 | GPT | `gpt`, `openai` | `OPENAI_API_KEY` | `gpt-6-luna` | `codex` |
-| Claude | `claude`, `anthropic` | `ANTHROPIC_API_KEY` | `claude-sonnet-5-6` | `claude` |
+| Claude | `claude`, `anthropic` | `ANTHROPIC_API_KEY` | `claude-sonnet-5-6` | Not released |
 | Grok | `grok` | `XAI_API_KEY` | `grok-4.7` | `grok` |
 | Gemini | `gemini` | `GEMINI_API_KEY` | `gemini-3.5-flash-lite` | None |
 | Local command | `command` | None | None | None |
@@ -73,8 +73,9 @@ Install the vendor CLI and sign in one time:
 | Provider | Install page | Sign-in command |
 | --- | --- | --- |
 | GPT | <https://learn.chatgpt.com/docs/codex/cli> | `codex login` |
-| Claude | <https://code.claude.com/docs/en/setup> | `claude auth login` |
 | Grok | <https://docs.grok.com/build/overview> | `grok login` |
+
+Do not release the Claude subscription path while `OD-01` is open. The Claude API-key path can stay.
 
 Then add `--auth subscription`:
 
@@ -90,7 +91,7 @@ These limits apply to subscription runs:
 
 - Automated tests use local doubles. No test ran a real vendor CLI.
 - Codex can read local files in its read-only sandbox, and it loads your Codex configuration. Use trusted source only.
-- Claude `-p` can load project hooks. Rulemut does not pass `--bare`, because bare mode skips the subscription login.
+- The Claude subscription path is not released while `OD-01` is open.
 - Grok has no documented status command. An `api_key` in your Grok configuration overrides the login and can cause API charges.
 - Grok can use tools, and it saves each run in its local session history.
 - Vendor terms can restrict this use. Read the terms for your plan.

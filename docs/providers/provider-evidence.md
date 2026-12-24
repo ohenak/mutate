@@ -4,11 +4,13 @@ Document mode: Reference.
 
 The writer read the source pages or their search excerpts on 2026-12-23. The writer installed and ran no vendor CLI. The writer made no model API call.
 
+For the first CLI release, the specified codebase is the one module and the one function that the plan names. Rulemut does not discover modules or functions automatically.
+
 ## Summary
 
 | Provider | API path | Subscription path in Rulemut |
 | --- | --- | --- |
-| Claude (Anthropic) | `POST https://api.anthropic.com/v1/messages` | Claude Code, `claude -p` |
+| Claude (Anthropic) | `POST https://api.anthropic.com/v1/messages` | Not released while `OD-01` is open |
 | GPT (OpenAI) | `POST https://api.openai.com/v1/chat/completions` | Codex CLI, `codex exec` |
 | Grok (xAI) | `POST https://api.grok.com/v1/chat/completions` | Grok Build CLI, `grok --prompt-file` |
 | Gemini (Google) | `POST https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent` | Absent |
@@ -45,6 +47,7 @@ Source: <https://code.claude.com/docs/en/legal-and-compliance>
 - "preinstalling or running Claude Code in your products or services (e.g. in hosted sandboxes or other agent infrastructure) requires agreeing to our Commercial Terms of Service and complying with the conditions below"
 
 The pages do not state whether a local open-source CLI that starts `claude -p` is such a product. Refer to `OD-01`.
+The Claude API-key path can stay. Do not release the Claude subscription path while `OD-01` is open.
 
 ## GPT (OpenAI)
 
