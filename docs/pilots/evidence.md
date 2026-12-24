@@ -52,6 +52,30 @@ Compress development PIT left all 12 `sanitize` mutants with no coverage.
 Each Rulemut run used the original development tests.
 Five improve reports state `No confirmed survivors eligible for improvement`.
 The Compress improve report killed 3 of 3 rule mutants after the generated tests.
+Those generated tests used a 255-character input and a control-character input.
+
+## Recovered rule files
+
+The six rule files were absent from the repository and from every branch.
+The previous evaluation transcript records the scratch writes.
+The recovered files are in `docs/pilots/rules/`.
+
+## Compress evaluation rerun after the boundary change
+
+| Step | Result |
+|---|---|
+| `rulemut validate` | exit 0 |
+| `rulemut run` | exit 1, 0 of 3 killed |
+| `rulemut improve` | exit 0, wrote `tests.patch` |
+| Generated tests | `COMP_01` and `COMP_01_PAST` |
+| Generated inputs | length 255 and length 256 |
+| Generated tests on the fixed snapshot | 2 passed |
+| Generated tests on the buggy snapshot | `COMP_01` passed, `COMP_01_PAST` failed |
+| Development tests on the buggy snapshot | passed |
+| Reserved test on the buggy snapshot | failed |
+
+The reserved test stayed outside the Rulemut copy.
+This rerun claims no product benefit.
 
 ## Blocked validate results
 

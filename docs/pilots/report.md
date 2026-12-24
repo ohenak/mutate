@@ -140,6 +140,8 @@ The observed suffix was the untruncated remainder of the input.
 The run killed 0 of 3 rule mutants.
 `rulemut improve` exited 0 and wrote `tests.patch`.
 The patch added two generated tests.
+Those generated tests used a 255-character input and a control-character input.
+Those generated tests did not use an input longer than 255 characters.
 Those generated tests passed on the fixed snapshot.
 Those generated tests also passed on the buggy snapshot.
 The Rulemut patch therefore detected no reserved defect.
@@ -255,6 +257,46 @@ The date-fns harness added `src/constants/index.js` so Node can resolve the `.js
 The TypeScript Rulemut copies used `skipLibCheck` and `@types/node`.
 These harness changes are scratch setup.
 They are not product code.
+
+## Rule files
+
+The six completed comparison rule files were not in the repository or its branches.
+The previous evaluation wrote those files in scratch folders.
+The previous evaluation transcript records the writes and the later edits.
+This continuation recovered the six final plans into `docs/pilots/rules/`.
+The recovered Compress plan uses a 255-character witness for `COMP-01`.
+The recovered Compress plan has no input longer than 255 characters.
+
+## Boundary generation change
+
+`rulemut improve` previously copied `rule.args` into one generated test.
+When an approved rule uses operator `boundary`, improve now also writes a check at the limit and a check one step past the limit.
+For a length limit of 255, that means an input of length 255 and an input of length 256.
+The expected result of a new input comes from the original function.
+The CLI signatures did not change.
+
+## Compress evaluation rerun
+
+This continuation reran Commons Compress as evaluation only.
+The recovered Compress plan was the development rule input.
+The reserved test `sanitizeShortensString` stayed outside the Rulemut copy.
+
+`rulemut validate` exited 0.
+`rulemut run` exited 1 and killed 0 of 3 rule mutants.
+`rulemut improve` exited 0 and wrote `tests.patch`.
+The patch contained `COMP_01` with a 255-character input.
+The patch contained `COMP_01_PAST` with a 256-character input.
+The generated tests passed on the fixed snapshot.
+On the buggy snapshot, `COMP_01` passed and `COMP_01_PAST` failed.
+The development tests passed on the buggy snapshot.
+The reserved test failed on the buggy snapshot.
+
+This rerun observed one Compress detection by the generated past-limit check.
+A full rule-mutant score is not detection of a reserved defect.
+This record claims no product benefit.
+
+The other five completed comparisons were not rerun in this continuation.
+Their harnesses were not rebuilt here.
 
 ## Comparative result
 

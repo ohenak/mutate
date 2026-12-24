@@ -71,11 +71,11 @@ class ClipTest {
     let patch = fs::read_to_string(out.join("tests.patch")).unwrap();
     let past_limit = "a".repeat(256);
     assert!(
-        patch.contains(&at_limit),
+        patch.contains(&format!("clip(\"{at_limit}\")")),
         "generated tests must check length 255:\n{patch}"
     );
     assert!(
-        patch.contains(&past_limit),
+        patch.contains(&format!("clip(\"{past_limit}\")")),
         "generated tests must check length 256:\n{patch}"
     );
     assert!(Command::new("git")
