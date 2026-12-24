@@ -1,0 +1,208 @@
+feature: providers
+specification_file: docs/providers/specification.yaml
+
+properties:
+  - id: P19
+    title: Source-only request
+    statement: A request without documents has a source reference that matches the inspected source file.
+    verifies: [S20]
+    trace: [R14, DOD-09]
+    inputs: The Java and TypeScript template plans with an empty rules array.
+    preconditions: The user gives no --document option.
+    observable: Exit 0, schema_version 2, an empty documents array, and the correct path and digest.
+    failure_boundary: A missing or unsafe module path gives exit 2 and no request file.
+    broken_variant: Restore the "missing documents" rejection.
+    planned_test: {file: tests/agent_workflow.rs, filter: source_only}
+
+  - id: P20
+    title: Citation binding
+    statement: Only citations that match the source reference or a request document pass import and approve.
+    verifies: [S21, S22]
+    trace: [R14, R15]
+    inputs: A source citation, a document citation, a forged digest, a forged path, and a source copy as document.
+    preconditions: The request is valid.
+    observable: The two real citations pass, and each forged or dependent input gives exit 2.
+    failure_boundary: An edited source_ref in the request gives exit 2.
+    broken_variant: Accept a citation when only its path matches.
+    planned_test: {file: tests/agent_workflow.rs, filter: citation}
+
+  - id: P21
+    title: Request instructions
+    statement: The request instructions name each rule field, severity, operator, and expected form.
+    verifies: [S23]
+    trace: [R25]
+    inputs: A request from a template plan with an empty rules array.
+    preconditions: None.
+    observable: The instructions contain each item that S23 lists.
+    failure_boundary: A missing operator name fails the check.
+    broken_variant: Keep the current instruction text.
+    planned_test: {file: tests/agent_workflow.rs, filter: instructions}
+
+  - id: P22
+    title: API request shape
+    statement: Each API provider name and alias sends the specified key header and default model to the endpoint.
+    verifies: [S24, S25]
+    trace: [R16, R17, R25]
+    inputs: openai, gpt, anthropic, claude, grok, and gemini against a loopback server.
+    preconditions: Each key variable holds a sentinel value, and the test gives --endpoint.
+    observable: The captured request has the S25 header, model, and body, and the answer becomes proposals.
+    failure_boundary: A truncated answer gives exit 2 and no proposals file.
+    broken_variant: Map grok to the OPENAI_API_KEY variable, or send temperature in the openai payload.
+    note: The test checks default endpoints through the existing consent error, without a connection.
+    planned_test: {file: tests/agent_workflow.rs, filter: api_provider}
+
+  - id: P23
+    title: Authentication option rejection
+    statement: Each incompatible authentication option gives exit 2 before any connection or process start.
+    verifies: [S26]
+    trace: [R17, R18]
+    inputs: Each rejected combination that S26 lists.
+    preconditions: Vendor doubles are first on PATH, and a loopback server counts connections.
+    observable: Exit 2, no proposals file, an empty double log, and no connection.
+    failure_boundary: A gemini subscription run does not fall back to an API run.
+    broken_variant: Ignore --endpoint when the user selects subscription.
+    planned_test: {file: tests/agent_providers.rs, filter: auth_options}
+
+  - id: P24
+    title: Consent gate
+    statement: Without --allow-external-send, a subscription run or non-loopback API run starts nothing and sends nothing.
+    verifies: [S27]
+    trace: [R19]
+    inputs: Each subscription provider and each default API endpoint.
+    preconditions: Vendor doubles and a curl double are first on PATH.
+    observable: Exit 2, no proposals file, and an empty double log.
+    failure_boundary: A logged-in vendor double does not change the result.
+    broken_variant: Check consent after the login status command.
+    planned_test: {file: tests/agent_providers.rs, filter: consent}
+
+  - id: P25
+    title: Vendor invocation isolation
+    statement: A vendor CLI receives the request outside its arguments and runs in an empty directory outside the project.
+    verifies: [S28, S29]
+    trace: [R18, R20]
+    inputs: Vendor doubles that record arguments, standard input, prompt file, and working directory.
+    preconditions: The request source contains a sentinel string.
+    observable: The sentinel is absent from arguments, the arguments match S28, and the directory is removed afterward.
+    failure_boundary: A double that times out leaves no process and no temporary directory.
+    broken_variant: Pass the prompt as a command argument.
+    planned_test: {file: tests/agent_providers.rs, filter: isolation}
+
+  - id: P26
+    title: Billing isolation
+    statement: A vendor CLI environment contains no variable that S30 removes for that vendor.
+    verifies: [S30]
+    trace: [R18, R20]
+    inputs: Sentinel values in each removed variable.
+    preconditions: Vendor doubles record their environment.
+    observable: Each listed variable is absent in the generate process and in the status process.
+    failure_boundary: One remaining key variable fails the check.
+    broken_variant: Start the vendor CLI with the unchanged environment.
+    planned_test: {file: tests/agent_providers.rs, filter: billing}
+
+  - id: P27
+    title: Login check fails closed
+    statement: A Claude or GPT run without a confirmed subscription login starts no generation.
+    verifies: [S31]
+    trace: [R18]
+    inputs: Status doubles for no login, API key login, unknown text, invalid JSON, and non-zero exit.
+    preconditions: The user gives --allow-external-send.
+    observable: Exit 2, the named login command, and no generation start in the double log.
+    failure_boundary: An unknown status format counts as no subscription login.
+    broken_variant: Accept each status command that exits 0.
+    planned_test: {file: tests/agent_providers.rs, filter: login}
+
+  - id: P28
+    title: Credential non-disclosure
+    statement: No sentinel credential appears in arguments, prompts, outputs, or messages.
+    verifies: [S39, S31]
+    trace: [R20]
+    inputs: Sentinel API keys, sentinel credential files in a temporary HOME, and a status double that prints one.
+    preconditions: Success cases and failure cases both run.
+    observable: A search of each captured channel and each written file finds no sentinel.
+    failure_boundary: A provider error that echoes a key shows a redacted value.
+    broken_variant: Include the status command output in the error message.
+    planned_test: {file: tests/agent_providers.rs, filter: credential}
+
+  - id: P29
+    title: Candidates stay unapproved
+    statement: Each response path writes candidates with approved false, and the run command rejects them.
+    verifies: [S32, S35]
+    trace: [R21]
+    inputs: Responses with approved true from import, command, API, and each vendor double.
+    preconditions: Each candidate is otherwise valid.
+    observable: Each proposals file has approved false, and a plan with such a rule exits 2.
+    failure_boundary: A response with a duplicate approved key is rejected.
+    broken_variant: Keep the approved value of the response.
+    planned_test: {file: tests/agent_providers.rs, filter: unapproved}
+
+  - id: P30
+    title: Inapplicable candidate rejection
+    statement: A candidate that does not apply to the source gives exit 2 and a saved response.
+    verifies: [S33]
+    trace: [R25]
+    inputs: An absent before text, an ambiguous before text, and wrong argument types.
+    preconditions: The standalone rule shape is valid.
+    observable: The error names the candidate ID, the rejected response exists, and no proposals file exists.
+    failure_boundary: One bad candidate rejects the complete set.
+    broken_variant: Check only the standalone rule shape.
+    planned_test: {file: tests/agent_workflow.rs, filter: source_check}
+
+  - id: P31
+    title: Provider failure
+    statement: Each provider failure gives exit 2, no proposals file, and the recovery action of S34.
+    verifies: [S34, S28]
+    trace: [R18, R25]
+    inputs: A missing executable, non-zero exit, timeout, is_error true, empty answer, and HTTP 401.
+    preconditions: The request is valid, and the output path is new.
+    observable: The results match S34, and each double log shows one generation start at most.
+    failure_boundary: A partial answer file after a non-zero exit is not accepted.
+    broken_variant: Parse the answer without a check of the exit status.
+    planned_test: {file: tests/agent_providers.rs, filter: failure}
+
+  - id: P32
+    title: Assembly integrity
+    statement: Assembly writes a plan only for approval records that match the proposals and the current source.
+    verifies: [S36]
+    trace: [R22, R21]
+    inputs: Valid records, an edited rule, a foreign request digest, a duplicate ID, a changed source, and no record.
+    preconditions: Each invalid case differs from the valid case in one field or file.
+    observable: The valid case gives a plan that validate accepts, and each invalid case exits 2 without a plan.
+    failure_boundary: An unapproved template rule never enters the plan.
+    broken_variant: Copy the template rules into the plan, or skip the digest check.
+    planned_test: {file: tests/agent_workflow.rs, filter: assemble}
+
+  - id: P33
+    title: Test runs approved rules only
+    statement: The agent test command runs exactly the approved rules and returns the engine exit code.
+    verifies: [S37]
+    trace: [R23, R21, DOD-09]
+    inputs: One approval of two candidates for each language, and a plan file with an extra rule.
+    preconditions: The real project toolchain is available.
+    observable: The report lists one rule, the exit code matches rulemut run, and the extra rule gives exit 2.
+    failure_boundary: An existing report directory gives exit 2 and keeps its files.
+    broken_variant: Run an existing plan file without the equality check.
+    planned_test: {file: tests/agent_providers.rs, filter: agent_test}
+
+  - id: P34
+    title: Documented extension methods work
+    statement: The documented endpoint method and command method each produce proposals with a local double.
+    verifies: [S38]
+    trace: [R24, DOD-10]
+    inputs: The README examples for both methods.
+    preconditions: A loopback server and a wrapper script are the doubles.
+    observable: Each command exits 0 and writes proposals with approved false.
+    failure_boundary: A wrapper that writes non-JSON text gives exit 2.
+    broken_variant: Ignore --api-key-env for a loopback endpoint.
+    planned_test: {file: tests/agent_providers.rs, filter: extension}
+
+  - id: P35
+    title: Tests stay local
+    statement: The provider tests pass while guard doubles fail each real vendor start and each non-loopback request.
+    verifies: [S40]
+    trace: [R26]
+    inputs: The complete provider test set.
+    preconditions: Guard doubles for codex, claude, grok, and curl are on PATH, and real key variables are unset.
+    observable: All tests pass, and the guard log has no real vendor start and no non-loopback request.
+    failure_boundary: A test that needs an installed vendor CLI fails.
+    broken_variant: Temporarily point one API test at a default endpoint with consent.
+    planned_test: {file: tests/agent_providers.rs, filter: local_only}

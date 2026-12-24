@@ -1,0 +1,178 @@
+feature: providers
+requirements_file: docs/providers/requirements.yaml
+
+phases:
+  - id: F6
+    title: API providers from source to mutation report
+    statement: A user with an API key can go from source code to a mutation report without a manual copy.
+    user: Rulemut user with a Java or TypeScript project and an API key.
+    operating_mode: API, command, and import transports on local Linux or macOS.
+    complete_path: agent prepare, generate or import, approve, and test.
+    requirements: [R14, R15, R16, R17, R19, R20, R21, R22, R23, R24, R25, R26]
+    acceptance: [DOD-07, DOD-08, DOD-09, DOD-10]
+    depends_on: []
+    spike: None
+    failure_evidence: [P20, P22, P30, P32]
+
+  - id: F7
+    title: Subscription providers
+    statement: A user with a Claude, ChatGPT, or Grok subscription can generate proposals without an API key.
+    user: Rulemut user with an installed and signed-in vendor CLI.
+    operating_mode: Subscription runs for claude, gpt, and grok on local Linux or macOS.
+    complete_path: agent generate with --auth subscription, then the F6 approval and test path.
+    requirements: [R18, R19, R20, R21, R26]
+    acceptance: [DOD-07, DOD-08, DOD-10, DOD-11]
+    depends_on: [F6]
+    spike: TASK-20
+    failure_evidence: [P23, P24, P27, P31]
+
+ownership:
+  implementer: One writer for all tasks, in task order.
+  reviewer: Coordinator
+
+tasks:
+  - id: TASK-15
+    title: Source-only request
+    statement: Write version 2 requests, bind citations to the source, and complete the request instructions.
+    phase: F6
+    depends_on: []
+    files: [src/agent/mod.rs, src/agent/provider.rs, tests/agent_workflow.rs]
+    implements: [S20, S21, S22, S23]
+    verifies: [P19, P20, P21]
+
+  - id: TASK-16
+    title: Named API providers
+    statement: Add grok, the aliases, the current default models, and the S25 payload rules.
+    phase: F6
+    depends_on: [TASK-15]
+    files: [src/agent/provider.rs, tests/agent_workflow.rs]
+    implements: [S24, S25, S32, S34, S39, S40]
+    verifies: [P22, P28, P29, P31, P35]
+    note: TASK-21 adds the subscription cases for P28, P29, P31, and P35.
+
+  - id: TASK-17
+    title: Candidate source check
+    statement: Reject inapplicable candidates with the existing engine validation and save the rejected response.
+    phase: F6
+    depends_on: [TASK-16]
+    files: [src/agent/mod.rs, src/agent/provider.rs, tests/agent_workflow.rs]
+    implements: [S33, S34]
+    verifies: [P30]
+
+  - id: TASK-18
+    title: Assemble and test commands
+    statement: Add the agent assemble command and the agent test command.
+    phase: F6
+    depends_on: [TASK-17]
+    files: [src/agent/mod.rs, tests/agent_workflow.rs, tests/agent_providers.rs]
+    implements: [S35, S36, S37]
+    verifies: [P32, P33]
+
+  - id: TASK-19
+    title: API and extension documentation
+    statement: Document source-only requests, API providers, assembly, testing, and the S38 methods.
+    phase: F6
+    depends_on: [TASK-18]
+    files: [README.md, tests/agent_providers.rs]
+    implements: [S38]
+    verifies: [P34]
+
+  - id: TASK-20
+    title: Vendor CLI argument spike
+    statement: Confirm each S28 argument and S31 output against the installed vendor CLI, without a model call.
+    phase: F7
+    depends_on: [TASK-19]
+    files: [docs/providers/provider-evidence.md]
+    implements: [S28, S31]
+    question: Do the vendor CLIs accept the S28 arguments, print the S31 status forms, and keep their login?
+    method: Run the version, help, and status commands. Send no prompt.
+    limit: One install attempt and one command set for each vendor CLI.
+    exit_decision: If an argument is absent, return the finding and the revised S28 entry to the coordinator.
+
+  - id: TASK-21
+    title: Subscription transport
+    statement: Add the vendor CLI transport with isolation, environment removal, login checks, and failure handling.
+    phase: F7
+    depends_on: [TASK-20]
+    files: [src/agent/provider.rs, tests/agent_providers.rs]
+    implements: [S26, S27, S28, S29, S30, S31, S32, S34, S39, S40]
+    verifies: [P23, P24, P25, P26, P27, P28, P29, P31, P35]
+
+  - id: TASK-22
+    title: Subscription documentation
+    statement: Document subscription runs, vendor login commands, data that leaves the machine, and known limits.
+    phase: F7
+    depends_on: [TASK-21]
+    files: [README.md]
+    implements: [S38, S30]
+    verifies: [P34]
+
+  - id: TASK-23
+    title: Final verification
+    statement: Run the repository checks one time on the final revision and record each result.
+    phase: F7
+    depends_on: [TASK-22]
+    files: []
+    verifies: [P19, P22, P33]
+    commands:
+      - cargo fmt --check
+      - cargo test --locked -- --test-threads=1
+
+prerequisites:
+  - npm ci --prefix examples/typescript
+  - mvn -q -f examples/java/pom.xml test
+
+risks:
+  - id: RK-03
+    title: Vendor CLI behavior can change
+    statement: A vendor update can change an argument, a status text, or the sign-in behavior of non-interactive mode.
+    trace: [S28, S31]
+    basis: Anthropic states that bare mode, which ignores subscription logins, will become the default for claude -p.
+    response: Keep the login check fail-closed, and record the tested CLI versions.
+
+  - id: RK-04
+    title: Vendor CLI can read local files
+    statement: Hostile source text can instruct the Codex agent to read local files, which the read-only sandbox permits.
+    trace: [S28, S29, R20]
+    response: Run trusted projects only, and state this limit in the README file.
+
+  - id: RK-05
+    title: Grok controls have limits
+    statement: Grok has no documented status command, and a per-model key in its configuration overrides the login.
+    trace: [S30, S31]
+    response: State the limit in the README file, and check the billing record during DOD-11.
+
+  - id: RK-06
+    title: Vendor terms
+    statement: Vendor terms can restrict a product that starts a vendor CLI with a subscription login.
+    trace: [R18, OD-01]
+    response: Resolve OD-01 before a release claims the Claude subscription run.
+
+  - id: RK-07
+    title: Model retirement
+    statement: A vendor can retire a default model, and then a run without --model fails.
+    trace: [S25]
+    response: Check the vendor deprecation pages before each release.
+
+  - id: RK-08
+    title: xAI Chat Completions is deprecated
+    statement: The grok API transport uses an endpoint that xAI marks as deprecated.
+    trace: [S25]
+    response: Move the grok transport to the Responses API when xAI announces a removal date.
+
+  - id: RK-09
+    title: Source-only rules can encode defects
+    statement: A provider that reads only source can propose a current defect as a business rule.
+    trace: [R14, R21]
+    response: Require human approval, and keep the source-only citation visible to the reviewer.
+
+  - id: RK-10
+    title: Local vendor records
+    statement: A vendor CLI can keep the request in its local session history after a subscription run.
+    trace: [S28, R20]
+    response: Use --ephemeral and --no-session-persistence, and document that Grok saves headless sessions.
+
+rollback:
+  id: RB-02
+  title: Revert the commits
+  statement: Revert the change commits, and then run agent prepare again for each open request.

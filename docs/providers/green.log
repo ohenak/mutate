@@ -1,0 +1,221 @@
+## TASK-15 P19 P20 P21
+$ cargo test --locked --test agent_workflow -- --test-threads=1
+running 19 tests
+test citation_binds_to_source_or_document_only ... ok
+test citation_request_version_1_asks_for_a_new_prepare ... ok
+test compare_preserves_invalid_business_report_and_rejects_malformed_variants ... ok
+test generate_and_approve_accepts_phase2_typed_rules_and_operators ... ok
+test generate_command_provider ... ok
+test generate_enforces_import_validation_and_citations ... ok
+test generate_openai_anthropic_gemini_via_loopback ... ok
+test generate_rejects_missing_api_key_and_never_leaks_secret ... ok
+test generate_rejects_non_loopback_without_allow_external_send ... ok
+test instructions_define_the_response_contract ... ok
+test native_score_does_not_change_business_verdict ... ok
+test pit_detected_statuses_match_native_contract ... ok
+test pit_native_score_counts_every_status ... ok
+test rejects_malformed_candidates_and_tampered_proposals ... ok
+test rejects_malformed_native_and_business_reports ... ok
+test rejects_source_as_independent_evidence ... ok
+test source_only_request_binds_the_inspected_source ... ok
+test source_only_request_rejects_missing_or_unsafe_modules ... ok
+test workflow_and_bindings ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.28s
+exit: 0
+
+## TASK-16 P22
+$ cargo test --locked --test agent_workflow -- --test-threads=1
+running 21 tests
+test api_provider_names_send_the_specified_request ... ok
+test api_provider_rejects_a_truncated_answer ... ok
+test citation_binds_to_source_or_document_only ... ok
+test citation_request_version_1_asks_for_a_new_prepare ... ok
+test compare_preserves_invalid_business_report_and_rejects_malformed_variants ... ok
+test generate_and_approve_accepts_phase2_typed_rules_and_operators ... ok
+test generate_command_provider ... ok
+test generate_enforces_import_validation_and_citations ... ok
+test generate_openai_anthropic_gemini_via_loopback ... ok
+test generate_rejects_missing_api_key_and_never_leaks_secret ... ok
+test generate_rejects_non_loopback_without_allow_external_send ... ok
+test instructions_define_the_response_contract ... ok
+test native_score_does_not_change_business_verdict ... ok
+test pit_detected_statuses_match_native_contract ... ok
+test pit_native_score_counts_every_status ... ok
+test rejects_malformed_candidates_and_tampered_proposals ... ok
+test rejects_malformed_native_and_business_reports ... ok
+test rejects_source_as_independent_evidence ... ok
+test source_only_request_binds_the_inspected_source ... ok
+test source_only_request_rejects_missing_or_unsafe_modules ... ok
+test workflow_and_bindings ... ok
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.38s
+exit: 0
+
+## TASK-17 P30
+$ cargo test --locked --test agent_workflow -- --test-threads=1
+running 22 tests
+test api_provider_names_send_the_specified_request ... ok
+test api_provider_rejects_a_truncated_answer ... ok
+test citation_binds_to_source_or_document_only ... ok
+test citation_request_version_1_asks_for_a_new_prepare ... ok
+test compare_preserves_invalid_business_report_and_rejects_malformed_variants ... ok
+test generate_and_approve_accepts_phase2_typed_rules_and_operators ... ok
+test generate_command_provider ... ok
+test generate_enforces_import_validation_and_citations ... ok
+test generate_openai_anthropic_gemini_via_loopback ... ok
+test generate_rejects_missing_api_key_and_never_leaks_secret ... ok
+test generate_rejects_non_loopback_without_allow_external_send ... ok
+test instructions_define_the_response_contract ... ok
+test native_score_does_not_change_business_verdict ... ok
+test pit_detected_statuses_match_native_contract ... ok
+test pit_native_score_counts_every_status ... ok
+test rejects_malformed_candidates_and_tampered_proposals ... ok
+test rejects_malformed_native_and_business_reports ... ok
+test rejects_source_as_independent_evidence ... ok
+test source_check_rejects_the_set_and_saves_the_response ... ok
+test source_only_request_binds_the_inspected_source ... ok
+test source_only_request_rejects_missing_or_unsafe_modules ... ok
+test workflow_and_bindings ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+exit: 0
+
+## TASK-18 P32
+$ cargo test --locked --test agent_workflow -- --test-threads=1
+running 24 tests
+test api_provider_names_send_the_specified_request ... ok
+test api_provider_rejects_a_truncated_answer ... ok
+test assemble_rejects_records_that_do_not_match ... ok
+test assemble_writes_only_the_approved_rules ... ok
+test citation_binds_to_source_or_document_only ... ok
+test citation_request_version_1_asks_for_a_new_prepare ... ok
+test compare_preserves_invalid_business_report_and_rejects_malformed_variants ... ok
+test generate_and_approve_accepts_phase2_typed_rules_and_operators ... ok
+test generate_command_provider ... ok
+test generate_enforces_import_validation_and_citations ... ok
+test generate_openai_anthropic_gemini_via_loopback ... ok
+test generate_rejects_missing_api_key_and_never_leaks_secret ... ok
+test generate_rejects_non_loopback_without_allow_external_send ... ok
+test instructions_define_the_response_contract ... ok
+test native_score_does_not_change_business_verdict ... ok
+test pit_detected_statuses_match_native_contract ... ok
+test pit_native_score_counts_every_status ... ok
+test rejects_malformed_candidates_and_tampered_proposals ... ok
+test rejects_malformed_native_and_business_reports ... ok
+test rejects_source_as_independent_evidence ... ok
+test source_check_rejects_the_set_and_saves_the_response ... ok
+test source_only_request_binds_the_inspected_source ... ok
+test source_only_request_rejects_missing_or_unsafe_modules ... ok
+test workflow_and_bindings ... ok
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+exit: 0
+
+## TASK-18 P33 DOD-09
+$ cargo test --locked --test agent_providers --test agent_workflow -- --test-threads=1 agent_test assemble
+running 2 tests
+test agent_test_keeps_each_engine_exit_code ... ok
+test agent_test_runs_only_the_approved_rule_in_both_languages ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 69.79s
+running 2 tests
+test assemble_rejects_records_that_do_not_match ... ok
+test assemble_writes_only_the_approved_rules ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.02s
+exit: 0
+
+## TASK-21 P23-P29 P31 S39
+$ cargo test --locked --test agent_providers -- --test-threads=1 auth_options consent isolation billing login credential unapproved failure
+running 14 tests
+test auth_options_accept_api_as_the_default_value ... ok
+test auth_options_reject_incompatible_values_before_any_start ... ok
+test billing_variables_do_not_reach_the_vendor ... ok
+test consent_is_required_before_any_start_or_send ... ok
+test credential_placeholder_does_not_change_the_answer ... ok
+test credential_values_stay_out_of_each_channel ... ok
+test failure_of_a_missing_vendor_names_the_install_page ... ok
+test failure_of_a_vendor_gives_a_recovery_action ... ok
+test failure_of_an_api_reports_the_status_and_keeps_existing_files ... ok
+test isolation_keeps_the_request_out_of_arguments_and_the_project ... ok
+test isolation_timeout_stops_the_process_group ... ok
+test login_check_accepts_a_claude_subscription_token ... ok
+test login_check_fails_closed ... ok
+test unapproved_candidates_come_from_each_response_path ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 12.65s
+exit: 0
+
+## TASK-19 TASK-22 P34 P35
+$ cargo test --locked --test agent_providers -- --test-threads=1 extension local_only
+running 2 tests
+test extension_examples_in_the_readme_work ... ok
+test local_only_guards_stop_each_external_start ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.34s
+exit: 0
+
+
+## Coordinator override 2: documented vendor flags only
+$ cargo test --locked --test agent_workflow -- --test-threads=1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/agent_workflow.rs (target/debug/build/rulemut/11485485499c0508/out/agent_workflow-11485485499c0508)
+
+running 24 tests
+test api_provider_names_send_the_specified_request ... ok
+test api_provider_rejects_a_truncated_answer ... ok
+test assemble_rejects_records_that_do_not_match ... ok
+test assemble_writes_only_the_approved_rules ... ok
+test citation_binds_to_source_or_document_only ... ok
+test citation_request_version_1_asks_for_a_new_prepare ... ok
+test compare_preserves_invalid_business_report_and_rejects_malformed_variants ... ok
+test generate_and_approve_accepts_phase2_typed_rules_and_operators ... ok
+test generate_command_provider ... ok
+test generate_enforces_import_validation_and_citations ... ok
+test generate_openai_anthropic_gemini_via_loopback ... ok
+test generate_rejects_missing_api_key_and_never_leaks_secret ... ok
+test generate_rejects_non_loopback_without_allow_external_send ... ok
+test instructions_define_the_response_contract ... ok
+test native_score_does_not_change_business_verdict ... ok
+test pit_detected_statuses_match_native_contract ... ok
+test pit_native_score_counts_every_status ... ok
+test rejects_malformed_candidates_and_tampered_proposals ... ok
+test rejects_malformed_native_and_business_reports ... ok
+test rejects_source_as_independent_evidence ... ok
+test source_check_rejects_the_set_and_saves_the_response ... ok
+test source_only_request_binds_the_inspected_source ... ok
+test source_only_request_rejects_missing_or_unsafe_modules ... ok
+test workflow_and_bindings ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+
+exit: 0
+$ cargo test --locked --test agent_providers -- --test-threads=1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/agent_providers.rs (target/debug/build/rulemut/44982bcd3ff4b38e/out/agent_providers-44982bcd3ff4b38e)
+
+running 18 tests
+test agent_test_keeps_each_engine_exit_code ... ok
+test agent_test_runs_only_the_approved_rule_in_both_languages ... ok
+test auth_options_accept_api_as_the_default_value ... ok
+test auth_options_reject_incompatible_values_before_any_start ... ok
+test billing_variables_do_not_reach_the_vendor ... ok
+test consent_is_required_before_any_start_or_send ... ok
+test credential_placeholder_does_not_change_the_answer ... ok
+test credential_values_stay_out_of_each_channel ... ok
+test extension_examples_in_the_readme_work ... ok
+test failure_of_a_missing_vendor_names_the_install_page ... ok
+test failure_of_a_vendor_gives_a_recovery_action ... ok
+test failure_of_an_api_reports_the_status_and_keeps_existing_files ... ok
+test isolation_keeps_the_request_out_of_arguments_and_the_project ... ok
+test isolation_timeout_stops_the_process_group ... ok
+test local_only_guards_stop_each_external_start ... ok
+test login_check_accepts_a_claude_subscription_token ... ok
+test login_check_fails_closed ... ok
+test unapproved_candidates_come_from_each_response_path ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 78.55s
+
+exit: 0
+$ cargo run --locked --quiet -- agent prepare examples/java/rules.json --out /tmp/rulemut-source-only-request-green.json
+exit: 0
+
+$ cargo test --locked --test agent_workflow -- --test-threads=1
+24 passed
+exit: 0
+$ cargo test --locked --test agent_providers -- --test-threads=1
+19 passed
+exit: 0

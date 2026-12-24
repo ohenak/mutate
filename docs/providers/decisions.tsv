@@ -1,0 +1,23 @@
+ts	phase	decision	why	evidence	result
+2026-12-23T18:20:00Z	route	Use sd-delivery for new CLI provider behavior	The task adds behavior that the current CLI does not have	/tmp/sd-skills/sd-mode/SKILL.md	open
+2026-12-23T18:20:01Z	models	Use grok-4.7 as coordinator and report that model-roles.md has no Cursor row	The runtime table lists Claude Code, Codex, and Antigravity only	/tmp/sd-skills/sd-delivery/references/model-roles.md	reported
+2026-12-23T18:20:02Z	models	Assign specification to claude-sonnet-5-6	The standard role maps to the nearest available mid-tier model	docs/providers/requirements.yaml	accepted
+2026-12-23T18:21:00Z	baseline	Record that source-only prepare fails with missing documents	The done check requires inspection without a business document	command: cargo run --locked --quiet -- agent prepare examples/java/rules.json --out /tmp/no-doc-request.json	exit 2
+2026-12-23T18:22:00Z	investigation	Keep API paths for Claude, GPT, Grok, and Gemini	Each vendor documents an API key path for a local HTTP client	docs/providers/provider-evidence.md	accepted
+2026-12-23T18:22:01Z	investigation	Use official vendor CLIs for Claude, GPT, and Grok subscriptions	Each vendor documents a local CLI login and a non-interactive mode	docs/providers/provider-evidence.md	accepted
+2026-12-23T18:22:02Z	investigation	Do not implement Claude.ai OAuth inside Rulemut	Anthropic forbids third-party Claude.ai login and token collection	https://code.claude.com/docs/en/legal-and-compliance	accepted
+2026-12-23T18:22:03Z	investigation	Do not implement Sign in with ChatGPT in this change	The Codex CLI is a documented local subscription path and needs no Rulemut token store	https://learn.chatgpt.com/docs/auth	accepted
+2026-12-23T18:22:04Z	investigation	Record that Gemini CLI consumer subscription login ended on 2026-06-18	Google states that Login with Google no longer serves Gemini CLI for AI Pro and Ultra	https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals	accepted
+2026-12-23T18:23:00Z	specification	Accept the provider specification with two coordinator overrides	The YAML files parse and the trace links resolve	docs/providers/specification.yaml	VERIFIED
+2026-12-23T18:23:01Z	specification	Write a version 1 execution plan from agent assemble	The existing run command must accept the assembled plan	docs/providers/specification.yaml S36	override
+2026-12-23T18:23:02Z	specification	Keep one plan-named module and function as the inspected codebase	The current engine mutates one named function	docs/providers/requirements.yaml OD-02	accepted
+2026-12-23T18:23:03Z	specification	Do not block local Claude subscription work on OD-01	The user asked for a local CLI path, and distribution terms stay a release note	docs/providers/requirements.yaml OD-01	accepted
+2026-12-23T18:23:04Z	specification	Use documented vendor flags and skip unverified flags	Vendor CLIs are not installed on this machine	TASK-20	INCONCLUSIVE
+2026-12-23T18:23:05Z	approval	Keep explicit agent approve	The requirement does not force automatic approval	docs/providers/requirements.yaml D-03	accepted
+2026-12-23T18:26:00Z	models	Replace claude-opus-5-6 with grok-4.7 for implementation	The runtime refused claude-opus-5-6 for weekly usage	CreateAgent error for implementation worker	reported
+2026-12-23T20:10:00Z	review	Accept independent review findings F1 and F2	Default models and API timeout did not match S25 and S26	/tmp/rulemut-review/REPORT.md	NOT VERIFIED
+2026-12-23T20:12:00Z	review-fix	Set S25 default models and S26 default timeouts	A live Claude API run needs a current default model	src/agent/provider.rs	implemented
+2026-12-23T20:12:01Z	review-fix	Keep Gemini with no subscription path	Google ended consumer Gemini CLI login on 2026-06-18	docs/providers/provider-evidence.md	accepted
+2026-12-23T20:20:00Z	review	Accept the recheck verdict after the F1 and F2 fixes	The recheck closed both findings and proved the approval gate	/tmp/rulemut-review-2/REPORT.md	VERIFIED
+2026-12-24T09:06:00Z	docs	Close OD-02 for the first CLI release	The specified codebase is the one module and the one function that the plan names	docs/providers/requirements.yaml OD-02	closed
+2026-12-24T09:06:01Z	docs	Hold the Claude subscription path until OD-01 closes	The Claude API-key path can stay in the first release	docs/providers/requirements.yaml OD-01	open

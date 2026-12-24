@@ -8,6 +8,9 @@ fn execute(a: &[String]) -> Result<serde_json::Value, (i32, String)> {
         ));
     }
     if a[0] == "agent" {
+        if a.get(1).is_some_and(|command| command == "test") {
+            return agent::test(&a[2..]);
+        }
         return agent::execute(&a[1..]).map_err(|e| (2, e));
     }
     if a[0] == "compare" {
