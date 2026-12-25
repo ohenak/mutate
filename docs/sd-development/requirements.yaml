@@ -1,0 +1,49 @@
+feature: sd-development
+outcome: Each Cursor agent session in this repository uses /sd-mode for development tasks.
+scope:
+  - Copy the attached sd skill folders into .cursor/skills/ as real files.
+  - Add an always-applied Cursor project rule at .cursor/rules/sd-development.mdc.
+  - Add a short AGENTS.md with the same rule.
+exclusions:
+  - Do not change product code.
+  - Do not change CLI signatures.
+  - Do not change existing documentation except as needed for this rule.
+  - Do not publish a package.
+  - Do not merge, deploy, or mark the pull request ready.
+constraints:
+  - Start from current main.
+  - Work on a new branch.
+  - Open a draft pull request.
+  - Keep each skill folder name and its supporting files.
+  - Do not use symlinks for the skill files.
+plan_omission: The change is a copy of skill files plus two instruction files with an obvious method.
+requirements:
+  - id: R1
+    title: Skill folders
+    statement: The repository contains each attached sd skill folder under .cursor/skills/ as real files.
+  - id: R2
+    title: Always-applied rule
+    statement: An always-applied Cursor project rule tells every development session to use /sd-mode and the corresponding sd skills.
+  - id: R3
+    title: Agent instructions
+    statement: AGENTS.md contains the same development-session rule.
+  - id: R4
+    title: Draft pull request
+    statement: A draft pull request contains the skill folders, the always-applied rule, and AGENTS.md.
+definition_of_done:
+  - id: D1
+    title: Skill files present
+    statement: The check finds each skill folder and each supporting file as a real file.
+    verifies: [R1]
+  - id: D2
+    title: Rule content
+    statement: The rule file has alwaysApply true and the required development-session instructions.
+    verifies: [R2]
+  - id: D3
+    title: AGENTS.md content
+    statement: AGENTS.md contains the same required development-session instructions.
+    verifies: [R3]
+  - id: D4
+    title: Pull request contents
+    statement: The draft pull request diff contains .cursor/skills/sd-mode/SKILL.md, the rule, and AGENTS.md.
+    verifies: [R4]
