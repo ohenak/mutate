@@ -1,0 +1,78 @@
+feature: sd-development
+skills:
+  - sd-mode
+  - sd-delivery
+  - sd-spec
+  - sd-tdd
+  - sd-usable-phases
+  - sd-review
+  - sd-correct
+  - sd-portfolio
+  - sd-principles
+  - sd-ste
+paths:
+  skills_root: .cursor/skills
+  rule: .cursor/rules/sd-development.mdc
+  agents: AGENTS.md
+rules:
+  - id: S1
+    title: Real skill files
+    statement: Each skill folder keeps its original name and supporting files as real files.
+    implements: [R1]
+  - id: S2
+    title: Always apply
+    statement: The project rule uses frontmatter with alwaysApply true.
+    implements: [R2]
+  - id: S3
+    title: Use sd-mode
+    statement: Before any development task, the rule tells the session to use /sd-mode.
+    implements: [R2]
+  - id: S4
+    title: Development task
+    statement: The rule defines a development task as coding, code review, code investigation, refactoring, migration, or deployment.
+    implements: [R2]
+  - id: S5
+    title: Follow the route
+    statement: The rule tells the session to follow the route that sd-mode selects.
+    implements: [R2]
+  - id: S6
+    title: Skill gates
+    statement: The rule names the corresponding sd skills and the gate for each skill.
+    implements: [R2]
+  - id: S7
+    title: Principles and STE
+    statement: The rule tells the session to apply sd-principles when a decision matches a principle and to apply sd-ste to written software work.
+    implements: [R2]
+  - id: S8
+    title: Authorization
+    statement: The rule forbids merge, publish, deploy, or production change without authorization.
+    implements: [R2]
+  - id: S9
+    title: AGENTS.md rule
+    statement: AGENTS.md repeats the same development-session rule.
+    implements: [R3]
+properties:
+  - id: P1
+    title: Skills are real files
+    statement: A symlink under .cursor/skills/ fails the check.
+    inputs: The copied skill tree
+    preconditions: The skill folders exist
+    observable: The check reports no symlink
+    failure_boundary: Any symlink under .cursor/skills/
+    verifies: [S1]
+  - id: P2
+    title: Rule is always applied
+    statement: A rule file without alwaysApply true fails the check.
+    inputs: .cursor/rules/sd-development.mdc
+    preconditions: The rule file exists
+    observable: Frontmatter contains alwaysApply true
+    failure_boundary: Missing file or alwaysApply false
+    verifies: [S2]
+  - id: P3
+    title: Required instructions
+    statement: A missing required instruction fails the check.
+    inputs: The rule file and AGENTS.md
+    preconditions: Both files exist
+    observable: Each required instruction is present
+    failure_boundary: Any required instruction is absent
+    verifies: [S3, S4, S5, S6, S7, S8, S9]
