@@ -1,0 +1,25 @@
+{
+  "language": "typescript",
+  "rules": [
+    {
+      "id": "DATE-01",
+      "severity": "critical",
+      "before": "hours * minutesInHour",
+      "after": "hours / minutesInHour",
+      "args": [2],
+      "expected": 120,
+      "approved": true,
+      "operator": "swap_arithmetic"
+    }
+  ],
+  "version": 1,
+  "module": "src/hoursToMinutes/index.ts",
+  "function": "hoursToMinutes",
+  "runner": "vitest",
+  "timeout_seconds": 30,
+  "policy": {
+    "critical": 100,
+    "high": 100,
+    "normal": 80
+  }
+}

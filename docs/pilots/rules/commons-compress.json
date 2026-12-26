@@ -1,0 +1,45 @@
+{
+  "language": "java",
+  "rules": [
+    {
+      "id": "COMP-01",
+      "severity": "critical",
+      "before": "cs.length > MAX_SANITIZED_NAME_LENGTH",
+      "after": "cs.length >= MAX_SANITIZED_NAME_LENGTH",
+      "args": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "approved": true,
+      "operator": "boundary"
+    },
+    {
+      "id": "COMP-02",
+      "severity": "high",
+      "before": "!Character.isISOControl(c)",
+      "after": "Character.isISOControl(c)",
+      "args": ["a\tb"],
+      "expected": "a?b",
+      "approved": true,
+      "operator": "negate_condition"
+    },
+    {
+      "id": "COMP-03",
+      "severity": "high",
+      "before": "return sb.toString();",
+      "after": "return s;",
+      "args": ["a\nb"],
+      "expected": "a?b",
+      "approved": true,
+      "operator": "replace_return"
+    }
+  ],
+  "version": 1,
+  "module": "src/main/java/org/apache/commons/compress/utils/ArchiveUtils.java",
+  "function": "org.apache.commons.compress.utils.ArchiveUtils.sanitize",
+  "runner": "maven-junit",
+  "timeout_seconds": 30,
+  "policy": {
+    "critical": 100,
+    "high": 100,
+    "normal": 80
+  }
+}

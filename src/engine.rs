@@ -537,6 +537,7 @@ pub fn improve(path: &Path, out: &Path) -> Result<Value, EngineError> {
     let original_ids = ids(&before);
     let mut retained = before.clone();
     fs::create_dir_all(root.join(&filename).parent().unwrap()).map_err(io)?;
+    let _ = adapters::check(root, &v.plan)?;
     for (index, rule) in selected.into_iter().enumerate() {
         if retained["rules"]
             .as_array()
@@ -560,6 +561,15 @@ pub fn improve(path: &Path, out: &Path) -> Result<Value, EngineError> {
             v.return_type,
             java,
         )?);
+        for extra in boundary_followup_rules(root, &v, rule)? {
+            code.push_str(&render_generated_test(
+                &extra,
+                &v.plan.function,
+                &v.param_types,
+                v.return_type,
+                java,
+            )?);
+        }
         let candidate = if java {
             format!("{}}}\n", code)
         } else {
@@ -648,6 +658,133 @@ fn prefix_artifacts(report: &mut Value, prefix: &str) {
             mutant["diff_path"] = json!(format!("{prefix}/{path}"));
         }
     }
+}
+
+fn parse_boundary_limit(rule: &plan::Rule) -> Option<i64> {
+    for text in [&rule.before, &rule.after] {
+        let bytes = text.as_bytes();
+        let mut i = 0;
+        while i < bytes.len() {
+            if bytes[i] == b'0'
+                && i + 1 < bytes.len()
+                && (bytes[i + 1] == b'x' || bytes[i + 1] == b'X')
+            {
+                let start = i + 2;
+                let mut end = start;
+                while end < bytes.len() && bytes[end].is_ascii_hexdigit() {
+                    end += 1;
+                }
+                if end > start {
+                    if let Ok(v) = i64::from_str_radix(&text[start..end], 16) {
+                        return Some(v);
+                    }
+                }
+                i = end;
+                continue;
+            }
+            if bytes[i].is_ascii_digit()
+                || (bytes[i] == b'-' && i + 1 < bytes.len() && bytes[i + 1].is_ascii_digit())
+            {
+                let start = i;
+                i += 1;
+                while i < bytes.len() && bytes[i].is_ascii_digit() {
+                    i += 1;
+                }
+                if let Ok(v) = text[start..i].parse::<i64>() {
+                    return Some(v);
+                }
+                continue;
+            }
+            i += 1;
+        }
+    }
+    None
+}
+
+fn length_limit(rule: &plan::Rule) -> Option<usize> {
+    if !(rule.before.contains("length") || rule.after.contains("length")) {
+        return None;
+    }
+    if let Some(n) = parse_boundary_limit(rule) {
+        return usize::try_from(n).ok();
+    }
+    rule.args
+        .iter()
+        .find_map(|a| a.as_str().map(|s| s.chars().count()))
+}
+
+fn with_string_length(args: &[Value], len: usize) -> Option<Vec<Value>> {
+    let mut next = args.to_vec();
+    let idx = next.iter().position(|a| a.is_string())?;
+    let seed = next[idx].as_str().unwrap_or("a");
+    let fill = seed.chars().next().unwrap_or('a');
+    next[idx] = json!(fill.to_string().repeat(len));
+    Some(next)
+}
+
+fn with_numeric_value(args: &[Value], value: i64) -> Option<Vec<Value>> {
+    let mut next = args.to_vec();
+    let idx = next
+        .iter()
+        .position(|a| a.as_i64().is_some() || a.as_f64().is_some())?;
+    next[idx] = json!(value);
+    Some(next)
+}
+
+fn past_limit_value(rule: &plan::Rule, limit: i64) -> i64 {
+    if rule.before.contains('<') || rule.after.contains('<') {
+        limit.saturating_sub(1)
+    } else {
+        limit.saturating_add(1)
+    }
+}
+
+fn boundary_followup_rules(
+    root: &Path,
+    v: &plan::Validated,
+    rule: &plan::Rule,
+) -> Result<Vec<plan::Rule>, EngineError> {
+    if rule.operator != "boundary" {
+        return Ok(vec![]);
+    }
+    let mut wanted = vec![];
+    if let Some(limit) = length_limit(rule) {
+        if let Some(at) = with_string_length(&rule.args, limit) {
+            wanted.push((format!("{}-AT", rule.id), at));
+        }
+        if let Some(past) = with_string_length(&rule.args, limit.saturating_add(1)) {
+            wanted.push((format!("{}-PAST", rule.id), past));
+        }
+    } else if let Some(limit) = parse_boundary_limit(rule) {
+        wanted.push((
+            format!("{}-AT", rule.id),
+            with_numeric_value(&rule.args, limit).unwrap_or_else(|| rule.args.clone()),
+        ));
+        let past = past_limit_value(rule, limit);
+        wanted.push((
+            format!("{}-PAST", rule.id),
+            with_numeric_value(&rule.args, past).unwrap_or_else(|| rule.args.clone()),
+        ));
+    }
+    let mut extras = vec![];
+    let mut seen = BTreeSet::new();
+    seen.insert(format!("{:?}", rule.args));
+    for (id, args) in wanted {
+        if !seen.insert(format!("{:?}", args)) {
+            continue;
+        }
+        let mut probe = rule.clone();
+        probe.id = id;
+        probe.args = args;
+        let (observed, _) =
+            adapters::witness_typed(root, &v.plan, &probe, &v.param_types, v.return_type)?;
+        if observed.is_null() {
+            continue;
+        }
+        probe.expected = observed;
+        extras.push(probe);
+    }
+    Ok(extras)
 }
 
 pub(crate) fn render_generated_test(

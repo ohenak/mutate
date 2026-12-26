@@ -17,3 +17,21 @@ ts	phase	decision	why	evidence	result
 2026-12-23T19:21:00Z	select	Replace Commons Codec with Commons Compress	ArchiveUtils.sanitize is public static, uses String types, and has one name	https://issues.apache.org/jira/browse/COMPRESS-351	accepted
 2026-12-23T19:22:00Z	rule	Record evaluation approval only	No independent rule owner approved the completed comparison rules	docs/pilots/report.md	accepted
 2026-12-23T19:30:00Z	claim	Claim no comparative benefit after Compress	Development tests, coding-agent tests, and the Rulemut patch missed COMPRESS-351	docs/pilots/report.md	accepted
+2026-12-24T09:12:00Z	route	Use the new-behavior development route	The sd- skills are not in the repository, and the work changes test generation	docs/pilots/boundary-specification.md	accepted
+2026-12-24T09:14:00Z	rules	Recover the six rule files from the previous transcript	The files were absent from the repository and branches, and the transcript records the writes	docs/pilots/rules/README.md	accepted
+2026-12-24T09:18:00Z	test	Add a failing boundary witness test first	Current improve wrote only the 255-character check	tests/boundary_witness.rs	failed as required
+2026-12-24T09:31:00Z	implement	Add limit and past-limit checks for boundary rules	The generated tests must check the limit and one step past the limit	src/engine.rs	accepted
+2026-12-24T10:12:00Z	eval	Rerun Commons Compress only	Compress is the completed comparison whose improve wrote tests	docs/pilots/evidence.md	recorded
+2026-12-24T10:12:10Z	claim	Claim no product benefit after the Compress rerun	One scratch detection is not a comparative product claim	docs/pilots/report.md	accepted
+2026-12-24T10:20:00Z	route	Record that the full sd- skillset is not in the repository	This correction is limited to provenance records	docs/pilots/rules/README.md	limitation recorded
+2026-12-24T10:21:00Z	rules	Remove commons-math.json	The Math rule file was not found as recorded file text	docs/pilots/rules/README.md	accepted
+2026-12-24T10:21:10Z	rules	Keep date-fns.json from the recorded note	The available transcript does not contain the date-fns rule file text	docs/pilots/rules/README.md	corrected
+2026-12-24T10:21:20Z	claim	Claim no product benefit after the provenance correction	The correction changes records only	docs/pilots/rules/README.md	accepted
+2026-12-24T11:07:00Z	route	Use the no-route procedure for this provenance check	No named playbook fits a documentation provenance correction	docs/pilots/rules/README.md	limitation recorded
+2026-12-24T11:07:10Z	route	Record that the sd-mode no-route text is not in the repository	The available sd-mode files are playbooks only	docs/pilots/rules/README.md	limitation recorded
+2026-12-24T11:07:20Z	rules	Label date-fns.json as reconstructed from the one note	The available transcript does not contain the recorded print text	docs/pilots/rules/README.md	corrected
+2026-12-24T11:07:30Z	claim	Claim no product benefit after the date-fns quote	This check changes records only	docs/pilots/rules/README.md	accepted
+2026-12-24T11:59:40Z	route	Use the no-route procedure for this provenance correction	No named playbook fits a documentation provenance correction	docs/pilots/rules/README.md	limitation recorded
+2026-12-24T11:59:50Z	route	Record that the full sd- skillset is not in the repository	This correction changes records only	docs/pilots/rules/README.md	limitation recorded
+2026-12-24T12:00:00Z	rules	Remove the date-fns print label and the quoted JSON	The available transcript does not contain that recorded file text	docs/pilots/rules/README.md	accepted
+2026-12-24T12:00:10Z	claim	Claim no product benefit after the date-fns reconstruction label	This correction changes records only	docs/pilots/rules/README.md	accepted

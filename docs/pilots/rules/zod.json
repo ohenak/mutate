@@ -1,0 +1,28 @@
+{
+  "language": "typescript",
+  "version": 1,
+  "module": "src/floatSafeRemainder.ts",
+  "function": "floatSafeRemainder",
+  "runner": "vitest",
+  "timeout_seconds": 30,
+  "policy": {
+    "critical": 100,
+    "high": 100,
+    "normal": 80
+  },
+  "rules": [
+    {
+      "id": "ZOD-01",
+      "severity": "critical",
+      "before": "return ratio - roundedRatio;",
+      "after": "return 0;",
+      "args": [
+        7.5,
+        5
+      ],
+      "expected": -0.5,
+      "approved": true,
+      "operator": "replace_return"
+    }
+  ]
+}

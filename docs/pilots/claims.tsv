@@ -1,3 +1,7 @@
 path	kind	note
 docs/pilots	records	Pilot evaluation records
 pilots	scripts	Pilot reproduction notes
+src/engine.rs	code	Boundary witness generation
+src/plan.rs	code	Clone support for generated follow-up rules
+tests/boundary_witness.rs	test	Limit and past-limit generation check
+
