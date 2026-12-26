@@ -1,0 +1,19 @@
+ts	phase	decision	why	evidence	result
+2026-12-23T18:06:00Z	route	Use the investigation playbook	The work is an evaluation with records and no product behavior change	/tmp/sd-skills/sd-mode/playbooks/investigation.md	accepted
+2026-12-23T18:10:00Z	select	Use Commons Lang, Commons Math, and Commons Codec	Each project has Apache-2.0, Defects4J defects, and documented rules	docs/pilots/report.md	accepted
+2026-12-23T18:10:10Z	select	Use es-toolkit, date-fns, and Zod	Each project has MIT, a cited historical defect, and TypeScript sources	docs/pilots/report.md	accepted
+2026-12-23T18:16:00Z	rulemut	Stop Rulemut after validate exit 2	Each first defect target is outside the CLI signature or export rules	docs/pilots/report.md	failed
+2026-12-23T18:40:00Z	select	Use LANG-664 on NumberUtils.isNumber	The method is public static and uses only String and boolean types	https://issues.apache.org/jira/browse/LANG-664	accepted
+2026-12-23T18:40:10Z	select	Use MATH-238 on MathUtils.gcd	The method is public static and uses only int types	https://issues.apache.org/jira/browse/MATH-238	accepted
+2026-12-23T18:41:00Z	select	Use the hoursToMinutes negative conversion defect	The function is a top-level export with number types	https://github.com/date-fns/date-fns/commit/c0aa54cc317b4f0525ac84aa4f7be63bd3bcbdba	accepted
+2026-12-23T18:42:00Z	block	Keep Commons Codec blocked	No Defects4J Codec patch changes a supported static signature	docs/pilots/evidence.md	blocked
+2026-12-23T18:55:00Z	select	Use PR 2124 on deburr	The function is a top-level export with string types	https://github.com/toss/es-toolkit/pull/2124	accepted
+2026-12-23T18:55:10Z	select	Use issue 5792 on floatSafeRemainder	The function is a top-level export with number types	https://github.com/colinhacks/zod/issues/5792	accepted
+2026-12-23T18:45:00Z	setup	Run Rulemut Java copies on OpenJDK 21	The generated witness uses var, which OpenJDK 8 rejects	/tmp/pilot-work/out/lang-run-orig	accepted
+2026-12-23T18:46:00Z	setup	Annotate Rulemut Java tests with JUnit Jupiter	JUnit 3 failure stacks on this host lack invokeTestMethod	docs/pilots/report.md	accepted
+2026-12-23T19:04:00Z	rulemut	Run Rulemut on original tests only	Coding-agent tests stay outside the Rulemut copy	docs/pilots/evidence.md	accepted
+2026-12-23T19:08:00Z	claim	Claim no comparative benefit	Reserved defects stayed undetected and improve wrote no new tests	docs/pilots/report.md	accepted
+2026-12-23T19:20:00Z	select	Reject Joda-Time Time-15 as the Codec replacement	FieldUtils declares three safeMultiply methods	docs/pilots/evidence.md	rejected
+2026-12-23T19:21:00Z	select	Replace Commons Codec with Commons Compress	ArchiveUtils.sanitize is public static, uses String types, and has one name	https://issues.apache.org/jira/browse/COMPRESS-351	accepted
+2026-12-23T19:22:00Z	rule	Record evaluation approval only	No independent rule owner approved the completed comparison rules	docs/pilots/report.md	accepted
+2026-12-23T19:30:00Z	claim	Claim no comparative benefit after Compress	Development tests, coding-agent tests, and the Rulemut patch missed COMPRESS-351	docs/pilots/report.md	accepted
